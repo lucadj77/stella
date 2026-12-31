@@ -1262,7 +1262,9 @@ To reprint only some components, below the sets there is **Choose components…*
 
 Then arrange by hand: drag a piece to move it; click it and use the buttons under the picture (or **Q** and **E** to turn it, **F** to flip it, **Delete** to remove it), bring it to the front or send it to the back, duplicate it. **Add** puts on the surface another piece of the chosen set. **Reframe** fits the picture around the pieces as they are now.
 
-**Shape** is wide (16:9), square or portrait (4:5); **Surface** is wood, felt, slate, paper or a plain color, and **Color** tints it; **Shadows** makes them lighter or stronger. **Save the picture** writes a PNG in the `export` folder of the project (`promo.png`, then `promo-2.png`… the earlier ones are kept) at the chosen size; **Copy the picture** puts it on the clipboard. The arrangement is remembered on this computer for the next time. The view is always from straight above: there is no tilted perspective.
+**Shape** is wide (16:9), square or portrait (4:5); **Surface** is wood, felt, slate, marble, concrete, a linen cloth, cork, paper or a plain color, and **Color** tints it. **Light** chooses the mood (soft daylight, a warm lamp, cool, a spotlight that leaves the edges dark, or none) and **Light from** the side it comes from: the shadows fall on the other side, and **Shadows** makes them shorter and lighter or longer and darker.
+
+**The shot**, above the picture, shows the result as a camera sees it. **Tilt** goes from straight above (0) to a view from the side of the table, **Turn** walks around the table and **Closer** moves the camera in; you can also drag on the picture. The surface continues beyond the scene and fades in the distance. **From above** goes back to the flat view, and **Arrange the pieces** returns to the view where pieces are moved. **Save the picture** writes a PNG in the `export` folder of the project (`promo.png`, then `promo-2.png`… the earlier ones are kept) at the chosen size; **Copy the picture** puts it on the clipboard. The arrangement is remembered on this computer for the next time.
 
 ## 12. Documents
 

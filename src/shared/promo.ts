@@ -25,7 +25,24 @@ export interface PromoItem {
   under?: number
 }
 
-export type PromoSurface = 'wood' | 'felt' | 'slate' | 'paper' | 'plain'
+export type PromoSurface =
+  'wood' | 'felt' | 'slate' | 'marble' | 'concrete' | 'linen' | 'cork' | 'paper' | 'plain'
+
+/** La luce della scena: diurna morbida, calda di lampada, fredda, un faretto, o nessuna */
+export type PromoLight = 'day' | 'warm' | 'cool' | 'spot' | 'flat'
+
+/** Da dove si guarda: 0, 0, 1 è dall'alto, dritto, con tutta la scena inquadrata */
+export interface PromoCamera {
+  /** Gradi dalla verticale: 0 dall'alto, verso 60 sempre più radente */
+  tilt: number
+  /** Gradi di giro attorno alla scena, in senso orario */
+  turn: number
+  /** Quanto ci si avvicina: 1 inquadra tutta la scena */
+  zoom: number
+}
+
+export const FLAT_CAMERA: PromoCamera = { tilt: 0, turn: 0, zoom: 1 }
+export const isFlat = (c: PromoCamera): boolean => !c.tilt && !c.turn && c.zoom === 1
 
 export interface PromoScene {
   /** Misure del piano inquadrato, in mm */
@@ -36,6 +53,10 @@ export interface PromoScene {
   color: string
   /** Quanto è marcata l'ombra dei pezzi, da 0 a 1 */
   shadow: number
+  light: PromoLight
+  /** Da dove viene la luce, in gradi in senso orario da «in alto»: le ombre cadono dall'altra parte */
+  lightFrom: number
+  camera: PromoCamera
   /** In ordine di disegno: l'ultimo sta sopra */
   items: PromoItem[]
 }
@@ -45,6 +66,10 @@ export const SURFACE_COLOR: Record<PromoSurface, string> = {
   wood: '#8a5a33',
   felt: '#1f6b4a',
   slate: '#2b2f36',
+  marble: '#e9e6e1',
+  concrete: '#9b9a96',
+  linen: '#c9b99a',
+  cork: '#b98d5d',
   paper: '#efe9dc',
   plain: '#ffffff'
 }

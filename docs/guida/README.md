@@ -1262,7 +1262,9 @@ Per ristampare solo alcuni componenti, sotto i set c'è **Scegli i componenti…
 
 Poi si sistema a mano: trascina un pezzo per spostarlo; fai clic e usa i pulsanti sotto l'immagine (o **Q** ed **E** per girarlo, **F** per voltarlo, **Canc** per toglierlo), portalo in primo piano o sullo sfondo, duplicalo. **Aggiungi** mette sul piano un altro pezzo del set scelto. **Inquadra di nuovo** adatta l'immagine ai pezzi come stanno adesso.
 
-**Forma** è larga (16:9), quadrata o verticale (4:5); **Piano** è legno, feltro, ardesia, carta o un colore pieno, e **Colore** gli dà la tinta; **Ombre** le fa più leggere o più marcate. **Salva l'immagine** scrive un PNG nella cartella `export` del progetto (`promo.png`, poi `promo-2.png`… quelle di prima restano) nella misura scelta; **Copia l'immagine** la mette negli appunti. La disposizione resta in memoria su questo computer per la volta dopo. La vista è sempre dall'alto, dritta: non c'è una prospettiva inclinata.
+**Forma** è larga (16:9), quadrata o verticale (4:5); **Piano** è legno, feltro, ardesia, marmo, cemento, una tovaglia di lino, sughero, carta o un colore pieno, e **Colore** gli dà la tinta. **Luce** sceglie l'atmosfera (diurna morbida, una lampada calda, fredda, un faretto che lascia i bordi al buio, o nessuna) e **Luce da** il lato da cui arriva: le ombre cadono dall'altra parte, e **Ombre** le fa più corte e leggere o più lunghe e scure.
+
+**Inquadratura**, sopra l'immagine, mostra il risultato come lo vede una macchina fotografica. **Inclinazione** va da sopra, dritta (0), a una vista dal lato del tavolo, **Giro** gira attorno al tavolo e **Vicinanza** avvicina la macchina; si può anche trascinare sull'immagine. Il piano continua oltre la scena e sfuma in lontananza. **Dall'alto** torna alla vista piatta, e **Sistema i pezzi** riporta alla vista in cui i pezzi si spostano. **Salva l'immagine** scrive un PNG nella cartella `export` del progetto (`promo.png`, poi `promo-2.png`… quelle di prima restano) nella misura scelta; **Copia l'immagine** la mette negli appunti. La disposizione resta in memoria su questo computer per la volta dopo.
 
 ## 12. Documenti
 

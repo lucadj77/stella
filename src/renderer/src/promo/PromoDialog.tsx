@@ -14,6 +14,7 @@ import {
   tableItems,
   type PromoFormat,
   type PromoItem,
+  type PromoLight,
   type PromoScene,
   type PromoSurface
 } from '../../../shared/promo'
@@ -26,7 +27,7 @@ import FaceBitmapBaker from '../table/FaceBitmapBaker'
 import { faceBitmapsFor, type BakedFace } from '../table/faceBitmaps'
 import { layoutTable, startTable, tableSources } from '../table/start'
 import { drawScene, UNDER_STEP } from './draw'
-import { paintSurface, shadowOf } from './surface'
+import { isPale, paintGround, paintLight, shadowOf } from './surface'
 
 type Mode = 'components' | 'table' | 'position'
 
@@ -40,6 +41,11 @@ interface Options {
   surface: PromoSurface
   color: string
   shadow: number
+  light: PromoLight
+  lightFrom: number
+  tilt: number
+  turn: number
+  zoom: number
   width: number
 }
 
@@ -48,7 +54,22 @@ interface Saved extends Options {
   items: PromoItem[]
 }
 
-const SURFACES: PromoSurface[] = ['wood', 'felt', 'slate', 'paper', 'plain']
+const SURFACES: PromoSurface[] = [
+  'wood',
+  'felt',
+  'slate',
+  'marble',
+  'concrete',
+  'linen',
+  'cork',
+  'paper',
+  'plain'
+]
+const LIGHTS: PromoLight[] = ['day', 'warm', 'cool', 'spot', 'flat']
+/** Da dove viene la luce: gradi in senso orario da «in alto» */
+const LIGHT_FROM = [-45, 0, 45, -90, 90, -135, 135]
+/** Le scelte che le disposizioni salvate prima non avevano */
+const LATER = { light: 'day' as PromoLight, lightFrom: -45, tilt: 0, turn: 0, zoom: 1 }
 const WIDTHS = [1600, 2400, 3840]
 
 const storeKey = (project: LoadedProject): string => `stella.promo.${project.file.name}`
@@ -62,7 +83,7 @@ function readSaved(project: LoadedProject): Saved | null {
       const set = project.sets.find((s) => s.name === it.card?.set)
       return !!set?.data && it.card.row >= 1 && it.card.row <= set.data.rows.length
     })
-    return items.length ? { ...v, items } : null
+    return items.length ? { ...LATER, ...v, items } : null
   } catch {
     return null
   }
@@ -174,6 +195,7 @@ export default function PromoDialog({
       surface: 'wood',
       color: SURFACE_COLOR.wood,
       shadow: 0.6,
+      ...LATER,
       width: 2400
     }
     return { ...o, ...compose(o) }
@@ -295,11 +317,30 @@ export default function PromoDialog({
     canvas.height = Math.round((w * size.height) / size.width)
     const ctx = canvas.getContext('2d')
     if (!ctx) return ''
-    paintSurface(ctx, canvas.width, canvas.height, opt.surface, opt.color, w / size.width, opt.seed)
+    paintGround(ctx, canvas.width, canvas.height, opt.surface, opt.color, w / size.width, opt.seed)
     return canvas.toDataURL('image/jpeg', 0.9)
   }, [size.width, size.height, opt.surface, opt.color, opt.seed])
+  // e la luce, che sta sopra i pezzi
+  const lit = useMemo(() => {
+    const w = 700
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = Math.round((w * size.height) / size.width)
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return ''
+    paintLight(ctx, canvas.width, canvas.height, opt.light, opt.lightFrom, isPale(opt.surface))
+    return canvas.toDataURL('image/png')
+  }, [size.width, size.height, opt.light, opt.lightFrom, opt.surface])
 
   const svg = useRef<SVGSVGElement>(null)
+  /** Sistemare i pezzi dall'alto, o guardare la foto con la sua inquadratura */
+  const [view, setView] = useState<'arrange' | 'shot'>(
+    start.tilt || start.turn || start.zoom !== 1 ? 'shot' : 'arrange'
+  )
+  const shot = useRef<HTMLCanvasElement>(null)
+  const orbit = useRef<{ x: number; y: number; tilt: number; turn: number } | null>(null)
+  /** Quante volte la foto è stata ridisegnata: lo leggono le prove */
+  const [drawn, setDrawn] = useState(0)
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null)
   const point = (e: React.PointerEvent): { x: number; y: number } => {
     const el = svg.current
@@ -342,10 +383,37 @@ export default function PromoDialog({
     surface: opt.surface,
     color: opt.color,
     shadow: opt.shadow,
+    light: opt.light,
+    lightFrom: opt.lightFrom,
+    camera: { tilt: opt.tilt, turn: opt.turn, zoom: opt.zoom },
     items
   }
+  // la foto con la sua inquadratura si ridisegna quando cambia qualcosa, a una misura da schermo
+  const sceneKey = JSON.stringify(scene) + opt.format + opt.seed + (waiting ? 'w' : '')
+  useEffect(() => {
+    if (view !== 'shot') return
+    let off = false
+    const timer = setTimeout(() => {
+      void drawScene(scene, faceOf, 1200, opt.seed, opt.format)
+        .then((canvas) => {
+          const el = shot.current
+          if (off || !el) return
+          el.width = canvas.width
+          el.height = canvas.height
+          el.getContext('2d')?.drawImage(canvas, 0, 0)
+          setDrawn((n) => n + 1)
+        })
+        .catch((e) => setError(messageFromError(e)))
+    }, 60)
+    return () => {
+      off = true
+      clearTimeout(timer)
+    }
+    // la scena è nella chiave: l'oggetto rinasce a ogni disegno
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, sceneKey])
   const picture = async (): Promise<Blob> => {
-    const canvas = await drawScene(scene, faceOf, opt.width, opt.seed)
+    const canvas = await drawScene(scene, faceOf, opt.width, opt.seed, opt.format)
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'))
     if (!blob) throw new Error('png')
     return blob
@@ -498,6 +566,33 @@ export default function PromoDialog({
               onChange={(e) => change({ shadow: Number(e.target.value) })}
             />
           </label>
+          <label>
+            {t('promo.light')}
+            <select
+              data-promo="light"
+              value={opt.light}
+              onChange={(e) => change({ light: e.target.value as PromoLight })}
+            >
+              {LIGHTS.map((l) => (
+                <option key={l} value={l}>
+                  {t(`promo.light.${l}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('promo.lightFrom')}
+            <select
+              value={opt.lightFrom}
+              onChange={(e) => change({ lightFrom: Number(e.target.value) })}
+            >
+              {LIGHT_FROM.map((a) => (
+                <option key={a} value={a}>
+                  {t(`promo.lightFrom.${a < 0 ? 'm' : 'p'}${Math.abs(a)}` as 'promo.lightFrom.p0')}
+                </option>
+              ))}
+            </select>
+          </label>
           {shown.length > 0 && (
             <label>
               {t('promo.add')}
@@ -523,7 +618,90 @@ export default function PromoDialog({
           </button>
         </div>
         <div className="promo-main">
-          {items.length === 0 ? (
+          <div className="promo-tabs">
+            <button
+              className={view === 'arrange' ? 'active' : undefined}
+              data-promo="arrange"
+              onClick={() => setView('arrange')}
+            >
+              {t('promo.view.arrange')}
+            </button>
+            <button
+              className={view === 'shot' ? 'active' : undefined}
+              data-promo="shot"
+              onClick={() => setView('shot')}
+            >
+              {t('promo.view.shot')}
+            </button>
+            {view === 'shot' && (
+              <>
+                <label className="promo-inline" title={t('promo.tiltHint')}>
+                  {t('promo.tilt')}
+                  <input
+                    type="range"
+                    data-promo="tilt"
+                    min={0}
+                    max={60}
+                    step={1}
+                    value={opt.tilt}
+                    onChange={(e) => change({ tilt: Number(e.target.value) })}
+                  />
+                </label>
+                <label className="promo-inline">
+                  {t('promo.turn')}
+                  <input
+                    type="range"
+                    data-promo="turn"
+                    min={-180}
+                    max={180}
+                    step={1}
+                    value={opt.turn}
+                    onChange={(e) => change({ turn: Number(e.target.value) })}
+                  />
+                </label>
+                <label className="promo-inline">
+                  {t('promo.zoom')}
+                  <input
+                    type="range"
+                    min={0.6}
+                    max={2}
+                    step={0.05}
+                    value={opt.zoom}
+                    onChange={(e) => change({ zoom: Number(e.target.value) })}
+                  />
+                </label>
+                <button
+                  disabled={!opt.tilt && !opt.turn && opt.zoom === 1}
+                  onClick={() => change({ tilt: 0, turn: 0, zoom: 1 })}
+                >
+                  {t('promo.fromAbove')}
+                </button>
+              </>
+            )}
+          </div>
+          {view === 'shot' && items.length > 0 ? (
+            <canvas
+              ref={shot}
+              className="promo-shot"
+              data-drawn={drawn}
+              style={{ aspectRatio: String(PROMO_FORMATS[opt.format]) }}
+              title={t('promo.shotHint')}
+              onPointerDown={(e) => {
+                orbit.current = { x: e.clientX, y: e.clientY, tilt: opt.tilt, turn: opt.turn }
+                e.currentTarget.setPointerCapture(e.pointerId)
+              }}
+              onPointerMove={(e) => {
+                const o = orbit.current
+                if (!o) return
+                change({
+                  turn: Math.max(-180, Math.min(180, Math.round(o.turn + (e.clientX - o.x) * 0.4))),
+                  tilt: Math.max(0, Math.min(60, Math.round(o.tilt + (o.y - e.clientY) * 0.3)))
+                })
+              }}
+              onPointerUp={() => (orbit.current = null)}
+              onPointerCancel={() => (orbit.current = null)}
+            />
+          ) : items.length === 0 ? (
             <p className="promo-empty muted">
               {opt.mode === 'table' ? t('promo.emptyTable') : t('promo.empty')}
             </p>
@@ -543,19 +721,19 @@ export default function PromoDialog({
             >
               <defs>
                 {[20, 60, 200].map((s) => {
-                  const sh = shadowOf(opt.shadow, s)
+                  const sh = shadowOf(opt.shadow, s, opt.lightFrom)
                   return (
                     <filter
                       key={s}
                       id={`promo-shadow-${s}`}
-                      x="-30%"
-                      y="-30%"
-                      width="160%"
-                      height="160%"
+                      x="-40%"
+                      y="-40%"
+                      width="180%"
+                      height="180%"
                     >
                       <feDropShadow
-                        dx={sh.d}
-                        dy={sh.d}
+                        dx={sh.dx}
+                        dy={sh.dy}
                         stdDeviation={sh.blur / 2}
                         floodColor="#000"
                         floodOpacity={sh.alpha}
@@ -625,6 +803,17 @@ export default function PromoDialog({
                   </g>
                 )
               })}
+              {lit && (
+                <image
+                  className="promo-lit"
+                  href={lit}
+                  x={0}
+                  y={0}
+                  width={size.width}
+                  height={size.height}
+                  preserveAspectRatio="none"
+                />
+              )}
             </svg>
           )}
           <div className="promo-piece">
@@ -647,7 +836,7 @@ export default function PromoDialog({
                 </button>
               </>
             ) : (
-              <span className="muted small">{t('promo.pieceHint')}</span>
+              <span className="muted small">{t(view === 'shot' ? 'promo.shotHint' : 'promo.pieceHint')}</span>
             )}
           </div>
           <div className="promo-out">

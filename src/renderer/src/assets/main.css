@@ -19543,3 +19543,35 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   align-items: center;
   gap: 6px;
 }
+
+.promo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+}
+.promo-tabs > button.active {
+  background: var(--accent, #2f6fdd);
+  color: #fff;
+  border-color: transparent;
+}
+.promo-tabs input[type='range'] {
+  width: 110px;
+}
+.promo-shot {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  margin: 0 auto;
+  border-radius: 6px;
+  background: #222;
+  object-fit: contain;
+  cursor: grab;
+  touch-action: none;
+}
+.promo-shot:active {
+  cursor: grabbing;
+}
+.promo-lit {
+  pointer-events: none;
+}

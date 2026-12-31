@@ -82,6 +82,36 @@ await run(
       'a second picture does not replace the first'
     )
 
+    step('a tilted and turned shot, on marble with a warm lamp')
+    await dialog.locator('[data-promo=surface]').selectOption('marble')
+    await dialog.locator('[data-promo=light]').selectOption('warm')
+    await dialog.locator('[data-promo=shot]').click()
+    const photo = dialog.locator('.promo-shot')
+    const drawn = async () => Number(await photo.getAttribute('data-drawn'))
+    check(await until(async () => (await drawn()) > 0, 30000), 'the shot is drawn')
+    const flat = await photo.evaluate((c) => c.toDataURL('image/jpeg', 0.3).length)
+    await dialog.locator('[data-promo=tilt]').fill('48')
+    await dialog.locator('[data-promo=turn]').fill('-28')
+    const redraws = await drawn()
+    check(
+      await until(async () => (await drawn()) > redraws, 30000),
+      'and drawn again when it changes'
+    )
+    await win.waitForTimeout(600)
+    const tilted = await photo.evaluate((c) => c.toDataURL('image/jpeg', 0.3).length)
+    check(tilted !== flat && tilted > 20000, 'the tilted shot is another picture')
+    await shot('promo-shot')
+    await dialog.locator('[data-promo=save]').click()
+    const third = join(project, 'export', 'promo-3.png')
+    check(await until(() => existsSync(third)), 'the shot is saved')
+    const shotPng = readFileSync(third)
+    check(
+      shotPng.readUInt32BE(16) === 2400 && shotPng.readUInt32BE(20) === 1350,
+      'at the same size as the view from above'
+    )
+    if (process.env.E2E_SHOTS)
+      copyFileSync(third, join(process.env.E2E_SHOTS, 'promo-shot-saved.png'))
+
     step('reopened, it remembers the arrangement')
     await win.locator('.dialog-close').last().click()
     await dialog.waitFor({ state: 'detached' })
@@ -90,8 +120,9 @@ await run(
     await dialog.waitFor()
     check(
       (await dialog.locator('[data-promo=mode]').inputValue()) === 'table' &&
-        (await dialog.locator('[data-promo=surface]').inputValue()) === 'felt',
-      'mode and surface are as they were left'
+        (await dialog.locator('[data-promo=surface]').inputValue()) === 'marble' &&
+        (await dialog.locator('.promo-shot').count()) === 1,
+      'mode, surface and shot are as they were left'
     )
     await win.locator('.dialog-close').last().click()
 
