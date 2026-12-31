@@ -7778,7 +7778,7 @@ export const en = {
   'promo.piece.copy': 'Duplicate',
   'promo.piece.remove': 'Remove',
   'promo.pieceHint':
-    'Drag a piece to move it. Click it to turn it, flip it, duplicate it or remove it. Shift+click, or drag on the surface, chooses several pieces: they move together.',
+    'Drag a piece to move it. Click it to turn it, flip it, duplicate it or remove it. Shift+click, or drag on the surface, chooses several pieces: they move together. A double click chooses all the pieces of that set.',
   'promo.width': 'Size',
   'promo.pixels': '{w} × {h} px',
   'promo.copy': 'Copy the picture',
@@ -7848,7 +7848,20 @@ export const en = {
   'promo.dragShot.turn': 'turns',
   'promo.dragShot.move': 'moves',
   'promo.dragShot.moveHint':
-    'Moves the view over the table. With Shift the drag does the other thing'
+    'Moves the view over the table. With Shift the drag does the other thing',
+  'promo.mode.spread': 'The components laid out, aligned',
+  'promo.sets': 'Sets',
+  'promo.piece.align': 'Align in rows',
+  'promo.piece.alignHint': 'Puts the chosen pieces straight, side by side in rows',
+  'promo.piece.as': 'In the shot',
+  'promo.piece.asHint':
+    'How the chosen pieces look in the tilted shot: a token that stands for a pawn can become a real pawn of its color',
+  'promo.piece.as.flat': 'as it is',
+  'promo.piece.as.stand': 'standing',
+  'promo.piece.as.pawn': 'a pawn',
+  'promo.piece.as.meeple': 'a meeple',
+  'promo.piece.as.cube': 'a cube',
+  'promo.piece.as.disc': 'a thick disc'
 }
 
 export type MessageKey = keyof typeof en

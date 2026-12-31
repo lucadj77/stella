@@ -7977,7 +7977,7 @@ export const fr: Record<MessageKey, string> = {
   'promo.piece.copy': 'Dupliquer',
   'promo.piece.remove': 'Retirer',
   'promo.pieceHint':
-    'Faites glisser une pièce pour la déplacer. Cliquez dessus pour la tourner, la retourner, la dupliquer ou la retirer. Maj+clic, ou un cadre tracé sur la surface, choisit plusieurs pièces : elles se déplacent ensemble.',
+    'Faites glisser une pièce pour la déplacer. Cliquez dessus pour la tourner, la retourner, la dupliquer ou la retirer. Maj+clic, ou un cadre tracé sur la surface, choisit plusieurs pièces : elles se déplacent ensemble. Un double-clic choisit toutes les pièces de ce set.',
   'promo.width': 'Taille',
   'promo.pixels': '{w} × {h} px',
   'promo.copy': "Copier l'image",
@@ -8047,5 +8047,18 @@ export const fr: Record<MessageKey, string> = {
   'promo.dragShot.turn': 'tourne',
   'promo.dragShot.move': 'déplace',
   'promo.dragShot.moveHint':
-    "Déplace le cadrage sur la table. Avec Maj, le glissement fait l'autre action"
+    "Déplace le cadrage sur la table. Avec Maj, le glissement fait l'autre action",
+  'promo.mode.spread': 'Les composants étalés, alignés',
+  'promo.sets': 'Sets',
+  'promo.piece.align': 'Aligner en rangées',
+  'promo.piece.alignHint': 'Place les pièces choisies droites, côte à côte en rangées',
+  'promo.piece.as': 'Dans le cadrage',
+  'promo.piece.asHint':
+    'Comment les pièces choisies apparaissent dans le cadrage incliné : un jeton qui sert de pion peut devenir un vrai pion de sa couleur',
+  'promo.piece.as.flat': 'telle quelle',
+  'promo.piece.as.stand': 'debout',
+  'promo.piece.as.pawn': 'un pion',
+  'promo.piece.as.meeple': 'un meeple',
+  'promo.piece.as.cube': 'un cube',
+  'promo.piece.as.disc': 'un disque épais'
 }

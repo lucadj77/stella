@@ -39,6 +39,30 @@ await run(
     check(widths.length >= 2, 'in their real proportions (pieces of different sizes)')
     await shot('promo-components')
 
+    step('the components of chosen sets, laid out and aligned')
+    await dialog.locator('[data-promo=mode]').selectOption('spread')
+    await dialog.locator('[data-promo=sets] label', { hasText: 'Specimens' }).waitFor()
+    for (const label of await dialog.locator('[data-promo=sets] label').all())
+      if (!(await label.innerText()).includes('Specimens')) await label.locator('input').uncheck()
+    check(
+      await until(async () => {
+        const names = await items.evaluateAll((els) =>
+          els.map((e) => e.dataset.promoItem.split(':')[0])
+        )
+        return names.length >= 5 && names.every((n) => n === 'Specimens')
+      }),
+      'only the chosen set, one piece per row of the sheet'
+    )
+    const turned = await items.evaluateAll((els) =>
+      els.filter((e) => !/rotate\(0\)/.test(e.querySelector('g')?.getAttribute('transform') ?? ''))
+    )
+    check(turned.length === 0, 'all straight')
+    check(await until(ready, 60000), 'and drawn')
+    await shot('promo-spread')
+    await dialog.locator('[data-promo=mode]').selectOption('components')
+    for (const box of await dialog.locator('[data-promo=sets] input').all()) await box.check()
+    check(await until(ready, 60000), 'back to the posed components')
+
     step('move a piece, flip it, remove it')
     const first = items.last()
     const at = await first.boundingBox()

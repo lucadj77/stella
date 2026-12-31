@@ -7871,7 +7871,7 @@ export const it: Record<MessageKey, string> = {
   'promo.piece.copy': 'Duplica',
   'promo.piece.remove': 'Togli',
   'promo.pieceHint':
-    'Trascina un pezzo per spostarlo. Fai clic per girarlo, voltarlo, duplicarlo o toglierlo. Maiusc+clic, o un riquadro tirato sul piano, sceglie più pezzi: si spostano insieme.',
+    'Trascina un pezzo per spostarlo. Fai clic per girarlo, voltarlo, duplicarlo o toglierlo. Maiusc+clic, o un riquadro tirato sul piano, sceglie più pezzi: si spostano insieme. Un doppio clic sceglie tutti i pezzi di quel set.',
   'promo.width': 'Misura',
   'promo.pixels': '{w} × {h} px',
   'promo.copy': "Copia l'immagine",
@@ -7941,5 +7941,18 @@ export const it: Record<MessageKey, string> = {
   'promo.dragShot.turn': 'gira',
   'promo.dragShot.move': 'sposta',
   'promo.dragShot.moveHint':
-    "Sposta l'inquadratura sul tavolo. Con Maiusc il trascinamento fa l'altra cosa"
+    "Sposta l'inquadratura sul tavolo. Con Maiusc il trascinamento fa l'altra cosa",
+  'promo.mode.spread': 'I componenti stesi, allineati',
+  'promo.sets': 'Set',
+  'promo.piece.align': 'Allinea in file',
+  'promo.piece.alignHint': 'Mette i pezzi scelti dritti, uno accanto all’altro in file',
+  'promo.piece.as': "Nell'inquadratura",
+  'promo.piece.asHint':
+    "Come si vedono i pezzi scelti nell'inquadratura inclinata: un segnalino che fa da pedina può diventare una vera pedina del suo colore",
+  'promo.piece.as.flat': "com'è",
+  'promo.piece.as.stand': 'in piedi',
+  'promo.piece.as.pawn': 'una pedina',
+  'promo.piece.as.meeple': 'un meeple',
+  'promo.piece.as.cube': 'un cubetto',
+  'promo.piece.as.disc': 'un dischetto spesso'
 }

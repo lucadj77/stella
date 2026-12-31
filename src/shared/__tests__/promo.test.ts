@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 import type { LoadedSet } from '../project'
 import type { Template } from '../model/template'
 import type { TablePiece, TableState } from '../table'
-import { componentsItems, frameScene, sceneBounds, tableItems, type PromoItem } from '../promo'
+import {
+  alignItems,
+  componentsItems,
+  frameScene,
+  sceneBounds,
+  spreadItems,
+  tableItems,
+  type PromoItem
+} from '../promo'
 
 const tpl = (name: string, width: number, height: number, over: Partial<Template> = {}): Template =>
   ({ name, width, height, front: [], back: [], ...over }) as unknown as Template
@@ -121,5 +129,39 @@ describe('promotional image', () => {
     expect(by.cube).toMatchObject({ thick: 10, side: 'body' })
     // i pezzi liberi sono appena storti, come posati a mano
     expect(Math.abs(by.loose.rotate - 90)).toBeLessThanOrEqual(2.5)
+  })
+
+  it('lays out the components of the chosen sets in aligned rows', () => {
+    const all = spreadItems(sets, templates, { ratio: 16 / 9 })
+    // una per riga del set che esiste (C ha zero copie), tutte dritte
+    expect(all.filter((i) => i.card.set === 'Cards').map((i) => i.card.row)).toEqual([
+      1, 2, 4, 5, 6
+    ])
+    expect(all.every((i) => i.rotate === 0)).toBe(true)
+    // il set più grande prima, in alto
+    expect(all[0].card.set).toBe('Board')
+    const only = spreadItems(sets, templates, { names: ['Cards'], ratio: 1 })
+    expect(new Set(only.map((i) => i.card.set))).toEqual(new Set(['Cards']))
+    // allineati: chi sta sulla stessa fila ha lo stesso centro in altezza, e non si toccano
+    const rows = new Map<number, PromoItem[]>()
+    for (const it of only) rows.set(it.y, [...(rows.get(it.y) ?? []), it])
+    expect(rows.size).toBeGreaterThan(1)
+    for (const line of rows.values())
+      for (let k = 1; k < line.length; k++)
+        expect(line[k].x - line[k - 1].x).toBeGreaterThanOrEqual(line[k].w)
+  })
+
+  it('aligns some pieces where they are', () => {
+    const loose = spreadItems(sets, templates, { names: ['Cards'], ratio: 1 }).map((it, k) => ({
+      ...it,
+      x: k * 7,
+      y: k * 3,
+      rotate: 20
+    }))
+    const placed = alignItems(loose, 200, 50, 40)
+    expect(placed.every((i) => i.rotate === 0)).toBe(true)
+    const b = sceneBounds(placed)
+    expect(b.x + b.w / 2).toBeCloseTo(50, 5)
+    expect(b.y + b.h / 2).toBeCloseTo(40, 5)
   })
 })

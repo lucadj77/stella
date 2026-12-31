@@ -55,6 +55,8 @@ jobs:
         run: xvfb-run -a node scripts/e2e/library.mjs
       - name: Prova dell'immagine promozionale
         run: xvfb-run -a node scripts/e2e/promo.mjs
+      - name: Prova dell'immagine promozionale dalla riga di comando
+        run: xvfb-run -a node scripts/e2e/promoCli.mjs
       - name: Prova dell'elenco dei cambi da un backup
         run: xvfb-run -a node scripts/e2e/versions.mjs
       - name: Prova del lavoro su una cartella condivisa

@@ -100,9 +100,13 @@ export function drawGeneric(
     ctx.fillRect(0, 0, w, h)
     ctx.restore()
   }
+  // il contorno sta sotto il colore: di una sagoma fatta di più parti (la pedina) resta solo
+  // quello esterno
+  ctx.globalCompositeOperation = 'destination-over'
   ctx.strokeStyle = 'rgba(0,0,0,0.45)'
-  ctx.lineWidth = 0.35
+  ctx.lineWidth = 0.7
   ctx.stroke(path)
+  ctx.globalCompositeOperation = 'source-over'
   if (/^d\d+$/.test(g.shape)) {
     const four = g.shape === 'd4'
     ctx.fillStyle = inkOn(color)

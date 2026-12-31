@@ -29,7 +29,15 @@ export interface PromoItem {
   upright?: boolean
   /** Il fianco: il taglio di carte impilate, o il colore del corpo del pezzo (un dado); se no cartone */
   side?: 'cards' | 'body'
+  /**
+   * Come mostrarlo nell'inquadratura inclinata, al posto della sua forma piatta: in piedi con la
+   * sua immagine, o come una pedina, un meeple, un cubetto o un dischetto del suo colore
+   */
+  as?: PromoAs
 }
+
+export type PromoAs = 'stand' | 'pawn' | 'meeple' | 'cube' | 'disc'
+export const PROMO_AS: PromoAs[] = ['stand', 'pawn', 'meeple', 'cube', 'disc']
 
 /** Spessore di una carta e di un pezzo di cartone, in mm */
 export const CARD_THICK = 0.3
@@ -104,6 +112,50 @@ export interface PromoScene {
   items: PromoItem[]
 }
 
+/** Come si compone la scena: i componenti in posa o stesi, un tavolo di gioco, o il tavolo aperto */
+export type PromoMode = 'components' | 'spread' | 'table' | 'position'
+
+/** Tutte le scelte di un'immagine: le stesse nella finestra e dalla riga di comando */
+export interface PromoOptions {
+  mode: PromoMode
+  /** Il tavolo di gioco (il nome del suo file), per `table` */
+  table: string
+  players: number
+  /** Quanti pezzi per set, in posa */
+  perSet: number
+  /** I set da mostrare, per i componenti in posa e stesi: vuoto vale tutti */
+  sets: string[]
+  seed: number
+  format: PromoFormat
+  surface: PromoSurface
+  color: string
+  shadow: number
+  light: PromoLight
+  lightFrom: number
+  tilt: number
+  turn: number
+  zoom: number
+  panX: number
+  panY: number
+  /** Larghezza dell'immagine in pixel */
+  width: number
+  /** Set i cui pezzi si mostrano in un'altra forma nell'inquadratura inclinata (nuove pose) */
+  shapes?: Record<string, PromoAs>
+}
+
+export const PROMO_SURFACES: PromoSurface[] = [
+  'wood',
+  'felt',
+  'slate',
+  'marble',
+  'concrete',
+  'linen',
+  'cork',
+  'paper',
+  'plain'
+]
+export const PROMO_LIGHTS: PromoLight[] = ['day', 'warm', 'cool', 'spot', 'flat']
+
 /** I colori di base dei piani */
 export const SURFACE_COLOR: Record<PromoSurface, string> = {
   wood: '#8a5a33',
@@ -120,6 +172,47 @@ export const SURFACE_COLOR: Record<PromoSurface, string> = {
 /** Le proporzioni proposte per l'immagine: larghezza / altezza */
 export const PROMO_FORMATS = { wide: 16 / 9, square: 1, tall: 4 / 5 } as const
 export type PromoFormat = keyof typeof PROMO_FORMATS
+
+/** Le scelte di partenza */
+export const DEFAULT_PROMO: PromoOptions = {
+  mode: 'components',
+  table: '',
+  players: 2,
+  perSet: 4,
+  sets: [],
+  seed: 1,
+  format: 'wide',
+  surface: 'wood',
+  color: SURFACE_COLOR.wood,
+  shadow: 0.6,
+  light: 'day',
+  lightFrom: -45,
+  tilt: 0,
+  turn: 0,
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  width: 2400
+}
+
+/** La scena di una composizione con le sue scelte */
+export function sceneOf(
+  o: PromoOptions,
+  size: { width: number; height: number },
+  items: PromoItem[]
+): PromoScene {
+  return {
+    width: size.width,
+    height: size.height,
+    surface: o.surface,
+    color: o.color,
+    shadow: o.shadow,
+    light: o.light,
+    lightFrom: o.lightFrom,
+    camera: { tilt: o.tilt, turn: o.turn, zoom: o.zoom, panX: o.panX, panY: o.panY },
+    items
+  }
+}
 
 /** Le misure del rettangolo che contiene un pezzo ruotato */
 function bounds(w: number, h: number, rotate: number): { w: number; h: number } {
@@ -291,6 +384,96 @@ export function componentsItems(
       x += p.w + gap
     }
     y += line.h + gap
+  }
+  return out
+}
+
+/**
+ * Mette dei pezzi in file allineate, dritti, attorno al punto (cx, cy): ogni fila è alta quanto il
+ * suo pezzo più alto e i pezzi vi stanno uno accanto all'altro, a `gap` mm; `width` è la larghezza
+ * oltre la quale si va a capo. L'ordine è quello dato
+ */
+export function alignItems(
+  items: PromoItem[],
+  width: number,
+  cx = 0,
+  cy = 0,
+  gap = 6
+): PromoItem[] {
+  const lines: { items: PromoItem[]; w: number; h: number }[] = []
+  for (const it of items) {
+    const last = lines[lines.length - 1]
+    if (last && last.w + gap + it.w <= width) {
+      last.items.push(it)
+      last.w += gap + it.w
+      last.h = Math.max(last.h, it.h)
+    } else lines.push({ items: [it], w: it.w, h: it.h })
+  }
+  const total = lines.reduce((n, l) => n + l.h, 0) + gap * Math.max(0, lines.length - 1)
+  const out: PromoItem[] = []
+  let y = cy - total / 2
+  for (const line of lines) {
+    let x = cx - line.w / 2
+    for (const it of line.items) {
+      out.push({ ...it, x: x + it.w / 2, y: y + line.h / 2, rotate: 0 })
+      x += it.w + gap
+    }
+    y += line.h + gap
+  }
+  return out
+}
+
+/** Quanti pezzi di un set si stendono al massimo: oltre, l'immagine non si leggerebbe */
+export const SPREAD_MAX = 60
+
+/**
+ * I componenti di uno o più set stesi sul piano, allineati: un pezzo per riga del set, in file,
+ * un set sotto l'altro (i più grandi prima). `names` sono i set scelti: vuoto vale tutti
+ */
+export function spreadItems(
+  sets: LoadedSet[],
+  templates: Template[],
+  options: { names?: string[]; ratio: number; gap?: number }
+): PromoItem[] {
+  const gap = options.gap ?? 6
+  const blocks: PromoItem[][] = []
+  let id = 0
+  for (const s of sets) {
+    const tpl = templates.find((t) => t.name === s.template)
+    if (!s.data || !tpl || isPageSet(s, templates)) continue
+    if (options.names?.length && !options.names.includes(s.name)) continue
+    const copies = copiesColumn(s)
+    const volume = volumeOf({ set: s.name, row: 1 }, kindOf(tpl), tpl.width)
+    const block: PromoItem[] = []
+    s.data.rows.forEach((row, i) => {
+      if (block.length >= SPREAD_MAX) return
+      if (rowToCard(s.data!.headers, row, copies).amount <= 0) return
+      block.push({
+        id: `g${++id}`,
+        card: { set: s.name, row: i + 1 },
+        faceUp: true,
+        x: 0,
+        y: 0,
+        w: tpl.width,
+        h: tpl.height,
+        rotate: 0,
+        ...volume
+      })
+    })
+    if (block.length) blocks.push(block)
+  }
+  if (!blocks.length) return []
+  blocks.sort((a, b) => b[0].w * b[0].h - a[0].w * a[0].h)
+  // la larghezza delle file: quella che dà all'insieme le proporzioni chieste
+  const area = blocks.reduce((n, b) => n + b.length * (b[0].w + gap) * (b[0].h + gap), 0)
+  const width = Math.max(...blocks.map((b) => b[0].w), Math.sqrt(area * options.ratio))
+  const out: PromoItem[] = []
+  let y = 0
+  for (const block of blocks) {
+    const placed = alignItems(block, width, 0, 0, gap)
+    const b = sceneBounds(placed)
+    for (const it of placed) out.push({ ...it, y: it.y - b.y + y })
+    y += b.h + gap * 2.5
   }
   return out
 }

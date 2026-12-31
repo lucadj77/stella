@@ -7912,7 +7912,7 @@ export const es: Record<MessageKey, string> = {
   'promo.piece.copy': 'Duplicar',
   'promo.piece.remove': 'Quitar',
   'promo.pieceHint':
-    'Arrastra una pieza para moverla. Haz clic para girarla, voltearla, duplicarla o quitarla. Mayús+clic, o un recuadro trazado sobre la superficie, elige varias piezas: se mueven juntas.',
+    'Arrastra una pieza para moverla. Haz clic para girarla, voltearla, duplicarla o quitarla. Mayús+clic, o un recuadro trazado sobre la superficie, elige varias piezas: se mueven juntas. Un doble clic elige todas las piezas de ese set.',
   'promo.width': 'Tamaño',
   'promo.pixels': '{w} × {h} px',
   'promo.copy': 'Copiar la imagen',
@@ -7980,5 +7980,18 @@ export const es: Record<MessageKey, string> = {
   'promo.dragShot': 'Al arrastrar',
   'promo.dragShot.turn': 'gira',
   'promo.dragShot.move': 'mueve',
-  'promo.dragShot.moveHint': 'Mueve el encuadre sobre la mesa. Con Mayús el arrastre hace lo otro'
+  'promo.dragShot.moveHint': 'Mueve el encuadre sobre la mesa. Con Mayús el arrastre hace lo otro',
+  'promo.mode.spread': 'Los componentes extendidos, alineados',
+  'promo.sets': 'Sets',
+  'promo.piece.align': 'Alinear en filas',
+  'promo.piece.alignHint': 'Pone las piezas elegidas rectas, una junto a otra en filas',
+  'promo.piece.as': 'En el encuadre',
+  'promo.piece.asHint':
+    'Cómo se ven las piezas elegidas en el encuadre inclinado: una ficha que hace de peón puede convertirse en un peón de verdad de su color',
+  'promo.piece.as.flat': 'como es',
+  'promo.piece.as.stand': 'de pie',
+  'promo.piece.as.pawn': 'un peón',
+  'promo.piece.as.meeple': 'un meeple',
+  'promo.piece.as.cube': 'un cubo',
+  'promo.piece.as.disc': 'un disco grueso'
 }

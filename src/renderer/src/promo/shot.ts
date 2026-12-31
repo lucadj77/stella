@@ -36,7 +36,14 @@ export function project(view: ShotView, x: number, y: number): { x: number; y: n
  * l'inclinazione e il giro chiesti, alla distanza da cui la scena riempie la foto di proporzioni
  * `ratio`; lo zoom poi avvicina o allontana
  */
-export function shotView(w: number, h: number, ratio: number, camera: PromoCamera): ShotView {
+export function shotView(
+  w: number,
+  h: number,
+  ratio: number,
+  camera: PromoCamera,
+  /** Il rettangolo da inquadrare, se non è tutta la scena: quello dei pezzi */
+  box: { x: number; y: number; w: number; h: number } = { x: 0, y: 0, w, h }
+): ShotView {
   const tilt = (Math.min(62, Math.max(0, camera.tilt)) * Math.PI) / 180
   const turn = (camera.turn * Math.PI) / 180
   // da che parte sta chi guarda, sul piano (0 = dal lato basso della scena)
@@ -52,36 +59,34 @@ export function shotView(w: number, h: number, ratio: number, camera: PromoCamer
     tx: ty * ratio,
     ty
   }
+  const cx = box.x + box.w / 2
+  const cy = box.y + box.h / 2
+  const corners = [
+    [box.x, box.y],
+    [box.x + box.w, box.y],
+    [box.x, box.y + box.h],
+    [box.x + box.w, box.y + box.h]
+  ]
   const at = (d: number): ShotView => {
     const view: ShotView = {
       ...base,
-      pos: [w / 2 + d * sin * vx, h / 2 + d * sin * vy, d * cos],
+      pos: [cx + d * sin * vx, cy + d * sin * vy, d * cos],
       shift: 0
     }
-    const pts = [
-      [0, 0],
-      [w, 0],
-      [0, h],
-      [w, h]
-    ].map(([x, y]) => project(view, x, y))
-    const ys = pts.map((p) => p.y)
+    const ys = corners.map(([x, y]) => project(view, x, y).y)
     view.shift = (Math.max(...ys) + Math.min(...ys)) / 2
     return view
   }
   const fits = (d: number): boolean => {
     const view = at(d)
-    return [
-      [0, 0],
-      [w, 0],
-      [0, h],
-      [w, h]
-    ].every(([x, y]) => {
+    return corners.every(([x, y]) => {
       const p = project(view, x, y)
       return Math.abs(p.x) <= FILL && Math.abs(p.y) <= FILL
     })
   }
-  let near = Math.max(w, h) * 0.2
-  let far = Math.max(w, h) * 40
+  const size = Math.max(box.w, box.h, 1)
+  let near = size * 0.2
+  let far = size * 40
   for (let i = 0; i < 40; i++) {
     const mid = (near + far) / 2
     if (fits(mid)) far = mid

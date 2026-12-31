@@ -1,3 +1,4 @@
+import PromoPage from './promo/PromoPage'
 import './assets/main.css'
 
 import { StrictMode } from 'react'
@@ -27,6 +28,9 @@ if (location.hash === '#export') {
       <ExportPage />
     </I18nProvider>
   )
+} else if (location.hash === '#promo') {
+  // finestra nascosta che compone un'immagine di presentazione dal comando stella
+  root.render(<PromoPage />)
 } else if (location.hash === '#document') {
   // finestra nascosta che esporta un documento dal comando stella
   root.render(

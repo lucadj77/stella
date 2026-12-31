@@ -7976,7 +7976,7 @@ export const de: Record<MessageKey, string> = {
   'promo.piece.copy': 'Duplizieren',
   'promo.piece.remove': 'Entfernen',
   'promo.pieceHint':
-    'Ziehen Sie ein Teil, um es zu verschieben. Klicken Sie es an, um es zu drehen, umzudrehen, zu duplizieren oder zu entfernen. Umschalt+Klick oder ein auf der Fläche gezogener Rahmen wählt mehrere Teile: Sie bewegen sich zusammen.',
+    'Ziehen Sie ein Teil, um es zu verschieben. Klicken Sie es an, um es zu drehen, umzudrehen, zu duplizieren oder zu entfernen. Umschalt+Klick oder ein auf der Fläche gezogener Rahmen wählt mehrere Teile: Sie bewegen sich zusammen. Ein Doppelklick wählt alle Teile dieses Sets.',
   'promo.width': 'Größe',
   'promo.pixels': '{w} × {h} px',
   'promo.copy': 'Bild kopieren',
@@ -8046,5 +8046,18 @@ export const de: Record<MessageKey, string> = {
   'promo.dragShot.turn': 'dreht',
   'promo.dragShot.move': 'verschiebt',
   'promo.dragShot.moveHint':
-    'Verschiebt den Ausschnitt über den Tisch. Mit Umschalt macht das Ziehen das andere'
+    'Verschiebt den Ausschnitt über den Tisch. Mit Umschalt macht das Ziehen das andere',
+  'promo.mode.spread': 'Die Komponenten ausgelegt, ausgerichtet',
+  'promo.sets': 'Sets',
+  'promo.piece.align': 'In Reihen ausrichten',
+  'promo.piece.alignHint': 'Legt die gewählten Teile gerade nebeneinander in Reihen',
+  'promo.piece.as': 'In der Aufnahme',
+  'promo.piece.asHint':
+    'Wie die gewählten Teile in der geneigten Aufnahme aussehen: Ein Plättchen, das als Spielfigur dient, kann eine echte Figur in seiner Farbe werden',
+  'promo.piece.as.flat': 'wie es ist',
+  'promo.piece.as.stand': 'stehend',
+  'promo.piece.as.pawn': 'eine Spielfigur',
+  'promo.piece.as.meeple': 'ein Meeple',
+  'promo.piece.as.cube': 'ein Würfelchen',
+  'promo.piece.as.disc': 'eine dicke Scheibe'
 }

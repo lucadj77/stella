@@ -7,20 +7,23 @@ import type { ProjectMeta } from '../../../shared/model/system'
 import { isPageSet, kindOf, type ComponentKind } from '../../../shared/model/template'
 import { messageFromError, type Message } from '../../../shared/messages'
 import {
-  componentsItems,
+  alignItems,
   frameScene,
+  PROMO_AS,
   PROMO_FORMATS,
   sceneBounds,
   SURFACE_COLOR,
-  tableItems,
   volumeOf,
   type PromoFormat,
+  type PromoAs,
   type PromoItem,
+  type PromoMode,
+  type PromoOptions,
   type PromoLight,
   type PromoScene,
   type PromoSurface
 } from '../../../shared/promo'
-import { genericOf, SEAT_COLORS, type TableState } from '../../../shared/table'
+import { genericOf, type TableState } from '../../../shared/table'
 import { backRows } from '../../../shared/tableFilter'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
@@ -28,31 +31,13 @@ import { useBindContext } from '../render/assets'
 import FaceBitmapBaker from '../table/FaceBitmapBaker'
 import { faceBitmapsFor, type BakedFace } from '../table/faceBitmaps'
 import { GenericFace } from '../table/GenericFace'
-import { layoutTable, startTable, tableSources } from '../table/start'
+import { tableSources } from '../table/start'
+import { composePromo } from './compose'
 import { drawScene, UNDER_STEP } from './draw'
 import { isPale, paintGround, paintLight, shadowOf } from './surface'
 
-type Mode = 'components' | 'table' | 'position'
-
-interface Options {
-  mode: Mode
-  table: string
-  players: number
-  perSet: number
-  seed: number
-  format: PromoFormat
-  surface: PromoSurface
-  color: string
-  shadow: number
-  light: PromoLight
-  lightFrom: number
-  tilt: number
-  turn: number
-  zoom: number
-  panX: number
-  panY: number
-  width: number
-}
+type Mode = PromoMode
+type Options = PromoOptions
 
 interface Saved extends Options {
   size: { width: number; height: number }
@@ -75,6 +60,7 @@ const LIGHTS: PromoLight[] = ['day', 'warm', 'cool', 'spot', 'flat']
 const LIGHT_FROM = [-45, 0, 45, -90, 90, -135, 135]
 /** Le scelte che le disposizioni salvate prima non avevano */
 const LATER = {
+  sets: [] as string[],
   light: 'day' as PromoLight,
   lightFrom: -45,
   tilt: 0,
@@ -171,28 +157,8 @@ export default function PromoDialog({
     kindOf(templates.find((x) => x.name === sets.find((s) => s.name === name)?.template))
 
   /** La posa fatta da Stella per queste scelte */
-  const compose = (o: Options): { size: { width: number; height: number }; items: PromoItem[] } => {
-    const ratio = PROMO_FORMATS[o.format]
-    let items: PromoItem[] = []
-    if (o.mode === 'position' && position) items = tableItems(position, o.seed, kindOfSet)
-    else if (o.mode === 'table') {
-      const source = tables.find((s) => s.doc === o.table) ?? tables[0]
-      if (source?.kind === 'table') {
-        const layout = layoutTable(
-          source.schema,
-          o.players,
-          sets,
-          templates,
-          (n) => t('table.seat', { n: n + 1 }),
-          (n) => SEAT_COLORS[n % SEAT_COLORS.length],
-          project.file.variables
-        )
-        items = tableItems(startTable(layout, sets, o.seed), o.seed, kindOfSet)
-      }
-    } else items = componentsItems(sets, templates, { perSet: o.perSet, seed: o.seed, ratio })
-    const f = frameScene(items, ratio)
-    return { size: { width: f.width, height: f.height }, items: f.items }
-  }
+  const compose = (o: Options): { size: { width: number; height: number }; items: PromoItem[] } =>
+    composePromo(project, o, (n) => t('table.seat', { n: n + 1 }), position)
 
   const [start] = useState(() => {
     const saved = position ? null : readSaved(project)
@@ -290,6 +256,23 @@ export default function PromoDialog({
       })
       setItems((l) => [...l, ...copies])
       setPicked(copies.map((c) => c.id))
+    },
+    align: () => {
+      // in file dritte, dove stanno ora: larghe quanto serve per le proporzioni dell'immagine
+      const group = items.filter(chosen)
+      if (group.length < 2) return
+      const b = sceneBounds(group)
+      const area = group.reduce((n, it) => n + (it.w + 6) * (it.h + 6), 0)
+      const width = Math.max(
+        ...group.map((it) => it.w),
+        Math.sqrt(area * PROMO_FORMATS[opt.format])
+      )
+      const placed = new Map(
+        alignItems(group, width, b.x + b.w / 2, b.y + b.h / 2).map((it) => [it.id, it])
+      )
+      setItems((l) => l.map((it) => placed.get(it.id) ?? it))
+      setSaved(null)
+      setCopied(false)
     },
     remove: () => {
       if (!current) return
@@ -559,6 +542,7 @@ export default function PromoDialog({
                 onChange={(e) => change({ mode: e.target.value as Mode }, true)}
               >
                 <option value="components">{t('promo.mode.components')}</option>
+                <option value="spread">{t('promo.mode.spread')}</option>
                 <option value="table" disabled={!tables.length}>
                   {t('promo.mode.table')}
                 </option>
@@ -599,6 +583,30 @@ export default function PromoDialog({
                 </label>
               )}
             </>
+          )}
+          {(opt.mode === 'components' || opt.mode === 'spread') && shown.length > 1 && (
+            <fieldset className="promo-sets" data-promo="sets">
+              <legend>{t('promo.sets')}</legend>
+              {shown.map((s) => {
+                const on = !opt.sets.length || opt.sets.includes(s.name)
+                return (
+                  <label key={s.name} className="promo-check">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => {
+                        const all = shown.map((x) => x.name)
+                        const now = opt.sets.length ? opt.sets : all
+                        const next = on ? now.filter((n) => n !== s.name) : [...now, s.name]
+                        // nessuno o tutti: si torna a «tutti»
+                        change({ sets: next.length && next.length < all.length ? next : [] }, true)
+                      }}
+                    />
+                    {s.name}
+                  </label>
+                )
+              })}
+            </fieldset>
           )}
           {opt.mode === 'components' && (
             <label>
@@ -838,8 +846,9 @@ export default function PromoDialog({
                   const dy =
                     ((e.clientY - o.y) * mm) / Math.max(0.5, Math.cos((opt.tilt * Math.PI) / 180))
                   change({
-                    panX: Math.round(o.panX - dx * Math.cos(a) + dy * Math.sin(a)),
-                    panY: Math.round(o.panY + dx * Math.sin(a) + dy * Math.cos(a))
+                    // a destra sullo schermo è (cos, -sin) sul piano, in basso è (sin, cos): verso chi guarda
+                    panX: Math.round(o.panX - dx * Math.cos(a) - dy * Math.sin(a)),
+                    panY: Math.round(o.panY + dx * Math.sin(a) - dy * Math.cos(a))
                   })
                   return
                 }
@@ -941,6 +950,9 @@ export default function PromoDialog({
                     transform={`translate(${it.x} ${it.y})`}
                     filter={opt.shadow ? filter : undefined}
                     onPointerDown={(e) => down(e, it)}
+                    onDoubleClick={() =>
+                      setPicked(items.filter((x) => x.card.set === it.card.set).map((x) => x.id))
+                    }
                   >
                     <g transform={`rotate(${it.rotate})`}>
                       {Array.from({ length: (it.under ?? 0) + 1 }, (_, i) =>
@@ -997,6 +1009,33 @@ export default function PromoDialog({
                 <button onClick={act.front}>{t('promo.piece.front')}</button>
                 <button onClick={act.back}>{t('promo.piece.back')}</button>
                 <button onClick={act.copy}>{t('promo.piece.copy')}</button>
+                <label className="promo-inline" title={t('promo.piece.asHint')}>
+                  {t('promo.piece.as')}
+                  <select
+                    data-promo="as"
+                    value={current.as ?? ''}
+                    onChange={(e) => {
+                      const as = (e.target.value || undefined) as PromoAs | undefined
+                      editPicked((it) => {
+                        const next = { ...it }
+                        delete next.as
+                        return as ? { ...next, as } : next
+                      })
+                    }}
+                  >
+                    <option value="">{t('promo.piece.as.flat')}</option>
+                    {PROMO_AS.map((a) => (
+                      <option key={a} value={a}>
+                        {t(`promo.piece.as.${a}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {picked.length > 1 && (
+                  <button data-promo="align" title={t('promo.piece.alignHint')} onClick={act.align}>
+                    {t('promo.piece.align')}
+                  </button>
+                )}
                 <button data-promo="remove" onClick={act.remove}>
                   {t('promo.piece.remove')}
                 </button>

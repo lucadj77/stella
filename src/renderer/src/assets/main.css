@@ -19470,6 +19470,28 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   stroke-dasharray: 2 1.5;
   pointer-events: none;
 }
+
+.promo-sets {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 120px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--border, #d0d0d0);
+  border-radius: 6px;
+}
+.promo-sets legend {
+  padding: 0 4px;
+  font-size: 12px;
+}
+.promo-sets .promo-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
 .promo-wait {
   fill: rgba(255, 255, 255, 0.25);
 }

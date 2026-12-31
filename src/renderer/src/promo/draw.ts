@@ -141,6 +141,70 @@ const hexRgb = (color: string): [number, number, number] => {
     : [200, 200, 200]
 }
 
+/** Il colore che domina un'immagine: la media dei suoi pixel pieni, dove contano di più i più vivi */
+function mainColor(img: HTMLImageElement): string {
+  const [canvas, ctx] = canvasOf(24, 24)
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+  const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+  let r = 0
+  let g = 0
+  let b = 0
+  let n = 0
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 200) continue
+    const max = Math.max(d[i], d[i + 1], d[i + 2])
+    const min = Math.min(d[i], d[i + 1], d[i + 2])
+    const k = 0.1 + (max ? (max - min) / max : 0)
+    r += d[i] * k
+    g += d[i + 1] * k
+    b += d[i + 2] * k
+    n += k
+  }
+  if (!n) return '#d9d9d9'
+  const hex = (v: number): string =>
+    Math.round(v / n)
+      .toString(16)
+      .padStart(2, '0')
+  return `#${hex(r)}${hex(g)}${hex(b)}`
+}
+
+/**
+ * La scena com'è nell'inquadratura inclinata: i pezzi che chiedono un'altra forma (`as`) la
+ * prendono qui. Una pedina o un meeple diventano il pezzo generico del loro colore, in piedi; un
+ * cubetto e un dischetto tengono la loro faccia e prendono lo spessore
+ */
+function shaped(
+  scene: PromoScene,
+  face: Face,
+  images: Map<string, HTMLImageElement | null>
+): PromoScene {
+  if (!scene.items.some((it) => it.as)) return scene
+  return {
+    ...scene,
+    items: scene.items.map((it) => {
+      if (!it.as) return it
+      if (it.as === 'stand') return { ...it, upright: true }
+      if (it.as === 'cube') return { ...it, thick: Math.min(it.w, it.h), side: 'body' as const }
+      if (it.as === 'disc') return { ...it, thick: 5, side: 'body' as const }
+      const f = face(it)
+      const img = f ? images.get(f.url) : null
+      const color = genericOf(it.card) ? genericColor(it.card) : img ? mainColor(img) : '#d9d9d9'
+      const big = Math.max(it.w, it.h)
+      const h = it.as === 'pawn' ? big * 1.5 : big * 1.2
+      return {
+        ...it,
+        card: { set: `@${it.as}:${color}`, row: 0 },
+        w: it.as === 'pawn' ? h * 0.65 : h,
+        h,
+        rotate: 0,
+        upright: true,
+        thick: 2,
+        side: undefined
+      }
+    })
+  }
+}
+
 /** Sta dentro il rettangolo girato di un pezzo? */
 function inside(it: PromoItem, x: number, y: number): boolean {
   const a = (it.rotate * Math.PI) / 180
@@ -254,6 +318,7 @@ export async function drawScene(
     paintLight(ctx, canvas.width, canvas.height, scene.light, scene.lightFrom, pale)
     return canvas
   }
+  scene = shaped(scene, face, images)
   const ratio = PROMO_FORMATS[format]
   const height = Math.round(width / ratio)
   // il piano: una piastrella abbastanza grande perché la ripetizione a specchio non si noti
@@ -273,7 +338,14 @@ export async function drawScene(
   const mm = Math.min((width > 2000 ? 4096 : 2048) / Math.max(rect[2], rect[3]), 12)
   const [items, ictx] = canvasOf(rect[2] * mm, rect[3] * mm)
   drawItems(ictx, scene, face, images, mm, rect[0], rect[1], true)
-  const view = shotView(scene.width, scene.height, ratio, scene.camera)
+  // si inquadrano i pezzi, con un po' d'aria: il piano attorno c'è comunque
+  const air = Math.max(10, Math.min(b.w, b.h) * 0.06)
+  const view = shotView(scene.width, scene.height, ratio, scene.camera, {
+    x: b.x - air,
+    y: b.y - air,
+    w: b.w + 2 * air,
+    h: b.h + 2 * air
+  })
   const shot = renderShot(
     { canvas: ground, rect: [scene.width / 2 - tile / 2, scene.height / 2 - tile / 2, tile, tile] },
     { canvas: items, rect },
