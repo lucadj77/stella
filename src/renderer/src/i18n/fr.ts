@@ -7804,5 +7804,33 @@ export const fr: Record<MessageKey, string> = {
   'home.outOfFilter': 'Hors du filtre ({n})',
   'home.clearFilter': 'Retirer le filtre',
   'home.outMore': '{n} de plus',
-  'home.kindDice': 'Dés'
+  'home.kindDice': 'Dés',
+  'physical.menu': 'Noter une partie à une vraie table…',
+  'physical.menuHint':
+    'Une partie jouée avec le prototype imprimé : qui a joué, la durée, les points, ce que vous vouliez comprendre et ce que vous avez vu. Elle rejoint les autres playtests et leur comparaison',
+  'physical.title': 'Une partie à une vraie table',
+  'physical.intro':
+    "Écrivez ce dont vous vous souvenez, même peu : seul le nom d'un joueur est obligatoire. Stella ajoute ce qui a changé dans les données des sets depuis la partie précédente.",
+  'physical.when': 'Date et heure',
+  'physical.minutes': 'Minutes',
+  'physical.rounds': 'Manches',
+  'physical.table': 'Table de jeu',
+  'physical.tableHint':
+    'Choisissez la table Stella de ce jeu pour comparer cette partie avec celles jouées dessus',
+  'physical.tableNone': 'Aucune',
+  'physical.goal': 'Objectif de la session',
+  'physical.goalHint': 'Que vouliez-vous comprendre avec cette partie ?',
+  'physical.players': "Joueurs, dans l'ordre des places",
+  'physical.playerName': 'Joueur {n}',
+  'physical.score': 'Points du joueur {n}',
+  'physical.scoreShort': 'Points',
+  'physical.first': 'a commencé',
+  'physical.addPlayer': 'Joueur',
+  'physical.removePlayer': 'Retirer ce joueur',
+  'physical.worked': 'Ce qui a fonctionné',
+  'physical.problems': "Ce qui n'a pas fonctionné",
+  'physical.changes': 'Modifications à essayer',
+  'physical.notesHint':
+    'Une idée par ligne. Une ligne qui commence par - devient un élément de liste.',
+  'physical.save': 'Enregistrer le playtest'
 }

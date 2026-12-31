@@ -19184,3 +19184,75 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
+
+/* «Annota una partita al tavolo vero» (PhysicalPlaytestDialog) */
+.physical-backdrop .dialog {
+  max-width: min(680px, 94vw);
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.physical-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.physical-form label > span,
+.physical-players legend {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.physical-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.physical-wide input[type='text'],
+.physical-wide textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.physical-wide textarea {
+  resize: vertical;
+  font: inherit;
+}
+.physical-num {
+  width: 76px;
+}
+.physical-players {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.physical-player {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.physical-player input[type='text'] {
+  width: 220px;
+}
+.physical-first {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 13px;
+}
+.physical-form input[type='number'],
+.physical-form input[type='datetime-local'],
+.physical-form select,
+.physical-form textarea {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}

@@ -7699,5 +7699,33 @@ export const it: Record<MessageKey, string> = {
   'home.outOfFilter': 'Fuori dal filtro ({n})',
   'home.clearFilter': 'Togli il filtro',
   'home.outMore': 'altri {n}',
-  'home.kindDice': 'Dadi'
+  'home.kindDice': 'Dadi',
+  'physical.menu': 'Annota una partita al tavolo vero…',
+  'physical.menuHint':
+    "Una partita giocata col prototipo stampato: chi c'era, quanto è durata, i punti, che cosa volevi capire e che cosa hai visto. Sta insieme agli altri playtest e al loro confronto",
+  'physical.title': 'Una partita al tavolo vero',
+  'physical.intro':
+    'Scrivi quello che ricordi, anche poco: è obbligatorio solo il nome di un giocatore. Stella aggiunge che cosa è cambiato nei dati dei set dalla partita precedente.',
+  'physical.when': 'Data e ora',
+  'physical.minutes': 'Minuti',
+  'physical.rounds': 'Round',
+  'physical.table': 'Tavolo di gioco',
+  'physical.tableHint':
+    'Scegli il tavolo di Stella di questo gioco per confrontare questa partita con quelle giocate lì',
+  'physical.tableNone': 'Nessuno',
+  'physical.goal': 'Obiettivo della sessione',
+  'physical.goalHint': 'Che cosa volevi capire con questa partita?',
+  'physical.players': "Giocatori, nell'ordine dei posti",
+  'physical.playerName': 'Giocatore {n}',
+  'physical.score': 'Punti del giocatore {n}',
+  'physical.scoreShort': 'Punti',
+  'physical.first': 'ha cominciato',
+  'physical.addPlayer': 'Giocatore',
+  'physical.removePlayer': 'Togli questo giocatore',
+  'physical.worked': 'Che cosa ha funzionato',
+  'physical.problems': 'Che cosa non ha funzionato',
+  'physical.changes': 'Modifiche da provare',
+  'physical.notesHint':
+    'Un pensiero per riga. Una riga che comincia con - diventa una voce di elenco.',
+  'physical.save': 'Salva il playtest'
 }

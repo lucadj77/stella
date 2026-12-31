@@ -7610,7 +7610,34 @@ export const en = {
   'home.outOfFilter': 'Outside the filter ({n})',
   'home.clearFilter': 'Clear the filter',
   'home.outMore': '{n} more',
-  'home.kindDice': 'Dice'
+  'home.kindDice': 'Dice',
+  'physical.menu': 'Note a game at a real table…',
+  'physical.menuHint':
+    'A game played with the printed prototype: who played, how long, the points, what you wanted to find out and what you saw. It joins the other playtests and their comparison',
+  'physical.title': 'A game at a real table',
+  'physical.intro':
+    "Write what you remember, even a little: only one player's name is required. Stella adds what has changed in the data of the sets since the previous game.",
+  'physical.when': 'Date and time',
+  'physical.minutes': 'Minutes',
+  'physical.rounds': 'Rounds',
+  'physical.table': 'Game table',
+  'physical.tableHint':
+    'Choose the Stella game table of this game to compare this game with the ones played there',
+  'physical.tableNone': 'None',
+  'physical.goal': 'Goal of the session',
+  'physical.goalHint': 'What did you want to find out with this game?',
+  'physical.players': 'Players, in seating order',
+  'physical.playerName': 'Player {n}',
+  'physical.score': 'Points of player {n}',
+  'physical.scoreShort': 'Points',
+  'physical.first': 'went first',
+  'physical.addPlayer': 'Player',
+  'physical.removePlayer': 'Remove this player',
+  'physical.worked': 'What worked',
+  'physical.problems': 'What did not work',
+  'physical.changes': 'Changes to try',
+  'physical.notesHint': 'One thought per line. A line that starts with - becomes a list item.',
+  'physical.save': 'Save the playtest'
 }
 
 export type MessageKey = keyof typeof en

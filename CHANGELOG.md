@@ -8,6 +8,10 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
+#### New
+
+- **A game at a real table.** In the **Playtest** area, **Note a game at a real table…** records a game played with the printed prototype: date, length, players and points, who went first, the goal of the session and your notes on what worked, what did not and the changes to try. It becomes a playtest like the others, with the data changes since the previous game, and joins **Compare games** when you choose its Stella game table.
+
 #### Changed
 
 - **Updated libraries.** Electron 44.13, Vite 8.4 and the other libraries Stella is built on are at their latest compatible versions; the ones with known security advisories among those shipped in the app (reading CSV, YAML and Excel files) are replaced with fixed versions.
@@ -17,6 +21,10 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Save while writing in a document.** ⌘S / Ctrl+S pressed with the cursor still inside a paragraph of a document saved the document without the text being written, which entered the file only after leaving the paragraph. Now the shortcut saves that text too.
 
 ### Italiano
+
+#### Nuovo
+
+- **Una partita al tavolo vero.** Nell'area **Playtest**, **Annota una partita al tavolo vero…** registra una partita giocata col prototipo stampato: data, durata, giocatori e punti, chi ha cominciato, l'obiettivo della sessione e i tuoi appunti su che cosa ha funzionato, che cosa no e le modifiche da provare. Diventa un playtest come gli altri, con i cambi ai dati dalla partita precedente, ed entra in **Confronta le partite** quando scegli il suo tavolo di Stella.
 
 #### Cambiato
 

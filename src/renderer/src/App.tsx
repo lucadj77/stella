@@ -248,6 +248,7 @@ import SidebarPreview from './components/SidebarPreview'
 import { useSidebarPreview } from './components/useSidebarPreview'
 import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
+import PhysicalPlaytestDialog from './components/PhysicalPlaytestDialog'
 import PlaytestView from './components/PlaytestView'
 import FeedbackDialog from './table/FeedbackDialog'
 import { playtestMarkdown, tableRecordFromJsonl, type PlaytestRecord } from '../../shared/playtest'
@@ -1859,6 +1860,8 @@ function App(): React.JSX.Element {
     (Omit<QuestionnaireLink, 'to' | 'lang'> & { to?: string; contacts: [string, string][] }) | null
   >(null)
   const [pasteReplies, setPasteReplies] = useState(false)
+  /** «Annota una partita al tavolo vero» è aperta */
+  const [physicalOpen, setPhysicalOpen] = useState(false)
   const openSendQuestions = async (name: string): Promise<void> => {
     if (!project) return
     try {
@@ -4393,6 +4396,7 @@ function App(): React.JSX.Element {
     compareGames: () => setGamesCompare(true),
     recordTts: window.api.isWeb ? null : () => setPlaytestDialog(true),
     pasteReplies: () => setPasteReplies(true),
+    notePhysical: () => setPhysicalOpen(true),
     manage: () => openManage(),
     images: () => openManage('images'),
     goArea: setArea,
@@ -4790,6 +4794,13 @@ function App(): React.JSX.Element {
         () => setGamesCompare(true),
         t('games.compare.menuHint')
       ),
+      fn(
+        'notePhysical',
+        t('physical.menu'),
+        t('playtest.button'),
+        () => setPhysicalOpen(true),
+        t('physical.menuHint')
+      ),
       ...menuEntries('project', t('app.projectMenu'), projectMenu, (l) => synonyms.get(l)),
       fn(
         'help',
@@ -5177,6 +5188,26 @@ function App(): React.JSX.Element {
                               <SendQuestionsDialog
                                 link={sendQuestions}
                                 onClose={() => setSendQuestions(null)}
+                              />
+                            )}
+                            {physicalOpen && project && (
+                              <PhysicalPlaytestDialog
+                                project={project}
+                                onSaved={(name, text) => {
+                                  setProject(
+                                    (p) =>
+                                      p && {
+                                        ...p,
+                                        playtests: [
+                                          { name, text },
+                                          ...(p.playtests ?? []).filter((x) => x.name !== name)
+                                        ]
+                                      }
+                                  )
+                                  setPhysicalOpen(false)
+                                  setViewingPlaytest(name)
+                                }}
+                                onClose={() => setPhysicalOpen(false)}
                               />
                             )}
                             {pasteReplies && (
