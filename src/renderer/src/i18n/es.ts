@@ -7787,7 +7787,7 @@ export const es: Record<MessageKey, string> = {
     'Este proyecto también está abierto en el ordenador {host}{user}, con cambios aún sin guardar. Si los dos guardáis el mismo archivo, gana el último que guarda: poneos de acuerdo sobre quién trabaja en qué.',
   'elsewhere.window':
     'Este proyecto también está abierto en otra ventana de Stella en este ordenador. Si las dos guardan el mismo archivo, gana la última que guarda.',
-  'changes.list': 'Listar los cambios…',
+  'changes.list': 'Antes y después…',
   'changes.listHint':
     'Dice con palabras qué ha cambiado desde la copia elegida: componentes, plantillas, variables, estilos, documentos y mesas de juego. La lista se puede copiar, por ejemplo para decir a quienes prueban el juego qué hay de nuevo.',
   'changes.since': 'Cambios desde {version}',

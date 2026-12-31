@@ -7850,7 +7850,7 @@ export const de: Record<MessageKey, string> = {
     'Dieses Projekt ist auch auf dem Computer {host}{user} geöffnet, mit noch nicht gespeicherten Änderungen. Wenn ihr beide dieselbe Datei speichert, gewinnt, wer zuletzt speichert: Sprecht ab, wer woran arbeitet.',
   'elsewhere.window':
     'Dieses Projekt ist auch in einem anderen Stella-Fenster auf diesem Computer geöffnet. Wenn beide dieselbe Datei speichern, gewinnt das zuletzt speichernde.',
-  'changes.list': 'Änderungen auflisten…',
+  'changes.list': 'Vorher und nachher…',
   'changes.listHint':
     'Sagt in Worten, was sich seit der gewählten Sicherung geändert hat: Komponenten, Vorlagen, Variablen, Stile, Dokumente und Spieltische. Die Liste lässt sich kopieren, zum Beispiel um Testspielern zu sagen, was neu ist.',
   'changes.since': 'Änderungen seit {version}',

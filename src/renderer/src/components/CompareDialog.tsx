@@ -200,15 +200,22 @@ export default function CompareDialog({
         {error && <p className="field-error">{t(error)}</p>}
         <div className="dialog-buttons">
           <button onClick={onClose}>{t('dialog.cancel')}</button>
+          {/* «Prima e dopo» è quello che di solito si cerca: è il pulsante in evidenza, tranne con
+              l'ultima esportazione, di cui Stella tiene solo le impronte e non le carte */}
           <button
+            className={choice === 'printed' ? 'primary' : undefined}
+            disabled={!choice || busy}
+            onClick={compare}
+          >
+            {busy ? t('compare.running') : t('compare.run')}
+          </button>
+          <button
+            className={choice === 'printed' ? undefined : 'primary'}
             disabled={!choice || choice === 'printed' || busy}
             title={t('changes.listHint')}
             onClick={listChanges}
           >
             {t('changes.list')}
-          </button>
-          <button className="primary" disabled={!choice || busy} onClick={compare}>
-            {busy ? t('compare.running') : t('compare.run')}
           </button>
         </div>
       </div>
