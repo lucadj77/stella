@@ -49,7 +49,7 @@ interface ShotStage {
   bounds: { x: number; y: number; w: number; h: number }
   solids: ShotSolid[]
 }
-let stage: ShotStage | null = null
+let stages: ShotStage[] = []
 
 /** Di quanto si sposta ogni pezzo sotto la cima di un mazzo, in mm */
 export const UNDER_STEP = 0.45
@@ -537,7 +537,8 @@ export async function drawScene(
   const started = performance.now()
   const ratio = PROMO_FORMATS[format]
   const height = Math.round(width / ratio)
-  const big = width > 2000
+  // sopra questa larghezza piano e pezzi si preparano a una misura doppia: da vicino restano nitidi
+  const big = width > 1600
   // il piano, i pezzi stesi e i solidi restano gli stessi finché si muove solo la macchina
   const key = [
     JSON.stringify({ ...scene, camera: scene.camera.tilt >= UPRIGHT_FROM }),
@@ -545,9 +546,10 @@ export async function drawScene(
     big,
     [...images].map(([url, img]) => (img ? `${url.length}${url.slice(-32)}` : '')).join(',')
   ].join('|')
-  const fresh = stage?.key !== key
-  let st = stage
-  if (fresh || !st) {
+  // due scene pronte: quella da schermo e quella grande, che si alternano mentre si guarda
+  let st = stages.find((x) => x.key === key)
+  const fresh = !st
+  if (!st) {
     const posed = shaped(scene, face, images)
     // il piano: una piastrella abbastanza grande perché la ripetizione a specchio non si noti
     const tile = Math.max(600, Math.max(posed.width, posed.height) * 1.5)
@@ -576,7 +578,7 @@ export async function drawScene(
       bounds,
       solids: solidsOf(posed, face, images)
     }
-    stage = st
+    stages = [st, ...stages].slice(0, 2)
   }
   const { ground, tile, items, rect, bounds: b, solids } = st
   scene = { ...st.scene, camera: scene.camera }

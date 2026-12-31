@@ -420,6 +420,8 @@ export default function PromoDialog({
     drag.current = { from: point(e), add: more ? picked : [] }
     svg.current?.setPointerCapture(e.pointerId)
   }
+  /** Si stanno trascinando dei pezzi: le loro ombre sfumate, care da ridisegnare, aspettano */
+  const [dragging, setDragging] = useState(false)
   const moveTo = useRef<{ x: number; y: number } | null>(null)
   const moveFrame = useRef<number | null>(null)
   const move = (e: React.PointerEvent): void => {
@@ -430,6 +432,7 @@ export default function PromoDialog({
     if (origin) {
       // un ridisegno per fotogramma: il puntatore manda più posizioni di quante se ne vedano
       moveTo.current = p
+      if (!dragging) setDragging(true)
       if (moveFrame.current === null)
         moveFrame.current = requestAnimationFrame(() => {
           moveFrame.current = null
@@ -464,6 +467,7 @@ export default function PromoDialog({
   const up = (): void => {
     drag.current = null
     setMarquee(null)
+    setDragging(false)
   }
   const key = (e: React.KeyboardEvent): void => {
     const k = e.key.toLowerCase()
@@ -520,8 +524,22 @@ export default function PromoDialog({
         })
         .catch((e) => setError(messageFromError(e)))
     // subito una bozza piccola, che segue il movimento; quando ci si ferma, l'immagine fine
+    // poi, se la finestra è più grande di così (schermi grandi e Retina), quella a misura piena
+    const full = (): number => {
+      const el = shot.current
+      const px = el ? Math.round(el.clientWidth * (window.devicePixelRatio || 1)) : 0
+      return Math.min(px, 3200)
+    }
     const draft = requestAnimationFrame(() => void show(520, true))
-    const timer = setTimeout(() => void show(1200, false), 220)
+    const timer = setTimeout(
+      () =>
+        void show(1200, false).then(() => {
+          const width = full()
+          if (!off && width > 1400) return show(width, false)
+          return undefined
+        }),
+      220
+    )
     return () => {
       off = true
       cancelAnimationFrame(draft)
@@ -980,7 +998,7 @@ export default function PromoDialog({
                     data-promo-item={`${it.card.set}:${it.card.row}`}
                     className={chosen(it) ? 'promo-item selected' : 'promo-item'}
                     transform={`translate(${it.x} ${it.y})`}
-                    filter={opt.shadow ? filter : undefined}
+                    filter={opt.shadow && !(dragging && chosen(it)) ? filter : undefined}
                     onPointerDown={(e) => down(e, it)}
                     onDoubleClick={() =>
                       setPicked(items.filter((x) => x.card.set === it.card.set).map((x) => x.id))
@@ -1079,6 +1097,21 @@ export default function PromoDialog({
             )}
           </div>
           <div className="promo-out">
+            {/* i messaggi stanno nella riga dei pulsanti: sotto finirebbero fuori dalla finestra */}
+            <span className="promo-said small">
+              {error ? (
+                <span className="playtest-bad">✗ {t(error)}</span>
+              ) : saved ? (
+                <span className="promo-saved" data-size={`${opt.width}x${height}`}>
+                  {t('promo.saved', { file: saved })}{' '}
+                  <button className="link-button" onClick={() => void window.api.showFolder(saved)}>
+                    {t('promo.show')}
+                  </button>
+                </span>
+              ) : waiting && items.length > 0 ? (
+                <span className="muted">{t('promo.waiting')}</span>
+              ) : null}
+            </span>
             <label className="promo-inline">
               {t('promo.width')}
               <select value={opt.width} onChange={(e) => change({ width: Number(e.target.value) })}>
@@ -1101,16 +1134,6 @@ export default function PromoDialog({
               {t('promo.save')}
             </button>
           </div>
-          {waiting && items.length > 0 && <p className="muted small">{t('promo.waiting')}</p>}
-          {saved && (
-            <p className="small promo-saved" data-size={`${opt.width}x${height}`}>
-              {t('promo.saved', { file: saved })}{' '}
-              <button className="link-button" onClick={() => void window.api.showFolder(saved)}>
-                {t('promo.show')}
-              </button>
-            </p>
-          )}
-          {error && <p className="playtest-bad">✗ {t(error)}</p>}
         </div>
       </div>
       <FaceBitmapBaker

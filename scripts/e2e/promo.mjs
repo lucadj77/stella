@@ -155,12 +155,26 @@ await run(
     const moved = await photo.evaluate((c) => c.toDataURL('image/jpeg', 0.3).length)
     check(moved !== tilted, 'and the picture follows')
     await shot('promo-shot-moved')
+    // su una finestra grande (E2E_SCALE, E2E_SIZE) segue l'immagine a misura piena: la si aspetta
+    if (process.env.E2E_SCALE)
+      await until(
+        () =>
+          win.evaluate(() =>
+            performance.getEntriesByName('promo-shot').some((e) => e.detail.width > 1400)
+          ),
+        40000
+      )
     const timings = await win.evaluate(() =>
       performance.getEntriesByName('promo-shot').map((e) => e.detail)
     )
     console.log(
       '  shot timings (ms): ' +
-        timings.map((m) => `${m.fast ? 'draft' : 'fine'}${m.fresh ? '*' : ''} ${m.ms}`).join(', ')
+        timings
+          .map(
+            (m) =>
+              `${m.fast ? 'draft' : m.width > 1400 ? 'full@' + m.width : 'fine'}${m.fresh ? '*' : ''} ${m.ms}`
+          )
+          .join(', ')
     )
     check(
       timings.some((m) => m.fast && !m.fresh),
