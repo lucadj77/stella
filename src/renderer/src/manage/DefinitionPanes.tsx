@@ -123,6 +123,9 @@ export function VariablesPane({
         tools={
           <>
             <ThumbBackgroundSwitch value={bg} onChange={setBg} />
+            <button title={t('sharedLibrary.openHint')} onClick={() => actions.openLibrary()}>
+              {t('sharedLibrary.open')}
+            </button>
             <button className="primary" onClick={() => actions.editVariable('')}>
               {t('manage.variables.new')}
             </button>
@@ -309,6 +312,9 @@ export function StylesPane({
         tools={
           <>
             <ThumbBackgroundSwitch value={bg} onChange={setBg} />
+            <button title={t('sharedLibrary.openHint')} onClick={() => actions.openLibrary()}>
+              {t('sharedLibrary.open')}
+            </button>
             <button className="primary" onClick={() => actions.editStyle('')}>
               {t('manage.styles.new')}
             </button>

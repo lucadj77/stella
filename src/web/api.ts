@@ -1,6 +1,7 @@
 import { assetsUpdate } from '../main/library/sources'
 import { downloadSkill } from '../shared/skill'
 import { setProjectShared } from '../main/project/sharedFolders'
+import { readSharedLibrary } from '../main/project/sharedLibrary'
 import { copySharedToProject } from '../main/library/images'
 import { mkdir, onFileChange, readFile, writeFile } from './shims/fs'
 import { basename, dirname, join } from './shims/path'
@@ -418,6 +419,11 @@ export const webApi: Api = {
     setProjectShared(projectFolder(), names)
     await openAssets(projectFolder())
     return assetsUpdate(projectFolder())
+  },
+  // la libreria si legge dalla copia dentro il progetto; scriverla si fa dall'app per computer
+  readSharedLibrary: (name) => readSharedLibrary(projectFolder(), name),
+  writeSharedLibrary: async () => {
+    throw new MessageError(msg('web.desktopOnly'))
   },
   copySharedToProject: async (paths, to) => {
     const out = await copySharedToProject(projectFolder(), paths, to)

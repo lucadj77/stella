@@ -171,6 +171,9 @@ const api: Api = {
   setProjectSharedFolders: (names) => ipcRenderer.invoke('shared:project', names),
   copySharedToProject: (paths, to) => ipcRenderer.invoke('shared:copy-to-project', paths, to),
   revealAsset: (path) => ipcRenderer.invoke('shared:reveal', path),
+  readSharedLibrary: (name) => ipcRenderer.invoke('shared:library-read', name),
+  writeSharedLibrary: (name, library, images) =>
+    ipcRenderer.invoke('shared:library-send', name, library, images),
   downloadImage: (url, name, to) => ipcRenderer.invoke('library:download-image', url, name, to),
   redownloadImage: (path) => ipcRenderer.invoke('library:redownload-image', path),
   searchImages: (source, query, opts) => ipcRenderer.invoke('images:search', source, query, opts),

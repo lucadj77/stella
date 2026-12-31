@@ -7795,5 +7795,43 @@ export const es: Record<MessageKey, string> = {
   'changes.none': 'No ha cambiado nada desde esta copia.',
   'changes.copy': 'Copiar como texto',
   'changes.copied': 'Copiado',
-  'changes.back': 'Atrás'
+  'changes.back': 'Atrás',
+  'sharedLibrary.open': 'Biblioteca…',
+  'sharedLibrary.openHint':
+    'Estilos y variables para reutilizar en otros proyectos, guardados en una carpeta compartida',
+  'sharedLibrary.title': 'Biblioteca de estilos y variables',
+  'sharedLibrary.hint':
+    'Una carpeta compartida puede guardar estilos y variables para varios proyectos. Tomar uno lo copia en este proyecto, que funciona también sin la carpeta; cuando la biblioteca cambia, Stella lo dice y tú decides si actualizar.',
+  'sharedLibrary.noFolders':
+    'Este proyecto aún no tiene carpetas compartidas. Conecta una en Gestionar el proyecto › Imágenes › Carpetas compartidas y vuelve aquí.',
+  'sharedLibrary.folder': 'Carpeta compartida',
+  'sharedLibrary.take': 'Tomar de la biblioteca',
+  'sharedLibrary.send': 'Enviar a la biblioteca',
+  'sharedLibrary.loading': 'Leyendo la biblioteca…',
+  'sharedLibrary.missing': 'La carpeta compartida {folder} no está en este ordenador.',
+  'sharedLibrary.notHere':
+    'La carpeta compartida {name} no está conectada en este ordenador: su biblioteca se lee desde la copia dentro del proyecto, pero no se puede cambiar.',
+  'sharedLibrary.unreadable':
+    'El archivo de biblioteca de la carpeta compartida {name} no se puede leer.',
+  'sharedLibrary.empty':
+    'Esta biblioteca está vacía. Envíale estilos y variables desde un proyecto con «Enviar a la biblioteca».',
+  'sharedLibrary.nothingOwn': 'Este proyecto no tiene estilos ni variables propios.',
+  'sharedLibrary.style': 'Estilo',
+  'sharedLibrary.variable': 'Variable',
+  'sharedLibrary.state.take.new': 'no está en el proyecto',
+  'sharedLibrary.state.take.same': 'igual que en el proyecto',
+  'sharedLibrary.state.take.updated': 'cambiado en la biblioteca',
+  'sharedLibrary.state.take.different': 'distinto en el proyecto: tomarlo sustituye el tuyo',
+  'sharedLibrary.state.send.absent': 'no está en la biblioteca',
+  'sharedLibrary.state.send.same': 'igual que en la biblioteca',
+  'sharedLibrary.state.send.different': 'distinto en la biblioteca: enviarlo sustituye aquel',
+  'sharedLibrary.takeN': 'Tomar {n}',
+  'sharedLibrary.sendN': 'Enviar {n}',
+  'sharedLibrary.taken': 'Tomados en el proyecto: {n}. Deshacer los quita.',
+  'sharedLibrary.sent': 'Enviados a la biblioteca de {folder}: {n}.',
+  'sharedLibrary.images':
+    '{n} {n:imagen del proyecto es usada|imágenes del proyecto son usadas} por estas variables y se copian en la carpeta compartida {folder}, para que los otros proyectos las encuentren.',
+  'sharedLibrary.banner':
+    'La biblioteca de {folder} ha cambiado {n} {n:definición que este proyecto había tomado|definiciones que este proyecto había tomado} de allí: {names}.',
+  'sharedLibrary.review': 'Revisar…'
 }

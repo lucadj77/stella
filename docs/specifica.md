@@ -265,6 +265,25 @@ Una cartella condivisa è una cartella del computer con immagini usate da più p
 - **App web**: per ora solo le copie dentro il progetto (`shared/<nome>/`); la scheda Immagini lo dice e non offre di aggiungere cartelle.
 - **Comando stella**: legge le stesse impostazioni dell'app; `--shared Nome=<cartella>`, ripetibile, le sostituisce per quel comando. `info` elenca le cartelle condivise, `check` dice quando un'immagine manca perché la sua cartella non c'è.
 
+### 3.5 Libreria di stili e variabili
+
+Una cartella condivisa (3.4) può avere alla radice `stella-library.json`, la libreria di stili e variabili da riusare in più progetti (`shared/model/sharedLibrary.ts`, `main/project/sharedLibrary.ts`):
+
+```json
+{
+  "version": 1,
+  "styles": { "titolo": "bold size=14" },
+  "variables": { "oro": { "type": "color", "color": "#c9a227" } }
+}
+```
+
+- Le voci sono scritte come in `stella.json` (`styles`, `variables`). Il file non entra nell'elenco degli asset.
+- **Prendere** una voce la copia nel progetto: da lì in poi è uno stile o una variabile del progetto come gli altri. `library` di `stella.json` ricorda, per cartella e per nome, l'impronta della definizione com'era nella libreria: `{ "Base": { "styles": { "titolo": "…" }, "variables": { "oro": "…" } } }`.
+- **Mandare** una voce la scrive nella libreria (sostituendo l'omonima) e la collega allo stesso modo. Le immagini di `assets/` usate dalle variabili mandate si copiano nella cartella condivisa allo stesso percorso, se non ci sono già: negli altri progetti lo stesso nome le trova lì (3.1). Si scrive solo nella cartella vera, mai nella copia dentro il progetto.
+- Stato di una voce della libreria rispetto al progetto: nuova (il nome non c'è), uguale, **aggiornata** (collegata, e l'impronta di adesso nella libreria è diversa da quella ricordata), diversa (cambiata nel progetto o omonima mai presa). Solo le aggiornate danno l'avviso in cima al progetto, controllato all'apertura e quando si torna alla finestra.
+- Il progetto funziona senza la cartella: la libreria serve solo a prendere, mandare e sapere che cosa è cambiato. Togliere `library` da `stella.json` non cambia il progetto.
+- **App web**: legge la libreria dalla copia dentro il progetto, non la scrive.
+
 ## 4. Forma
 
 | Proprietà     | Valori                                                                                                     |

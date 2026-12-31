@@ -53,6 +53,8 @@ import {
 } from './manage/manageTypes'
 import { movedRefs, retargetImageRefs } from '../../shared/model/imageUsage'
 import CompareDialog, { type CompareBase } from './components/CompareDialog'
+import SharedLibraryDialog from './components/SharedLibraryDialog'
+import LibraryUpdatesBanner from './components/LibraryUpdatesBanner'
 import {
   isRandomSpec,
   regenerateSheet,
@@ -598,6 +600,8 @@ function App(): React.JSX.Element {
   /** Confronto con un backup o con l'ultima esportazione: le carte cambiate da allora */
   const [comparing, setComparing] = useState(false)
   const [compareBase, setCompareBase] = useState<CompareBase | null>(null)
+  /** La finestra della libreria di una cartella condivisa: aperta, e da quale cartella partire */
+  const [libraryOpen, setLibraryOpen] = useState<{ folder?: string } | null>(null)
   /** Elementi ripristinati dal cestino: escono da deleted/ quando il progetto si salva */
   const [restored, setRestored] = useState<
     { file: string; kind: 'template' | 'set'; name: string }[]
@@ -4187,6 +4191,19 @@ function App(): React.JSX.Element {
     }
   ]
 
+  /** Stili e variabili presi dalla libreria (o collegati dopo averli mandati): un passo che ⌘Z annulla */
+  const applyLibrary = (file: ProjectFile): void => {
+    setProject((p) => {
+      if (!p || p.file === file) return p
+      setHistory((h) => ({
+        past: [...h.past.slice(-99), { sets: p.sets, file: p.file }],
+        future: [],
+        at: 0
+      }))
+      return { ...p, file }
+    })
+    setFileDirty(true)
+  }
   /** Elimina più variabili o stili in un passo solo, che ⌘Z annulla */
   const deleteDefinitions = (kind: RefKind, names: string[]): void => {
     const key = kind === 'variable' ? 'variables' : 'styles'
@@ -4313,6 +4330,7 @@ function App(): React.JSX.Element {
     },
     duplicateDefinition,
     deleteDefinitions,
+    openLibrary: () => setLibraryOpen({}),
     imagesMoved: retargetImages
   }
 
@@ -5402,6 +5420,12 @@ function App(): React.JSX.Element {
                               </div>
                             )}
                             {project && <SharedMissingBanner />}
+                            {project && (
+                              <LibraryUpdatesBanner
+                                file={project.file}
+                                onReview={(folder) => setLibraryOpen({ folder })}
+                              />
+                            )}
                             {project?.warnings.map((w, i) =>
                               (closedWarnings.of === project.warnings &&
                                 closedWarnings.idx.includes(i)) ||
@@ -5833,6 +5857,14 @@ function App(): React.JSX.Element {
                                 templateNames={templateList.map((x) => x.name)}
                                 actions={manageActions}
                                 onClose={() => setManaging(null)}
+                              />
+                            )}
+                            {libraryOpen && project && (
+                              <SharedLibraryDialog
+                                project={project}
+                                folder={libraryOpen.folder}
+                                onApply={applyLibrary}
+                                onClose={() => setLibraryOpen(null)}
                               />
                             )}
                             {renamingItem && project && (

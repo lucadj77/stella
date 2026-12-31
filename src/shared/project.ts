@@ -115,7 +115,19 @@ export interface ProjectFile {
    * stanno lo dicono le impostazioni di ogni computer
    */
   sharedFolders?: string[]
+  /**
+   * Stili e variabili presi dalla libreria di una cartella condivisa o mandati lì (3.5): per
+   * cartella e per nome, l'impronta della definizione com'era nella libreria in quel momento.
+   * Serve solo a dire quando la libreria è andata avanti: il progetto tiene la sua copia
+   */
+  library?: LibraryLinks
 }
+
+/** Cartella condivisa → i nomi collegati alla sua libreria, con l'impronta di allora */
+export type LibraryLinks = Record<
+  string,
+  { styles?: Record<string, string>; variables?: Record<string, string> }
+>
 
 export interface Sheet {
   name: string

@@ -7755,5 +7755,43 @@ export const it: Record<MessageKey, string> = {
   'changes.none': 'Non è cambiato nulla da questo backup.',
   'changes.copy': 'Copia come testo',
   'changes.copied': 'Copiato',
-  'changes.back': 'Indietro'
+  'changes.back': 'Indietro',
+  'sharedLibrary.open': 'Libreria…',
+  'sharedLibrary.openHint':
+    'Stili e variabili da riusare in altri progetti, tenuti in una cartella condivisa',
+  'sharedLibrary.title': 'Libreria di stili e variabili',
+  'sharedLibrary.hint':
+    'Una cartella condivisa può tenere stili e variabili per più progetti. Prenderne uno lo copia in questo progetto, che funziona anche senza la cartella; quando la libreria cambia Stella lo dice e decidi tu se aggiornare.',
+  'sharedLibrary.noFolders':
+    'Questo progetto non ha ancora cartelle condivise. Collegane una in Gestisci il progetto › Immagini › Cartelle condivise, poi torna qui.',
+  'sharedLibrary.folder': 'Cartella condivisa',
+  'sharedLibrary.take': 'Prendi dalla libreria',
+  'sharedLibrary.send': 'Manda alla libreria',
+  'sharedLibrary.loading': 'Leggo la libreria…',
+  'sharedLibrary.missing': "La cartella condivisa {folder} non c'è su questo computer.",
+  'sharedLibrary.notHere':
+    'La cartella condivisa {name} non è collegata su questo computer: la sua libreria si legge dalla copia dentro il progetto, ma non si può cambiare.',
+  'sharedLibrary.unreadable':
+    'Il file della libreria della cartella condivisa {name} non si legge.',
+  'sharedLibrary.empty':
+    'Questa libreria è vuota. Mandale stili e variabili da un progetto con «Manda alla libreria».',
+  'sharedLibrary.nothingOwn': 'Questo progetto non ha stili o variabili suoi.',
+  'sharedLibrary.style': 'Stile',
+  'sharedLibrary.variable': 'Variabile',
+  'sharedLibrary.state.take.new': "non c'è nel progetto",
+  'sharedLibrary.state.take.same': 'uguale a quello del progetto',
+  'sharedLibrary.state.take.updated': 'cambiato nella libreria',
+  'sharedLibrary.state.take.different': 'diverso nel progetto: prenderlo sostituisce il tuo',
+  'sharedLibrary.state.send.absent': "non c'è nella libreria",
+  'sharedLibrary.state.send.same': 'uguale a quello della libreria',
+  'sharedLibrary.state.send.different': 'diverso nella libreria: mandarlo sostituisce quello',
+  'sharedLibrary.takeN': 'Prendi {n}',
+  'sharedLibrary.sendN': 'Manda {n}',
+  'sharedLibrary.taken': 'Presi nel progetto: {n}. Annulla li toglie.',
+  'sharedLibrary.sent': 'Mandati alla libreria di {folder}: {n}.',
+  'sharedLibrary.images':
+    '{n} {n:immagine del progetto è usata|immagini del progetto sono usate} da queste variabili e si copiano nella cartella condivisa {folder}, così gli altri progetti le trovano.',
+  'sharedLibrary.banner':
+    'La libreria di {folder} ha cambiato {n} {n:definizione che questo progetto aveva preso|definizioni che questo progetto aveva preso} da lì: {names}.',
+  'sharedLibrary.review': 'Rivedi…'
 }

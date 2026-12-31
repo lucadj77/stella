@@ -874,6 +874,16 @@ Le immagini che usi in più giochi (cornici, icone, simboli) possono stare in un
 - Quando il progetto esce dal computer porta con sé le immagini condivise che usa, nella cartella `shared` del progetto: nello **ZIP del progetto**, nel progetto mandato agli ospiti di una **partita in rete**, nei **backup** e nei **pacchetti** di template e set. Chi lo riceve non deve collegare niente.
 - Nell'app web si usano solo queste copie dentro il progetto.
 
+#### Libreria di stili e variabili
+
+Una cartella condivisa può tenere anche **stili e variabili** da riusare in più giochi: i tuoi colori, le icone che richiami sempre con lo stesso nome, gli stili di testo dei tuoi regolamenti. Stanno in un solo file della cartella condivisa (`stella-library.json`), accanto alle immagini.
+
+- In **Gestisci il progetto**, schede **Stili** e **Variabili**, **Libreria…** apre la libreria di una cartella condivisa del progetto.
+- **Prendi dalla libreria** elenca che cosa c'è nella libreria e com'è rispetto al progetto: non c'è nel progetto, uguale, diverso, o cambiato nella libreria. Spunta quello che vuoi e premi **Prendi**: le voci si copiano nel progetto. Il progetto tiene la sua copia, quindi funziona anche su un computer che non ha la cartella, e un solo Annulla le toglie.
+- **Manda alla libreria** fa il contrario con gli stili e le variabili del progetto. Le immagini del progetto usate dalle variabili scelte si copiano anche loro nella cartella condivisa, allo stesso percorso, così gli altri progetti le trovano.
+- Quando la libreria cambia una voce che questo progetto aveva preso da lì, un avviso in cima al progetto dice quali. **Rivedi…** apre la libreria con quelle voci già spuntate: decidi tu se aggiornare. Una voce che hai cambiato nel progetto e che la libreria non ha toccato non viene mai proposta.
+- Uno stile o una variabile presi dalla libreria sono normali stili e variabili del progetto: li puoi cambiare, rinominare o eliminare. Mandarli di nuovo aggiorna la libreria per tutti.
+
 ### 8.2 Importare icone
 
 **Importa icone…**, nella scelta delle immagini e nella finestra di una variabile icona, apre tre raccolte incluse nell'app, che funzionano senza rete, e una online:

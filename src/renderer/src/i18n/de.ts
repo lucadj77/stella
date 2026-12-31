@@ -7858,5 +7858,43 @@ export const de: Record<MessageKey, string> = {
   'changes.none': 'Seit dieser Sicherung hat sich nichts geändert.',
   'changes.copy': 'Als Text kopieren',
   'changes.copied': 'Kopiert',
-  'changes.back': 'Zurück'
+  'changes.back': 'Zurück',
+  'sharedLibrary.open': 'Bibliothek…',
+  'sharedLibrary.openHint':
+    'Stile und Variablen zur Wiederverwendung in anderen Projekten, in einem geteilten Ordner',
+  'sharedLibrary.title': 'Bibliothek der Stile und Variablen',
+  'sharedLibrary.hint':
+    'Ein geteilter Ordner kann Stile und Variablen für mehrere Projekte enthalten. Beim Übernehmen wird eine Kopie in dieses Projekt gelegt, das auch ohne den Ordner funktioniert; ändert sich die Bibliothek, meldet Stella das und du entscheidest, ob aktualisiert wird.',
+  'sharedLibrary.noFolders':
+    'Dieses Projekt hat noch keine geteilten Ordner. Verbinde einen unter Projekt verwalten › Bilder › Geteilte Ordner und komm dann hierher zurück.',
+  'sharedLibrary.folder': 'Geteilter Ordner',
+  'sharedLibrary.take': 'Aus der Bibliothek übernehmen',
+  'sharedLibrary.send': 'An die Bibliothek senden',
+  'sharedLibrary.loading': 'Bibliothek wird gelesen…',
+  'sharedLibrary.missing': 'Der geteilte Ordner {folder} ist nicht auf diesem Computer.',
+  'sharedLibrary.notHere':
+    'Der geteilte Ordner {name} ist auf diesem Computer nicht verbunden: Seine Bibliothek lässt sich aus der Kopie im Projekt lesen, aber nicht ändern.',
+  'sharedLibrary.unreadable':
+    'Die Bibliotheksdatei des geteilten Ordners {name} lässt sich nicht lesen.',
+  'sharedLibrary.empty':
+    'Diese Bibliothek ist leer. Sende ihr Stile und Variablen aus einem Projekt mit „An die Bibliothek senden“.',
+  'sharedLibrary.nothingOwn': 'Dieses Projekt hat keine eigenen Stile oder Variablen.',
+  'sharedLibrary.style': 'Stil',
+  'sharedLibrary.variable': 'Variable',
+  'sharedLibrary.state.take.new': 'nicht im Projekt',
+  'sharedLibrary.state.take.same': 'wie im Projekt',
+  'sharedLibrary.state.take.updated': 'in der Bibliothek geändert',
+  'sharedLibrary.state.take.different': 'im Projekt anders: Übernehmen ersetzt deinen',
+  'sharedLibrary.state.send.absent': 'nicht in der Bibliothek',
+  'sharedLibrary.state.send.same': 'wie in der Bibliothek',
+  'sharedLibrary.state.send.different': 'in der Bibliothek anders: Senden ersetzt jenen',
+  'sharedLibrary.takeN': '{n} übernehmen',
+  'sharedLibrary.sendN': '{n} senden',
+  'sharedLibrary.taken': 'In das Projekt übernommen: {n}. Rückgängig nimmt sie wieder heraus.',
+  'sharedLibrary.sent': 'An die Bibliothek von {folder} gesendet: {n}.',
+  'sharedLibrary.images':
+    '{n} {n:Bild des Projekts wird|Bilder des Projekts werden} von diesen Variablen verwendet und in den geteilten Ordner {folder} kopiert, damit die anderen Projekte sie finden.',
+  'sharedLibrary.banner':
+    'Die Bibliothek von {folder} hat {n} {n:Definition geändert, die dieses Projekt übernommen hatte|Definitionen geändert, die dieses Projekt übernommen hatte}: {names}.',
+  'sharedLibrary.review': 'Ansehen…'
 }

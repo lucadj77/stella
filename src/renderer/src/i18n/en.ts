@@ -7663,7 +7663,44 @@ export const en = {
   'changes.none': 'Nothing has changed since this backup.',
   'changes.copy': 'Copy as text',
   'changes.copied': 'Copied',
-  'changes.back': 'Back'
+  'changes.back': 'Back',
+  'sharedLibrary.open': 'Library…',
+  'sharedLibrary.openHint':
+    'Styles and variables to reuse in other projects, kept in a shared folder',
+  'sharedLibrary.title': 'Library of styles and variables',
+  'sharedLibrary.hint':
+    'A shared folder can hold styles and variables for several projects. Taking one copies it into this project, which keeps working without the folder; when the library changes, Stella tells you and you decide whether to update.',
+  'sharedLibrary.noFolders':
+    'This project has no shared folders yet. Connect one in Manage the project › Images › Shared folders, then come back here.',
+  'sharedLibrary.folder': 'Shared folder',
+  'sharedLibrary.take': 'Take from the library',
+  'sharedLibrary.send': 'Send to the library',
+  'sharedLibrary.loading': 'Reading the library…',
+  'sharedLibrary.missing': 'The shared folder {folder} is not on this computer.',
+  'sharedLibrary.notHere':
+    'The shared folder {name} is not connected on this computer: its library can be read from the copy inside the project, not changed.',
+  'sharedLibrary.unreadable': 'The library file of the shared folder {name} cannot be read.',
+  'sharedLibrary.empty':
+    'This library is empty. Send it styles and variables from a project with “Send to the library”.',
+  'sharedLibrary.nothingOwn': 'This project has no styles or variables of its own.',
+  'sharedLibrary.style': 'Style',
+  'sharedLibrary.variable': 'Variable',
+  'sharedLibrary.state.take.new': 'not in the project',
+  'sharedLibrary.state.take.same': 'same as in the project',
+  'sharedLibrary.state.take.updated': 'changed in the library',
+  'sharedLibrary.state.take.different': 'different in the project: taking it replaces yours',
+  'sharedLibrary.state.send.absent': 'not in the library',
+  'sharedLibrary.state.send.same': 'same as in the library',
+  'sharedLibrary.state.send.different': 'different in the library: sending it replaces that one',
+  'sharedLibrary.takeN': 'Take {n}',
+  'sharedLibrary.sendN': 'Send {n}',
+  'sharedLibrary.taken': 'Taken into the project: {n}. Undo takes them back out.',
+  'sharedLibrary.sent': 'Sent to the library of {folder}: {n}.',
+  'sharedLibrary.images':
+    '{n} {n:image of the project is|images of the project are} used by these variables and will be copied to the shared folder {folder}, so the other projects find them.',
+  'sharedLibrary.banner':
+    'The library of {folder} has changed {n} {n:definition|definitions} this project took from it: {names}.',
+  'sharedLibrary.review': 'Review…'
 }
 
 export type MessageKey = keyof typeof en

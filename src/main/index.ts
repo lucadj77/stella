@@ -120,6 +120,8 @@ import { releaseHeldSyncLocks } from './sync/lock'
 import { clearRecovery, readRecovery, writeRecovery } from './project/recovery'
 import { downloadSkill, type SkillKind } from '../shared/skill'
 import { MessageError, msg } from '../shared/messages'
+import { readSharedLibrary, writeSharedLibrary } from './project/sharedLibrary'
+import type { SharedLibrary } from '../shared/model/sharedLibrary'
 import { packageExt, projectFolderName, PROJECT_ZIP_EXT } from '../shared/model/projectName'
 import { exists } from './fs'
 import type { Template } from '../shared/model/template'
@@ -1288,6 +1290,20 @@ function registerIpc(): void {
     const out = await copySharedToProject(folder, paths, to)
     return { update: await assetsUpdate(folder), paths: out }
   })
+  ipcMain.handle('shared:library-read', (_, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    return readSharedLibrary(folder, name)
+  })
+  ipcMain.handle(
+    'shared:library-send',
+    async (_, name: string, library: SharedLibrary, images: string[]) => {
+      const folder = getProjectFolder()
+      if (!folder) throw new MessageError(msg('template.noProject'))
+      const copied = await writeSharedLibrary(folder, name, library, images)
+      return { copied, update: await assetsUpdate(folder) }
+    }
+  )
   ipcMain.handle('shared:reveal', async (_, path: string) => {
     const folder = getProjectFolder()
     const file = folder ? await assetFilePath(folder, path) : null

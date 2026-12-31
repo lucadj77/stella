@@ -19279,3 +19279,55 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   margin: 2px 0;
   overflow-wrap: anywhere;
 }
+
+/* Libreria di stili e variabili di una cartella condivisa */
+.library-backdrop .dialog {
+  max-width: min(680px, 94vw);
+}
+.library-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.library-list {
+  max-height: 46vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 14px 10px;
+}
+.library-list h4 {
+  margin: 12px 0 4px;
+}
+.library-dialog label.library-row {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: inherit;
+  color: inherit;
+}
+.library-dialog label.library-row input {
+  width: auto;
+  margin: 0;
+  flex: none;
+}
+.library-row .library-name {
+  font-weight: 600;
+}
+.library-row .library-state {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.library-row.state-updated .library-state {
+  color: var(--accent);
+}
+.library-row.state-same {
+  opacity: 0.6;
+}
+.library-done {
+  color: var(--accent);
+}

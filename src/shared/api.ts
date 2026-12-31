@@ -7,6 +7,7 @@ import type {
   NetRole,
   NetView
 } from './tableNet'
+import type { SharedLibrary } from './model/sharedLibrary'
 import type { TableCard } from './table'
 import type { UpdateChannel, UpdateInfo, UpdateMode } from './update'
 import type { UsageState } from './usage'
@@ -617,6 +618,20 @@ export interface Api {
     paths: string[],
     to?: string
   ): Promise<{ update: AssetsUpdate; paths: string[] }>
+  /**
+   * La libreria di stili e variabili di una cartella condivisa del progetto (3.5); null se la
+   * cartella non si trova. `writable` è false quando si vede solo la copia dentro il progetto
+   */
+  readSharedLibrary(name: string): Promise<{ library: SharedLibrary; writable: boolean } | null>
+  /**
+   * Scrive la libreria di una cartella condivisa e vi copia le immagini del progetto che le sue
+   * variabili usano (percorsi sotto assets/); restituisce quelle copiate e l'elenco degli asset
+   */
+  writeSharedLibrary(
+    name: string,
+    library: SharedLibrary,
+    images: string[]
+  ): Promise<{ copied: string[]; update: AssetsUpdate }>
   /** Mostra un'immagine del progetto o di una cartella condivisa nel Finder / in Esplora file */
   revealAsset?(path: string): Promise<void>
   /** I byte di file sotto assets/, per i pacchetti di template e set */
