@@ -254,6 +254,7 @@ import PlaytestDialog from './components/PlaytestDialog'
 import PhysicalPlaytestDialog from './components/PhysicalPlaytestDialog'
 import PromoDialog from './promo/PromoDialog'
 import OpenPointsDialog, { type PointsTarget } from './components/OpenPointsDialog'
+import LexiconDialog from './components/LexiconDialog'
 import { openByRow, openCount, type OpenPoint } from '../../shared/model/openPoints'
 import PlaytestView from './components/PlaytestView'
 import FeedbackDialog from './table/FeedbackDialog'
@@ -1893,6 +1894,7 @@ function App(): React.JSX.Element {
   const [promoOpen, setPromoOpen] = useState(false)
   /** I punti aperti: la finestra, con il set o il componente da cui è stata aperta */
   const [pointsOpen, setPointsOpen] = useState<{ target?: PointsTarget } | null>(null)
+  const [lexiconOpen, setLexiconOpen] = useState(false)
   const openSendQuestions = async (name: string): Promise<void> => {
     if (!project) return
     try {
@@ -4628,6 +4630,11 @@ function App(): React.JSX.Element {
     { label: t('manage.menu'), title: t('manage.menuHint'), onClick: () => openManage() },
     { label: t('points.menu'), title: t('points.menuHint'), onClick: () => setPointsOpen({}) },
     {
+      label: t('lexicon.menu'),
+      title: t('lexicon.menuHint'),
+      onClick: () => setLexiconOpen(true)
+    },
+    {
       label: t('findAll.menu'),
       title: t('findAll.menuHint'),
       shortcut: keyLabel('⇧⌘F'),
@@ -5307,6 +5314,46 @@ function App(): React.JSX.Element {
                                   setPointsOpen(null)
                                 }}
                                 onClose={() => setPointsOpen(null)}
+                              />
+                            )}
+                            {lexiconOpen && project && (
+                              <LexiconDialog
+                                project={project}
+                                onSave={(lexicon) => {
+                                  setHistory((h) => ({
+                                    past: [
+                                      ...h.past.slice(-99),
+                                      { sets: project.sets, file: project.file }
+                                    ],
+                                    future: [],
+                                    at: 0
+                                  }))
+                                  setProject({
+                                    ...project,
+                                    file: {
+                                      ...project.file,
+                                      lexicon: lexicon.length ? lexicon : undefined
+                                    }
+                                  })
+                                  setFileDirty(true)
+                                }}
+                                onGo={(place) => {
+                                  if (place.kind === 'document') {
+                                    if (!project.documents?.some((d) => d.name === place.name))
+                                      return
+                                    setSelected({ kind: 'document', name: place.name })
+                                  } else {
+                                    const index = project.sets.findIndex(
+                                      (s) => s.name === place.set
+                                    )
+                                    if (index < 0) return
+                                    const sel: Selected = { kind: 'set', index }
+                                    setOpenRow({ for: sel, row: place.row - 1 })
+                                    setSelected(sel)
+                                  }
+                                  setLexiconOpen(false)
+                                }}
+                                onClose={() => setLexiconOpen(false)}
                               />
                             )}
                             {promoOpen && project && (

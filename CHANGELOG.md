@@ -10,6 +10,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### New
 
+- **Check the wording.** In the menu of the project, **Check the wording…** reads the texts of components and documents and lists the same word with and without its capital letter, words one typing mistake away from a common one and the words you chose not to use. You pick the word to use and the choice stays in the wording of the project, saved with it; a click on a use takes you to the component or the document.
 - **Open points.** Short notes on what is still to decide or fix, on a component, a set or the whole project: **Add an open point…** in the menu of a component, or **Open points (N)** in the Overview. A component with open points shows an orange dot; in the window you close them with a checkbox, see the closed ones again and copy the list as text. They are saved in `notes/points.json` with the name of who wrote them, so they travel with the project on a shared folder, and an agent can read and write them.
 
 #### Improved
@@ -22,6 +23,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Nuovo
 
+- **Controllo del lessico.** Nel menu del progetto, **Controlla il lessico…** legge i testi di componenti e documenti ed elenca la stessa parola con e senza la maiuscola, le parole a un errore di battitura da una comune e quelle che hai scelto di non usare. Scegli la parola da usare e la scelta resta nel lessico del progetto, salvato con lui; un clic su un uso porta al componente o al documento.
 - **Punti aperti.** Appunti brevi su ciò che resta da decidere o sistemare, su un componente, un set o tutto il progetto: **Aggiungi un punto aperto…** nel menu di un componente, oppure **Punti aperti (N)** nella Panoramica. Un componente con punti aperti mostra un pallino arancione; nella finestra si chiudono con una spunta, si rivedono i chiusi e si copia l'elenco come testo. Sono salvati in `notes/points.json` con il nome di chi li ha scritti, quindi viaggiano con il progetto su una cartella condivisa, e li può leggere e scrivere anche un agente.
 
 #### Migliorato

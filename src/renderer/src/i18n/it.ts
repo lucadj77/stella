@@ -7996,5 +7996,33 @@ export const it: Record<MessageKey, string> = {
   'points.lost': 'Componente non trovato',
   'points.lostHint':
     "Il componente o il set di questo punto non c'è più, oppure due componenti ora hanno questo nome",
-  'points.delete': 'Elimina il punto'
+  'points.delete': 'Elimina il punto',
+  'lexicon.menu': 'Controlla il lessico…',
+  'lexicon.menuHint':
+    'Le parole del gioco scritte in modi diversi fra i componenti e il regolamento',
+  'lexicon.title': 'Lessico del gioco',
+  'lexicon.intro':
+    'Stella legge i testi dei componenti e dei documenti ed elenca quello che non è scritto dappertutto allo stesso modo. Per ogni riga scegli quale parola usare: la scelta entra nel lessico del progetto e il controllo se la ricorda.',
+  'lexicon.none': 'Niente da segnalare: le parole sono scritte dappertutto allo stesso modo.',
+  'lexicon.kind.avoid': 'Parole che il progetto non usa',
+  'lexicon.kind.case': 'Con e senza la maiuscola',
+  'lexicon.kind.near': 'Quasi la stessa parola: un errore di battitura?',
+  'lexicon.line': '«{other}» {n} {n:volta|volte}, «{term}» {m} {m:volta|volte}',
+  'lexicon.use': 'Usa sempre «{term}»',
+  'lexicon.useOther': 'Usa sempre «{term}»',
+  'lexicon.fine': 'Vanno bene tutte e due',
+  'lexicon.document': 'Documento',
+  'lexicon.row': '{set} · {card}',
+  'lexicon.go': 'Apri questo componente',
+  'lexicon.words': 'Il lessico del progetto',
+  'lexicon.wordsHint':
+    'La parola da usare e, dopo, le parole da non usare al suo posto, separate da virgole. Una parola da sola è una parola su cui Stella non chiede più.',
+  'lexicon.term': 'Parola da usare',
+  'lexicon.avoid': 'Da non usare al suo posto',
+  'lexicon.add': '+ Parola',
+  'lexicon.remove': 'Togli questa parola',
+  'lexicon.copy': 'Copia come testo',
+  'lexicon.copied': 'Copiato',
+  'lexicon.count': '{n} {n:cosa|cose} da guardare',
+  'lexicon.more': 'e {n} in più'
 }

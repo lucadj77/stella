@@ -8101,5 +8101,33 @@ export const de: Record<MessageKey, string> = {
   'points.lost': 'Komponente nicht gefunden',
   'points.lostHint':
     'Die Komponente oder das Set dieses Punkts gibt es nicht mehr, oder zwei Komponenten tragen jetzt diesen Namen',
-  'points.delete': 'Punkt löschen'
+  'points.delete': 'Punkt löschen',
+  'lexicon.menu': 'Wortwahl prüfen…',
+  'lexicon.menuHint':
+    'Spielbegriffe, die in Komponenten und Regeln unterschiedlich geschrieben sind',
+  'lexicon.title': 'Wortwahl des Spiels',
+  'lexicon.intro':
+    'Stella liest die Texte der Komponenten und der Dokumente und listet auf, was nicht überall gleich geschrieben ist. Wähle für jede Zeile das Wort, das gelten soll: Die Wahl kommt in die Wortliste des Projekts, und die Prüfung merkt sie sich.',
+  'lexicon.none': 'Nichts zu melden: Die Wörter sind überall gleich geschrieben.',
+  'lexicon.kind.avoid': 'Wörter, die das Projekt nicht verwendet',
+  'lexicon.kind.case': 'Groß und klein geschrieben',
+  'lexicon.kind.near': 'Fast dasselbe Wort: ein Tippfehler?',
+  'lexicon.line': '„{other}“ {n} {n:Mal|Mal}, „{term}“ {m} {m:Mal|Mal}',
+  'lexicon.use': 'Immer „{term}“ verwenden',
+  'lexicon.useOther': 'Immer „{term}“ verwenden',
+  'lexicon.fine': 'Beides ist in Ordnung',
+  'lexicon.document': 'Dokument',
+  'lexicon.row': '{set} · {card}',
+  'lexicon.go': 'Diese Komponente öffnen',
+  'lexicon.words': 'Die Wortliste des Projekts',
+  'lexicon.wordsHint':
+    'Das Wort, das gelten soll, und danach die Wörter, die nicht an seiner Stelle stehen sollen, durch Kommas getrennt. Ein Wort allein ist ein Wort, nach dem Stella nicht mehr fragt.',
+  'lexicon.term': 'Zu verwendendes Wort',
+  'lexicon.avoid': 'Nicht an seiner Stelle verwenden',
+  'lexicon.add': '+ Wort',
+  'lexicon.remove': 'Dieses Wort entfernen',
+  'lexicon.copy': 'Als Text kopieren',
+  'lexicon.copied': 'Kopiert',
+  'lexicon.count': '{n} {n:Stelle|Stellen} zum Ansehen',
+  'lexicon.more': 'und {n} weitere'
 }

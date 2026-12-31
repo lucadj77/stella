@@ -140,6 +140,8 @@ Older projects have `naibi.json` or `gamecreator.json` instead of `stella.json`;
 
 **Open points** (`notes/points.json`) are the designer's to-do notes on the game, shown in the app as a dot on each component and in Overview › Open points. Read them before reviewing or changing a project, and add one instead of silently deciding a design question. Format: `{ "version": 1, "points": [ { "id": "p20270104101500", "set": "Specimens", "row": 3, "card": "Rose siphonophore", "text": "Too strong with two players?", "by": "agent", "at": "2027-01-04T10:15:00.000Z" } ] }`. `set` missing = the whole project; `row` (from 1) and `card` (the component's name, only when the template has a name field) missing = the whole set; `done` (an ISO date) closes the point: close it, do not delete it, when you have dealt with it. Keep the other points as they are and give a new one an `id` no other point has.
 
+**Wording** (`lexicon` in `stella.json`) is the list of the words the game uses, shown in the app under the project menu › Check the wording…: `"lexicon": [ { "term": "Quartz", "avoid": ["crystal"] }, { "term": "discard", "avoid": ["throw away"], "anyCase": true } ]`. `term` is the word as it must be written, capital letter included; `avoid` the words not to use in its place; `anyCase: true` accepts the term with and without its capital. When you write or change a text of the project, use the terms of this list and none of the words to avoid.
+
 ### stella.json
 
 ```json

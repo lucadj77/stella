@@ -7902,7 +7902,34 @@ export const en = {
   'points.lost': 'Component not found',
   'points.lostHint':
     'The component or the set this point was about is no longer there, or two components now have this name',
-  'points.delete': 'Delete the point'
+  'points.delete': 'Delete the point',
+  'lexicon.menu': 'Check the wording…',
+  'lexicon.menuHint': 'Game words written in different ways across the components and the rules',
+  'lexicon.title': 'Wording of the game',
+  'lexicon.intro':
+    'Stella reads the texts of the components and the documents and lists what is not written the same way everywhere. For each line, choose which word to use: the choice goes into the wording of the project and the check remembers it.',
+  'lexicon.none': 'Nothing to report: the words are written the same way everywhere.',
+  'lexicon.kind.avoid': 'Words the project does not use',
+  'lexicon.kind.case': 'With and without a capital letter',
+  'lexicon.kind.near': 'Almost the same word: a typing mistake?',
+  'lexicon.line': '«{other}» {n} {n:time|times}, «{term}» {m} {m:time|times}',
+  'lexicon.use': 'Always use «{term}»',
+  'lexicon.useOther': 'Always use «{term}»',
+  'lexicon.fine': 'Both are fine',
+  'lexicon.document': 'Document',
+  'lexicon.row': '{set} · {card}',
+  'lexicon.go': 'Open this component',
+  'lexicon.words': 'The wording of the project',
+  'lexicon.wordsHint':
+    'The word to use, and after it the words not to use in its place, separated by commas. A word alone is a word Stella no longer asks about.',
+  'lexicon.term': 'Word to use',
+  'lexicon.avoid': 'Not to use in its place',
+  'lexicon.add': '+ Word',
+  'lexicon.remove': 'Remove this word',
+  'lexicon.copy': 'Copy as text',
+  'lexicon.copied': 'Copied',
+  'lexicon.count': '{n} {n:thing|things} to look at',
+  'lexicon.more': 'and {n} more'
 }
 
 export type MessageKey = keyof typeof en

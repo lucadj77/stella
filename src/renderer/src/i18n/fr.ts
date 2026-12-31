@@ -8102,5 +8102,33 @@ export const fr: Record<MessageKey, string> = {
   'points.lost': 'Composant introuvable',
   'points.lostHint':
     "Le composant ou le set de ce point n'existe plus, ou deux composants portent maintenant ce nom",
-  'points.delete': 'Supprimer le point'
+  'points.delete': 'Supprimer le point',
+  'lexicon.menu': 'Vérifier le vocabulaire…',
+  'lexicon.menuHint':
+    'Les mots du jeu écrits de façons différentes entre les composants et les règles',
+  'lexicon.title': 'Vocabulaire du jeu',
+  'lexicon.intro':
+    'Stella lit les textes des composants et des documents et liste ce qui n’est pas écrit partout de la même façon. Pour chaque ligne, choisissez le mot à utiliser : le choix entre dans le vocabulaire du projet et la vérification s’en souvient.',
+  'lexicon.none': 'Rien à signaler : les mots sont écrits partout de la même façon.',
+  'lexicon.kind.avoid': 'Mots que le projet n’utilise pas',
+  'lexicon.kind.case': 'Avec et sans majuscule',
+  'lexicon.kind.near': 'Presque le même mot : une faute de frappe ?',
+  'lexicon.line': '« {other} » {n} {n:fois|fois}, « {term} » {m} {m:fois|fois}',
+  'lexicon.use': 'Toujours utiliser « {term} »',
+  'lexicon.useOther': 'Toujours utiliser « {term} »',
+  'lexicon.fine': 'Les deux conviennent',
+  'lexicon.document': 'Document',
+  'lexicon.row': '{set} · {card}',
+  'lexicon.go': 'Ouvrir ce composant',
+  'lexicon.words': 'Le vocabulaire du projet',
+  'lexicon.wordsHint':
+    'Le mot à utiliser, puis les mots à ne pas utiliser à sa place, séparés par des virgules. Un mot seul est un mot sur lequel Stella ne demande plus rien.',
+  'lexicon.term': 'Mot à utiliser',
+  'lexicon.avoid': 'À ne pas utiliser à sa place',
+  'lexicon.add': '+ Mot',
+  'lexicon.remove': 'Retirer ce mot',
+  'lexicon.copy': 'Copier comme texte',
+  'lexicon.copied': 'Copié',
+  'lexicon.count': '{n} {n:chose|choses} à regarder',
+  'lexicon.more': 'et {n} de plus'
 }
