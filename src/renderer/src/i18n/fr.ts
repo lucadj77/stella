@@ -8170,5 +8170,39 @@ export const fr: Record<MessageKey, string> = {
   'tuck.how':
     'Imprimez à 100 %, sans « ajuster à la page », sur du carton. Découpez le long du trait plein, pliez le long des pointillés, collez la longue languette à l’intérieur du côté opposé.',
   'tuck.save': 'Enregistrer le PDF',
-  'tuck.saved': 'Enregistrée dans {file}'
+  'tuck.saved': 'Enregistrée dans {file}',
+  'proto.menu': 'Composant à partir d’images prêtes…',
+  'proto.menuHint':
+    'Des cartes dessinées ailleurs, une par fichier ou plusieurs par feuille, deviennent un composant à imprimer et jouer',
+  'proto.title': 'Composant à partir d’images prêtes',
+  'proto.intro':
+    'Pour les cartes déjà dessinées ailleurs. Stella crée un composant avec une carte par image : vous l’imprimez, le posez sur la table de jeu et l’envoyez vers Tabletop Simulator comme les autres. Le modèle ne montre que l’image, et vous pourrez lui ajouter des calques plus tard.',
+  'proto.folder': 'Images de',
+  'proto.folderOption': '{folder} ({n} {n:image|images})',
+  'proto.noFolders': 'Pas encore d’images dans le projet',
+  'proto.add': 'Ajouter des images de l’ordinateur…',
+  'proto.addHint':
+    'Fichiers PNG, JPG ou WebP : ils sont copiés dans un dossier du projet au nom du composant',
+  'proto.each': 'Chaque image est',
+  'proto.each.card': 'Une carte',
+  'proto.each.sheet': 'Une feuille avec plusieurs cartes',
+  'proto.cols': 'Colonnes',
+  'proto.rows': 'Lignes',
+  'proto.margin': 'Marge (%)',
+  'proto.marginHint': 'Bord vide autour des cartes, en pourcentage du côté de l’image',
+  'proto.gap': 'Espace (%)',
+  'proto.gapHint': 'Espace entre une carte et la suivante, en pourcentage du côté de l’image',
+  'proto.skipBlank': 'Ignorer les cases vides',
+  'proto.lastIsBack': 'La dernière image est le dos de toutes les cartes',
+  'proto.lastIsBackHint':
+    'Les images sont dans l’ordre des noms : nommez le dos pour qu’il vienne en dernier, par exemple zz-dos',
+  'proto.width': 'Largeur de la carte (mm)',
+  'proto.widthHint': 'La hauteur suit les proportions des images',
+  'proto.loading': 'Lecture de la première image…',
+  'proto.empty': 'Choisissez un dossier avec des images, ou ajoutez-les depuis l’ordinateur.',
+  'proto.summary': '{n} {n:carte|cartes} de {w} × {h} mm',
+  'proto.summarySheets': 'Jusqu’à {n} {n:carte|cartes} de {w} × {h} mm',
+  'proto.withBack': 'avec un dos',
+  'proto.noCards': 'Aucune carte trouvée dans les feuilles : vérifiez colonnes, lignes et marge.',
+  'proto.create': 'Créer le composant'
 }

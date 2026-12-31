@@ -8169,5 +8169,39 @@ export const de: Record<MessageKey, string> = {
   'tuck.how':
     'Mit 100 % drucken, ohne „an Seite anpassen“, auf Karton. Entlang der durchgezogenen Linie schneiden, an den gestrichelten falzen, die lange Lasche innen an die gegenüberliegende Seite kleben.',
   'tuck.save': 'PDF speichern',
-  'tuck.saved': 'Gespeichert in {file}'
+  'tuck.saved': 'Gespeichert in {file}',
+  'proto.menu': 'Komponente aus fertigen Bildern…',
+  'proto.menuHint':
+    'Anderswo gezeichnete Karten, eine pro Datei oder mehrere pro Bogen, werden eine Komponente zum Drucken und Spielen',
+  'proto.title': 'Komponente aus fertigen Bildern',
+  'proto.intro':
+    'Für Karten, die du schon anderswo gezeichnet hast. Stella erstellt eine Komponente mit einer Karte pro Bild: drucken, auf den Spieltisch legen und an Tabletop Simulator senden wie jede andere. Die Vorlage zeigt nur das Bild, Ebenen kannst du später hinzufügen.',
+  'proto.folder': 'Bilder aus',
+  'proto.folderOption': '{folder} ({n} {n:Bild|Bilder})',
+  'proto.noFolders': 'Noch keine Bilder im Projekt',
+  'proto.add': 'Bilder vom Computer hinzufügen…',
+  'proto.addHint':
+    'PNG-, JPG- oder WebP-Dateien: sie werden in einen Projektordner mit dem Namen der Komponente kopiert',
+  'proto.each': 'Jedes Bild ist',
+  'proto.each.card': 'Eine Karte',
+  'proto.each.sheet': 'Ein Bogen mit mehreren Karten',
+  'proto.cols': 'Spalten',
+  'proto.rows': 'Zeilen',
+  'proto.margin': 'Rand (%)',
+  'proto.marginHint': 'Leerer Rand um die Karten, in Prozent der Bildseite',
+  'proto.gap': 'Abstand (%)',
+  'proto.gapHint': 'Abstand zwischen den Karten, in Prozent der Bildseite',
+  'proto.skipBlank': 'Leere Felder überspringen',
+  'proto.lastIsBack': 'Das letzte Bild ist die Rückseite aller Karten',
+  'proto.lastIsBackHint':
+    'Die Bilder sind nach Namen sortiert: die Rückseite so nennen, dass sie zuletzt kommt, zum Beispiel zz-rueckseite',
+  'proto.width': 'Kartenbreite (mm)',
+  'proto.widthHint': 'Die Höhe folgt den Proportionen der Bilder',
+  'proto.loading': 'Erstes Bild wird gelesen…',
+  'proto.empty': 'Einen Ordner mit Bildern wählen oder sie vom Computer hinzufügen.',
+  'proto.summary': '{n} {n:Karte|Karten} mit {w} × {h} mm',
+  'proto.summarySheets': 'Bis zu {n} {n:Karte|Karten} mit {w} × {h} mm',
+  'proto.withBack': 'mit Rückseite',
+  'proto.noCards': 'Keine Karte in den Bögen gefunden: Spalten, Zeilen und Rand prüfen.',
+  'proto.create': 'Komponente erstellen'
 }

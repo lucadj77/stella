@@ -7967,7 +7967,41 @@ export const en = {
   'tuck.how':
     'Print at 100%, without “fit to page”, on card stock. Cut along the solid line, fold along the dashed ones, glue the long flap inside the opposite side.',
   'tuck.save': 'Save the PDF',
-  'tuck.saved': 'Saved in {file}'
+  'tuck.saved': 'Saved in {file}',
+  'proto.menu': 'Component from ready images…',
+  'proto.menuHint':
+    'Cards drawn elsewhere, one per file or several per sheet, become a component to print and play',
+  'proto.title': 'Component from ready images',
+  'proto.intro':
+    'For cards you already drew elsewhere. Stella makes a component with one card per image: you can print it, put it on the game table and send it to Tabletop Simulator like any other. The template only shows the image, and you can add layers to it later.',
+  'proto.folder': 'Images from',
+  'proto.folderOption': '{folder} ({n} {n:image|images})',
+  'proto.noFolders': 'No images in the project yet',
+  'proto.add': 'Add images from the computer…',
+  'proto.addHint':
+    'PNG, JPG or WebP files: they are copied into a folder of the project named after the component',
+  'proto.each': 'Each image is',
+  'proto.each.card': 'One card',
+  'proto.each.sheet': 'A sheet with several cards',
+  'proto.cols': 'Columns',
+  'proto.rows': 'Rows',
+  'proto.margin': 'Margin (%)',
+  'proto.marginHint': 'Empty border around the cards, as a percentage of the side of the image',
+  'proto.gap': 'Gap (%)',
+  'proto.gapHint': 'Space between one card and the next, as a percentage of the side of the image',
+  'proto.skipBlank': 'Skip the empty cells',
+  'proto.lastIsBack': 'The last image is the back of all the cards',
+  'proto.lastIsBackHint':
+    'Images are in order of name: call the back so that it comes last, for example zz-back',
+  'proto.width': 'Card width (mm)',
+  'proto.widthHint': 'The height follows the proportions of the images',
+  'proto.loading': 'Reading the first image…',
+  'proto.empty': 'Choose a folder with images, or add them from the computer.',
+  'proto.summary': '{n} {n:card|cards} of {w} × {h} mm',
+  'proto.summarySheets': 'Up to {n} {n:card|cards} of {w} × {h} mm',
+  'proto.withBack': 'with a back',
+  'proto.noCards': 'No card found in the sheets: check columns, rows and margin.',
+  'proto.create': 'Create the component'
 }
 
 export type MessageKey = keyof typeof en

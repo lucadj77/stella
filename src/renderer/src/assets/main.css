@@ -19823,3 +19823,83 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   top: 0;
   visibility: hidden;
 }
+
+/* Un componente da immagini già pronte */
+.proto-dialog {
+  width: min(860px, 90vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dialog:has(.proto-dialog) {
+  max-width: none;
+}
+.proto-intro {
+  margin: 0;
+  font-size: 13px;
+}
+.proto-body {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+.proto-side {
+  width: 280px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.proto-side label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+.proto-side label.proto-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.proto-inline {
+  display: flex;
+  gap: 10px;
+}
+.proto-inline label {
+  flex: 1;
+  min-width: 0;
+}
+.proto-inline input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.proto-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.proto-preview {
+  position: relative;
+  max-width: 100%;
+  height: min(46vh, 420px);
+  border: 1px solid var(--border);
+  background: #e9e9ec;
+}
+.proto-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.proto-cell {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #e8590c;
+}
+.proto-summary {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}

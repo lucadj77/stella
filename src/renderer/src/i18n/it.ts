@@ -8065,5 +8065,39 @@ export const it: Record<MessageKey, string> = {
   'tuck.how':
     'Stampa al 100%, senza «adatta alla pagina», su cartoncino. Taglia lungo la linea continua, piega lungo quelle tratteggiate, incolla la linguetta lunga dentro il lato opposto.',
   'tuck.save': 'Salva il PDF',
-  'tuck.saved': 'Salvata in {file}'
+  'tuck.saved': 'Salvata in {file}',
+  'proto.menu': 'Componente da immagini già pronte…',
+  'proto.menuHint':
+    'Le carte disegnate altrove, una per file o più per foglio, diventano un componente da stampare e giocare',
+  'proto.title': 'Componente da immagini già pronte',
+  'proto.intro':
+    'Per le carte che hai già disegnato altrove. Stella crea un componente con una carta per immagine: lo stampi, lo metti sul tavolo di gioco e lo mandi a Tabletop Simulator come ogni altro. Il template mostra solo l’immagine, e più avanti puoi aggiungergli livelli.',
+  'proto.folder': 'Immagini da',
+  'proto.folderOption': '{folder} ({n} {n:immagine|immagini})',
+  'proto.noFolders': 'Ancora nessuna immagine nel progetto',
+  'proto.add': 'Aggiungi immagini dal computer…',
+  'proto.addHint':
+    'File PNG, JPG o WebP: vengono copiati in una cartella del progetto con il nome del componente',
+  'proto.each': 'Ogni immagine è',
+  'proto.each.card': 'Una carta',
+  'proto.each.sheet': 'Un foglio con più carte',
+  'proto.cols': 'Colonne',
+  'proto.rows': 'Righe',
+  'proto.margin': 'Margine (%)',
+  'proto.marginHint': 'Bordo vuoto intorno alle carte, in percentuale del lato dell’immagine',
+  'proto.gap': 'Spazio (%)',
+  'proto.gapHint': 'Spazio fra una carta e l’altra, in percentuale del lato dell’immagine',
+  'proto.skipBlank': 'Salta le caselle vuote',
+  'proto.lastIsBack': 'L’ultima immagine è il retro di tutte le carte',
+  'proto.lastIsBackHint':
+    'Le immagini sono in ordine di nome: chiama il retro in modo che venga per ultimo, per esempio zz-retro',
+  'proto.width': 'Larghezza della carta (mm)',
+  'proto.widthHint': 'L’altezza segue le proporzioni delle immagini',
+  'proto.loading': 'Leggo la prima immagine…',
+  'proto.empty': 'Scegli una cartella con immagini, o aggiungile dal computer.',
+  'proto.summary': '{n} {n:carta|carte} da {w} × {h} mm',
+  'proto.summarySheets': 'Fino a {n} {n:carta|carte} da {w} × {h} mm',
+  'proto.withBack': 'con il retro',
+  'proto.noCards': 'Nessuna carta trovata nei fogli: controlla colonne, righe e margine.',
+  'proto.create': 'Crea il componente'
 }

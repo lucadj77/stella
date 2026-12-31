@@ -256,6 +256,7 @@ import PromoDialog from './promo/PromoDialog'
 import OpenPointsDialog, { type PointsTarget } from './components/OpenPointsDialog'
 import LexiconDialog from './components/LexiconDialog'
 import TuckBoxDialog from './components/TuckBoxDialog'
+import ImagePrototypeDialog from './components/ImagePrototypeDialog'
 import { openByRow, openCount, type OpenPoint } from '../../shared/model/openPoints'
 import PlaytestView from './components/PlaytestView'
 import FeedbackDialog from './table/FeedbackDialog'
@@ -1894,6 +1895,7 @@ function App(): React.JSX.Element {
   const [physicalOpen, setPhysicalOpen] = useState(false)
   const [promoOpen, setPromoOpen] = useState(false)
   const [tuckOpen, setTuckOpen] = useState(false)
+  const [protoOpen, setProtoOpen] = useState(false)
   /** I punti aperti: la finestra, con il set o il componente da cui è stata aperta */
   const [pointsOpen, setPointsOpen] = useState<{ target?: PointsTarget } | null>(null)
   const [lexiconOpen, setLexiconOpen] = useState(false)
@@ -3114,6 +3116,28 @@ function App(): React.JSX.Element {
     // dal set alla sua scheda Template: il componente resta quello nuovo
     if (fresh) setSelected({ kind: 'template', name: fresh.name })
     setCreatingSet(false)
+  }
+
+  /** Crea un componente da immagini già pronte: il template che le mostra e il foglio già riempito */
+  const createPrototype = (name: string, tpl: Template, data: Sheet): void => {
+    if (!project || dataLocked()) return
+    const def = { name, template: tpl.name, copies: NEW_COPIES }
+    setHistory((h) => ({
+      past: [...h.past, { sets: project.sets, file: project.file }],
+      future: [],
+      at: 0
+    }))
+    setProject({
+      ...project,
+      file: { ...project.file, sets: [...project.file.sets, def] },
+      sets: [...project.sets, { ...def, data }],
+      templates: [...project.templates, tpl]
+    })
+    setDirtySheets((d) => new Set(d).add(data.name))
+    setDirty((d) => new Set(d).add(tpl.name))
+    setFileDirty(true)
+    setSelected({ kind: 'set', index: project.sets.length })
+    setProtoOpen(false)
   }
 
   /**
@@ -4631,6 +4655,7 @@ function App(): React.JSX.Element {
       onClick: () => setInfoOpen(true)
     },
     { label: t('manage.menu'), title: t('manage.menuHint'), onClick: () => openManage() },
+    { label: t('proto.menu'), title: t('proto.menuHint'), onClick: () => setProtoOpen(true) },
     { label: t('points.menu'), title: t('points.menuHint'), onClick: () => setPointsOpen({}) },
     {
       label: t('lexicon.menu'),
@@ -5357,6 +5382,14 @@ function App(): React.JSX.Element {
                                   setLexiconOpen(false)
                                 }}
                                 onClose={() => setLexiconOpen(false)}
+                              />
+                            )}
+                            {protoOpen && project && (
+                              <ImagePrototypeDialog
+                                project={project}
+                                onAssets={publishAssetsUpdate}
+                                onCreate={createPrototype}
+                                onClose={() => setProtoOpen(false)}
                               />
                             )}
                             {tuckOpen && project && (

@@ -8101,5 +8101,39 @@ export const es: Record<MessageKey, string> = {
   'tuck.how':
     'Imprime al 100 %, sin «ajustar a la página», en cartulina. Corta por la línea continua, dobla por las discontinuas, pega la solapa larga por dentro del lado opuesto.',
   'tuck.save': 'Guardar el PDF',
-  'tuck.saved': 'Guardada en {file}'
+  'tuck.saved': 'Guardada en {file}',
+  'proto.menu': 'Componente a partir de imágenes listas…',
+  'proto.menuHint':
+    'Las cartas dibujadas en otro programa, una por archivo o varias por hoja, se vuelven un componente para imprimir y jugar',
+  'proto.title': 'Componente a partir de imágenes listas',
+  'proto.intro':
+    'Para las cartas que ya dibujaste en otro programa. Stella crea un componente con una carta por imagen: lo imprimes, lo pones en la mesa de juego y lo envías a Tabletop Simulator como cualquier otro. La plantilla solo muestra la imagen, y más adelante puedes añadirle capas.',
+  'proto.folder': 'Imágenes de',
+  'proto.folderOption': '{folder} ({n} {n:imagen|imágenes})',
+  'proto.noFolders': 'Aún no hay imágenes en el proyecto',
+  'proto.add': 'Añadir imágenes del ordenador…',
+  'proto.addHint':
+    'Archivos PNG, JPG o WebP: se copian en una carpeta del proyecto con el nombre del componente',
+  'proto.each': 'Cada imagen es',
+  'proto.each.card': 'Una carta',
+  'proto.each.sheet': 'Una hoja con varias cartas',
+  'proto.cols': 'Columnas',
+  'proto.rows': 'Filas',
+  'proto.margin': 'Margen (%)',
+  'proto.marginHint': 'Borde vacío alrededor de las cartas, en porcentaje del lado de la imagen',
+  'proto.gap': 'Espacio (%)',
+  'proto.gapHint': 'Espacio entre una carta y la siguiente, en porcentaje del lado de la imagen',
+  'proto.skipBlank': 'Saltar las casillas vacías',
+  'proto.lastIsBack': 'La última imagen es el reverso de todas las cartas',
+  'proto.lastIsBackHint':
+    'Las imágenes van por orden de nombre: llama al reverso de modo que quede el último, por ejemplo zz-reverso',
+  'proto.width': 'Ancho de la carta (mm)',
+  'proto.widthHint': 'El alto sigue las proporciones de las imágenes',
+  'proto.loading': 'Leyendo la primera imagen…',
+  'proto.empty': 'Elige una carpeta con imágenes, o añádelas desde el ordenador.',
+  'proto.summary': '{n} {n:carta|cartas} de {w} × {h} mm',
+  'proto.summarySheets': 'Hasta {n} {n:carta|cartas} de {w} × {h} mm',
+  'proto.withBack': 'con reverso',
+  'proto.noCards': 'No se encontró ninguna carta en las hojas: revisa columnas, filas y margen.',
+  'proto.create': 'Crear el componente'
 }
