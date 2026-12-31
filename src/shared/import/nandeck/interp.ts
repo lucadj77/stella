@@ -184,26 +184,6 @@ const PRINT_COMMANDS = new Set([
   'ANIM'
 ])
 
-/** Comandi grafici che diventano livelli */
-export const DRAW_COMMANDS = new Set([
-  'TEXT',
-  'HTMLTEXT',
-  'IMAGE',
-  'RECTANGLE',
-  'ROUNDRECT',
-  'ELLIPSE',
-  'CIRCLE',
-  'LINE',
-  'POLYGON',
-  'RHOMBUS',
-  'TRIANGLE',
-  'STAR',
-  'GRID',
-  'BEZIER',
-  'ICONS',
-  'ICON_DRAW'
-])
-
 const UNITS: Record<string, number> = { CM: 10, MM: 1, INCH: 25.4, IN: 25.4 }
 
 const DEFAULT_FONT: FontState = {

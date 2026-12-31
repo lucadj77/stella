@@ -75,9 +75,6 @@ export interface LocalFs {
   writeManifest(m: SyncManifest): Promise<void>
 }
 
-/** Proprietà nascoste che Stella mette alle cartelle che crea su Drive */
-export type FolderKind = 'root' | 'project' | 'backups' | 'backup'
-
 export interface RemoteFolder {
   id: string
   name: string

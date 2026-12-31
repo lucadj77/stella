@@ -359,11 +359,6 @@ export function cellBox(g: GridLayer, i: number): Bounds | null {
   return { x: g.x + c.x - w / 2, y: g.y + c.y - h / 2, w, h }
 }
 
-/** Il riquadro della prima casella sulla carta; null se la griglia non ha caselle */
-export function firstCellBox(g: GridLayer): Bounds | null {
-  return cellBox(g, 0)
-}
-
 /**
  * La casella dove si disegna un gruppo della griglia: la prima per il contenuto, la prima dove
  * vale la regola per il gruppo di una regola
@@ -474,24 +469,6 @@ export function attachGridGroup(
             cellRules: g.cellRules.map((r, k) => (k === target ? { ...r, centered: true } : r))
           }
     return placeGridGroups({ ...centered, groups: [...centered.groups, group] })
-  })
-}
-
-/** Centrato o no sulla prima casella, il gruppo del contenuto o della regola */
-export function setGridGroupCentered(
-  t: Template,
-  side: Side,
-  gridId: string,
-  target: GridGroupTarget,
-  centered: boolean
-): Template {
-  return updateLayers(t, side, (l) => {
-    if (l.id !== gridId || l.type !== 'grid') return l
-    if (target === 'content') return { ...l, centered }
-    return {
-      ...l,
-      cellRules: l.cellRules.map((r, k) => (k === target ? { ...r, centered } : r))
-    }
   })
 }
 

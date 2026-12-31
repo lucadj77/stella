@@ -630,8 +630,6 @@ const FUNCTIONS: Record<string, Fn> = {
   }
 }
 
-export const FORMULA_FUNCTIONS = Object.keys(FUNCTIONS)
-
 /** Nodo dell'albero di un'espressione con =: lo legge parseExpression, lo scrive printExpression */
 export type FormulaNode =
   | { k: 'num'; v: number }

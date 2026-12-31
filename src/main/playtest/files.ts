@@ -122,8 +122,6 @@ export async function playtestFile(
   return (await exists(file)) ? file : null
 }
 
-export const playtestDir = (folder: string): string => join(folder, PLAYTEST_DIR)
-
 /** File nascosto con gli eventi grezzi di una registrazione finita: serve a rigenerare il riassunto */
 export const rawEventsFile = (folder: string, name: string): string =>
   join(folder, PLAYTEST_DIR, `.${name}.raw.jsonl`)

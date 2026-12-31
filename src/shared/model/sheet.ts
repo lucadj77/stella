@@ -175,11 +175,6 @@ export function removeColumn(s: Sheet, col: number): Sheet {
   }
 }
 
-export function renameColumn(s: Sheet, col: number, header: string): Sheet {
-  if (s.headers.includes(header)) return s
-  return { ...s, headers: s.headers.map((h, i) => (i === col ? header : h)) }
-}
-
 /**
  * Colonne che il template legge: la colonna delle copie, poi una per ogni testo, immagine o valore che prende il
  * valore da una colonna (con il nome del livello o quello indicato). Per un set nuovo sono le

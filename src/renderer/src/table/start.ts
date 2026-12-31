@@ -36,7 +36,6 @@ import {
   type TableState
 } from '../../../shared/table'
 import {
-  parseTableSchema,
   seatPick,
   TABLE_FENCE,
   withRow,
@@ -100,28 +99,6 @@ export function tableSources(docs: ProjectNote[], files: ProjectNote[] = []): Ta
   }
   // prima gli schemi del tavolo, fatti apposta per giocare; in fondo il tavolo vuoto
   return [...tables, ...setups, { doc: '', index: 0, kind: 'free' }]
-}
-
-/** I blocchi ```table di un testo, letti */
-export function tableBlocks(text: string): TableSchema[] {
-  const out: TableSchema[] = []
-  const lines = text.split('\n')
-  const starts: number[] = []
-  let at = 0
-  for (const l of lines) {
-    starts.push(at)
-    at += l.length + 1
-  }
-  for (let i = 0; i < lines.length; i++) {
-    const fence = /^\s*(```|~~~)\s*([\w-]*)/.exec(lines[i])
-    if (!fence) continue
-    const first = i + 1
-    i++
-    while (i < lines.length && !lines[i].trimStart().startsWith(fence[1])) i++
-    if (fence[2].toLowerCase() === TABLE_FENCE)
-      out.push(parseTableSchema(lines.slice(first, i), starts.slice(first, i)))
-  }
-  return out
 }
 
 /** Il testo con il blocco ```table numero `index` (da 0) sostituito da `body`; null se non c'è */

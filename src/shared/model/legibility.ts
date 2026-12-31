@@ -16,7 +16,6 @@ export const READING_DISTANCES = [
   { id: 'center', cm: 100 },
   { id: 'across', cm: 150 }
 ] as const
-export type ReadingDistanceId = (typeof READING_DISTANCES)[number]['id']
 
 /** Angolo dell'altezza della x che si legge comodamente, e quello al limite */
 export const COMFORT_DEG = 0.2
