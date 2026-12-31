@@ -1,4 +1,4 @@
-import { PICTURE_HEIGHT, contentsBlock } from '../../../shared/model/boxContents'
+import { PICTURES_AUTO, contentsBlock } from '../../../shared/model/boxContents'
 import {
   lazy,
   Suspense,
@@ -942,7 +942,7 @@ export default function DocumentView({
       rule: '---',
       index: '```index\n```',
       contents: contentsBlock(),
-      contentsPictures: contentsBlock({ pictures: PICTURE_HEIGHT }),
+      contentsPictures: contentsBlock({ pictures: PICTURES_AUTO }),
       space: '```space\n1\n```'
     }
     const md = text0[kind]

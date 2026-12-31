@@ -1,0 +1,113 @@
+// Prova dell'immagine promozionale: la apre dal menu del progetto, controlla la posa dei soli
+// componenti, sposta e toglie un pezzo, passa alla disposizione di un tavolo di gioco, salva il
+// PNG e ne controlla misura e contenuto; poi la apre dal tavolo, con i pezzi come stanno.
+//   npx electron-vite build && xvfb-run -a node scripts/e2e/promo.mjs
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { REPO, check, run, step, until } from './lib.mjs'
+
+const FIX = join(REPO, 'scripts/e2e/fixtures')
+
+await run(
+  async ({ win, project }) => {
+    const dialog = win.locator('.promo-dialog')
+    const items = dialog.locator('[data-promo-item]')
+    const ready = () => dialog.locator('.promo-preview[data-ready=yes]').isVisible()
+    const shot = async (name) => {
+      if (process.env.E2E_SHOTS)
+        await win.screenshot({ path: join(process.env.E2E_SHOTS, name + '.png') })
+    }
+
+    step('open it from the Export menu')
+    await win.locator('button', { hasText: /^▾$/ }).first().click()
+    await win.getByText('Promotional image…', { exact: true }).click()
+    await dialog.waitFor()
+    check(await until(async () => (await items.count()) >= 6), 'the components are posed')
+    check(await until(ready, 60000), 'and drawn')
+    const sets = new Set(
+      await items.evaluateAll((els) => els.map((e) => e.dataset.promoItem.split(':')[0]))
+    )
+    check(sets.size >= 3, 'with pieces of several sets')
+    // le proporzioni vere: nell'anteprima il rapporto fra un tabellone e una carta è quello in mm
+    const sizes = await items.evaluateAll((els) =>
+      els.map((e) => {
+        const img = e.querySelector('image')
+        return { set: e.dataset.promoItem.split(':')[0], w: Number(img?.getAttribute('width')) }
+      })
+    )
+    const widths = [...new Set(sizes.map((s) => Math.round(s.w)))]
+    check(widths.length >= 2, 'in their real proportions (pieces of different sizes)')
+    await shot('promo-components')
+
+    step('move a piece, flip it, remove it')
+    const first = items.last()
+    const at = await first.boundingBox()
+    const before = await first.getAttribute('transform')
+    await win.mouse.move(at.x + at.width / 2, at.y + at.height / 2)
+    await win.mouse.down()
+    await win.mouse.move(at.x + at.width / 2 + 60, at.y + at.height / 2 + 30, { steps: 5 })
+    await win.mouse.up()
+    check((await items.last().getAttribute('transform')) !== before, 'a dragged piece moves')
+    const count = await items.count()
+    await dialog.locator('[data-promo=flip]').click()
+    check(await until(ready, 30000), 'a flipped piece shows its back')
+    await dialog.locator('[data-promo=remove]').click()
+    check((await items.count()) === count - 1, 'a removed piece leaves the picture')
+    await dialog.locator('[data-promo=add]').click()
+    check((await items.count()) === count, 'and one can be added')
+
+    step('the arrangement of a game table')
+    await dialog.locator('[data-promo=mode]').selectOption('table')
+    check(await until(async () => (await items.count()) >= 5), 'the pieces of the table are shown')
+    check(await until(ready, 60000), 'and drawn')
+    check(
+      (await dialog.locator('.promo-preview').locator('text, button').count()) === 0,
+      'without texts or buttons of the table'
+    )
+    await dialog.locator('[data-promo=surface]').selectOption('felt')
+    await shot('promo-table')
+
+    step('save the picture')
+    await dialog.locator('[data-promo=save]').click()
+    const file = join(project, 'export', 'promo.png')
+    check(await until(() => existsSync(file)), 'export/promo.png is written')
+    const png = readFileSync(file)
+    check(png.readUInt32BE(16) === 2400, 'at the width asked')
+    check(Math.abs(png.readUInt32BE(20) - 1350) <= 1, 'in the shape asked (16:9)')
+    check(png.length > 200000, 'and it is not an empty surface')
+    if (process.env.E2E_SHOTS) copyFileSync(file, join(process.env.E2E_SHOTS, 'promo-saved.png'))
+    await dialog.locator('[data-promo=save]').click()
+    check(
+      await until(() => existsSync(join(project, 'export', 'promo-2.png'))),
+      'a second picture does not replace the first'
+    )
+
+    step('reopened, it remembers the arrangement')
+    await win.locator('.dialog-close').last().click()
+    await dialog.waitFor({ state: 'detached' })
+    await win.locator('button', { hasText: /^▾$/ }).first().click()
+    await win.getByText('Promotional image…', { exact: true }).click()
+    await dialog.waitFor()
+    check(
+      (await dialog.locator('[data-promo=mode]').inputValue()) === 'table' &&
+        (await dialog.locator('[data-promo=surface]').inputValue()) === 'felt',
+      'mode and surface are as they were left'
+    )
+    await win.locator('.dialog-close').last().click()
+
+    step('from the game table, with the pieces as they lie')
+    await win.locator('.area-tabs button', { hasText: 'Playtest' }).click()
+    await win.getByRole('button', { name: 'Open', exact: true }).click()
+    await win.getByRole('button', { name: 'Start the game' }).waitFor({ timeout: 30000 })
+    await win.locator('details.table-menu > summary').click()
+    await win.locator('[data-promo=open]').click()
+    await dialog.waitFor()
+    check(await until(async () => (await items.count()) >= 5), 'the position of the table is shown')
+    check(await until(ready, 60000), 'and drawn')
+    await shot('promo-position')
+  },
+  (project) => {
+    mkdirSync(join(project, 'tables'), { recursive: true })
+    copyFileSync(join(FIX, 'Marvels.table'), join(project, 'tables/Marvels.table'))
+  }
+)

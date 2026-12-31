@@ -1,0 +1,260 @@
+// L'immagine di presentazione di un gioco: i suoi componenti disposti su un piano, come in una
+// foto dall'alto. Qui c'è la scena (che cosa sta dove) e i due modi di comporla: i soli componenti,
+// messi in posa a gruppi, o la disposizione di un tavolo di gioco, di cui restano solo i pezzi
+// (niente aree, pulsanti, contatori o nomi). Il disegno è in renderer/promo.
+import type { LoadedSet } from './project'
+import { rowToCard } from './model/bind'
+import { copiesColumn } from './model/copies'
+import { dieOf } from './model/dice'
+import { isPageSet, type Template } from './model/template'
+import { seededRandom, type TableCard, type TableState } from './table'
+
+/** Un pezzo della scena: una faccia di un componente, con il centro in mm sul piano */
+export interface PromoItem {
+  id: string
+  card: TableCard
+  /** Si vede il fronte */
+  faceUp: boolean
+  x: number
+  y: number
+  w: number
+  h: number
+  /** Gradi, in senso orario, attorno al centro */
+  rotate: number
+  /** Quanti pezzi stanno sotto (un mazzo, una pila): si disegnano come spessore */
+  under?: number
+}
+
+export type PromoSurface = 'wood' | 'felt' | 'slate' | 'paper' | 'plain'
+
+export interface PromoScene {
+  /** Misure del piano inquadrato, in mm */
+  width: number
+  height: number
+  surface: PromoSurface
+  /** Il colore del piano: per `plain` è tutto, per gli altri dà la tinta */
+  color: string
+  /** Quanto è marcata l'ombra dei pezzi, da 0 a 1 */
+  shadow: number
+  /** In ordine di disegno: l'ultimo sta sopra */
+  items: PromoItem[]
+}
+
+/** I colori di base dei piani */
+export const SURFACE_COLOR: Record<PromoSurface, string> = {
+  wood: '#8a5a33',
+  felt: '#1f6b4a',
+  slate: '#2b2f36',
+  paper: '#efe9dc',
+  plain: '#ffffff'
+}
+
+/** Le proporzioni proposte per l'immagine: larghezza / altezza */
+export const PROMO_FORMATS = { wide: 16 / 9, square: 1, tall: 4 / 5 } as const
+export type PromoFormat = keyof typeof PROMO_FORMATS
+
+/** Le misure del rettangolo che contiene un pezzo ruotato */
+function bounds(w: number, h: number, rotate: number): { w: number; h: number } {
+  const a = (rotate * Math.PI) / 180
+  const c = Math.abs(Math.cos(a))
+  const s = Math.abs(Math.sin(a))
+  return { w: w * c + h * s, h: w * s + h * c }
+}
+
+/** Il rettangolo che contiene tutti i pezzi */
+export function sceneBounds(items: PromoItem[]): { x: number; y: number; w: number; h: number } {
+  if (!items.length) return { x: 0, y: 0, w: 0, h: 0 }
+  let x0 = Infinity
+  let y0 = Infinity
+  let x1 = -Infinity
+  let y1 = -Infinity
+  for (const it of items) {
+    const b = bounds(it.w, it.h, it.rotate)
+    x0 = Math.min(x0, it.x - b.w / 2)
+    y0 = Math.min(y0, it.y - b.h / 2)
+    x1 = Math.max(x1, it.x + b.w / 2)
+    y1 = Math.max(y1, it.y + b.h / 2)
+  }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+}
+
+/**
+ * Inquadra i pezzi: li sposta perché stiano al centro di un piano con quelle proporzioni, con un
+ * margine attorno (in parte del lato corto)
+ */
+export function frameScene(
+  items: PromoItem[],
+  ratio: number,
+  margin = 0.08
+): { width: number; height: number; items: PromoItem[] } {
+  const b = sceneBounds(items)
+  if (!items.length) return { width: 160 * ratio, height: 160, items }
+  const pad = Math.max(8, Math.min(b.w, b.h) * margin)
+  let width = b.w + 2 * pad
+  let height = b.h + 2 * pad
+  if (width / height < ratio) width = height * ratio
+  else height = width / ratio
+  const dx = width / 2 - (b.x + b.w / 2)
+  const dy = height / 2 - (b.y + b.h / 2)
+  return {
+    width,
+    height,
+    items: items.map((it) => ({ ...it, x: it.x + dx, y: it.y + dy }))
+  }
+}
+
+/** Un gruppo di pezzi in posa: i pezzi attorno a (0,0) e l'ingombro */
+interface Pose {
+  items: Omit<PromoItem, 'id'>[]
+  w: number
+  h: number
+}
+
+/**
+ * La posa dei componenti di un set: le carte a ventaglio, i pezzi piccoli sparsi, un pezzo grande
+ * (tabellone) da solo, i dadi affiancati. `n` è quanti pezzi mostrare al massimo
+ */
+function pose(set: LoadedSet, tpl: Template, n: number, random: () => number): Pose {
+  const rows = set.data?.rows ?? []
+  const copies = copiesColumn(set)
+  // le righe che esistono davvero (copie > 0), distribuite lungo il set per mostrarne di diverse
+  const live = rows
+    .map((row, i) => ({ row: i + 1, amount: rowToCard(set.data!.headers, row, copies).amount }))
+    .filter((r) => r.amount > 0)
+  if (!live.length) return { items: [], w: 0, h: 0 }
+  const { width: w, height: h } = tpl
+  const big = Math.max(w, h) >= 180
+  const small = Math.max(w, h) <= 40
+  const die = !!dieOf(tpl)
+  const count = big
+    ? 1
+    : Math.min(n, die ? 2 : small ? Math.max(n, 6) : n, live.length * (small ? 3 : 1))
+  const pick = (k: number): number =>
+    live[
+      Math.min(live.length - 1, Math.floor((k * live.length) / Math.max(1, count))) % live.length
+    ].row
+  const items: Omit<PromoItem, 'id'>[] = []
+  const base = { faceUp: true, w, h }
+  if (big || count === 1) {
+    items.push({ ...base, card: { set: set.name, row: pick(0) }, x: 0, y: 0, rotate: 0 })
+  } else if (small || die) {
+    // sparsi: una manciata, senza coprirsi troppo
+    const cols = Math.ceil(Math.sqrt(count))
+    for (let k = 0; k < count; k++) {
+      const cx = (k % cols) - (cols - 1) / 2
+      const cy = Math.floor(k / cols) - (Math.ceil(count / cols) - 1) / 2
+      items.push({
+        ...base,
+        card: { set: set.name, row: pick(k) },
+        x: cx * w * 0.92 + (random() - 0.5) * w * 0.35,
+        y: cy * h * 0.92 + (random() - 0.5) * h * 0.35,
+        rotate: Math.round((random() - 0.5) * (die ? 50 : 70))
+      })
+    }
+  } else {
+    // a ventaglio: ogni carta spostata e ruotata attorno a un punto sotto il mazzetto
+    const spread = Math.min(14, 46 / Math.max(1, count - 1))
+    const radius = h * 1.6
+    for (let k = 0; k < count; k++) {
+      const a = (k - (count - 1) / 2) * spread
+      const rad = (a * Math.PI) / 180
+      items.push({
+        ...base,
+        card: { set: set.name, row: pick(k) },
+        x: Math.sin(rad) * radius,
+        y: radius - Math.cos(rad) * radius,
+        rotate: Math.round((a + (random() - 0.5) * 2) * 10) / 10
+      })
+    }
+  }
+  const b = sceneBounds(items.map((it, i) => ({ ...it, id: String(i) })))
+  return {
+    items: items.map((it) => ({ ...it, x: it.x - (b.x + b.w / 2), y: it.y - (b.y + b.h / 2) })),
+    w: b.w,
+    h: b.h
+  }
+}
+
+/**
+ * I componenti del gioco in posa, un gruppo per set: i pezzi grandi dietro, in alto, gli altri in
+ * file sotto. Le pagine dei documenti e i set senza dati restano fuori
+ */
+export function componentsItems(
+  sets: LoadedSet[],
+  templates: Template[],
+  options: { perSet: number; seed: number; ratio: number; hide?: string[] }
+): PromoItem[] {
+  const random = seededRandom(options.seed)
+  const poses: { pose: Pose; big: boolean }[] = []
+  for (const s of sets) {
+    const tpl = templates.find((t) => t.name === s.template)
+    if (!s.data || !tpl || isPageSet(s, templates) || options.hide?.includes(s.name)) continue
+    const p = pose(s, tpl, options.perSet, random)
+    if (p.items.length) poses.push({ pose: p, big: Math.max(tpl.width, tpl.height) >= 180 })
+  }
+  if (!poses.length) return []
+  const gap = 14
+  // la larghezza delle file: abbastanza per il pezzo più largo e per avere le proporzioni chieste
+  const area = poses.reduce((n, p) => n + (p.pose.w + gap) * (p.pose.h + gap), 0)
+  const widest = Math.max(...poses.map((p) => p.pose.w))
+  const rowWidth = Math.max(widest, Math.sqrt(area * options.ratio))
+  // prima i grandi, poi gli altri dal più alto: le file vengono piene e ordinate
+  const ordered = [...poses].sort(
+    (a, b) => Number(b.big) - Number(a.big) || b.pose.h - a.pose.h || b.pose.w - a.pose.w
+  )
+  const lines: { poses: Pose[]; w: number; h: number }[] = []
+  for (const { pose: p } of ordered) {
+    const last = lines[lines.length - 1]
+    if (last && last.w + gap + p.w <= rowWidth) {
+      last.poses.push(p)
+      last.w += gap + p.w
+      last.h = Math.max(last.h, p.h)
+    } else lines.push({ poses: [p], w: p.w, h: p.h })
+  }
+  const out: PromoItem[] = []
+  let y = 0
+  let id = 0
+  for (const line of lines) {
+    let x = -line.w / 2
+    for (const p of line.poses) {
+      const cx = x + p.w / 2
+      const cy = y + line.h / 2
+      for (const it of p.items) out.push({ ...it, id: `p${++id}`, x: it.x + cx, y: it.y + cy })
+      x += p.w + gap
+    }
+    y += line.h + gap
+  }
+  return out
+}
+
+/**
+ * I pezzi di un tavolo di gioco come scena: restano le carte, i mazzi (con il loro spessore), le
+ * riserve e i dadi che stanno sul tavolo; contatori, note, sacchetti e i pezzi nelle mani dei
+ * giocatori no. I pezzi liberi prendono una piccola rotazione, come posati a mano
+ */
+export function tableItems(state: TableState, seed: number): PromoItem[] {
+  const random = seededRandom(seed)
+  const out: PromoItem[] = []
+  for (const p of state.pieces) {
+    if (p.zone || !p.cards.length) continue
+    if (p.kind === 'counter' || p.kind === 'note' || p.kind === 'bag') continue
+    const top =
+      p.kind === 'die' ? (p.cards[p.value ?? 0] ?? p.cards[0]) : p.cards[p.cards.length - 1]
+    if (top.set.startsWith('@')) continue
+    const loose = !p.locked && Math.max(p.w, p.h) < 180
+    out.push({
+      id: p.id,
+      card: top,
+      faceUp: p.kind === 'die' ? true : p.faceUp,
+      x: p.x,
+      y: p.y,
+      w: p.w,
+      h: p.h,
+      rotate: p.rotate + (loose ? Math.round((random() - 0.5) * 5 * 10) / 10 : 0),
+      ...(p.kind === 'deck' || p.kind === 'supply'
+        ? { under: Math.min(6, Math.max(0, (p.count ?? p.cards.length) - 1)) }
+        : {})
+    })
+  }
+  return out
+}

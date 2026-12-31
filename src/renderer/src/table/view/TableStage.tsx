@@ -1,3 +1,4 @@
+import PromoDialog from '../../promo/PromoDialog'
 import { boxOf } from '../../../../shared/tableAuto'
 import { labelFont } from '../prefs'
 import { TableIcon } from '../icons'
@@ -72,6 +73,7 @@ export function TableStage({ c }: { c: TableCtl }): React.ReactNode {
     picking,
     placeGhosts,
     players,
+    project,
     pointers,
     points,
     prefsOpen,
@@ -99,6 +101,8 @@ export function TableStage({ c }: { c: TableCtl }): React.ReactNode {
     setRole,
     setShowPoints,
     setSimOpen,
+    setPromoOpen,
+    promoOpen,
     setSplit,
     setVb,
     setWizOpen,
@@ -591,6 +595,9 @@ export function TableStage({ c }: { c: TableCtl }): React.ReactNode {
             newGame(Math.max(0, i))
           }}
         />
+      )}
+      {promoOpen && state && (
+        <PromoDialog project={project} position={state} onClose={() => setPromoOpen(false)} />
       )}
       {simOpen && (
         <SimDialog

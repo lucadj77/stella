@@ -910,7 +910,7 @@ Ogni collezione di Iconify ha la sua licenza, indicata da un pallino: verde per 
 - **Texture (Poly Haven)**: circa 900 texture CC0 (legno, pietra, metallo, tessuti) che si ripetono senza giunture. Nell'elenco le anteprime mostrano la texture su una sfera; a destra si vede il file vero, piatto, ripetuto 2×2 per controllare che non abbia giunture. Si sceglie la risoluzione: 1k, 2k (circa 17 cm a 300 dpi) o 4k.
 - **Arte antica (Met)**: opere di pubblico dominio del Metropolitan Museum of Art. La ricerca guarda anche i nomi degli artisti.
 
-I tre archivi capiscono solo l'inglese: si cerca *castle*, *dragon*, *wood*, non *castello*. Lo stesso vale per la scheda Iconify delle icone, mentre game-icons.net e Kenney si cercano anche in italiano.
+I tre archivi capiscono solo l'inglese: si cerca _castle_, _dragon_, _wood_, non _castello_. Lo stesso vale per la scheda Iconify delle icone, mentre game-icons.net e Kenney si cercano anche in italiano.
 
 Ogni risultato ha il pallino della licenza come in Iconify. Le immagini CC BY-SA (condivisione allo stesso modo) hanno il pallino arancione e **Nascondi le licenze restrittive** le toglie. A destra si vedono autore, licenza, dimensione di stampa e il collegamento alla pagina d'origine; **Scarica nel progetto** salva il file in `assets/images/` con il nome scelto. Autore, licenza e pagina d'origine finiscono nei crediti ([capitolo 11.8](#118-crediti)).
 
@@ -1254,6 +1254,16 @@ Per ristampare solo alcuni componenti, sotto i set c'è **Scegli i componenti…
 
 ![I crediti delle icone usate](img/crediti.png)
 
+### 11.9 Immagine promozionale
+
+**Esporta ▾ › Immagine promozionale…** compone un'immagine del gioco da far vedere in giro: i componenti posati su un piano, visti dall'alto, nelle loro proporzioni vere (un segnalino resta piccolo accanto a una carta, una carta accanto a un tabellone), ognuno con la sua ombra. Di Stella non compare nulla.
+
+**Mostra** sceglie la disposizione di partenza. **I soli componenti, in posa** mette sul piano alcuni pezzi di ogni set: le carte a ventaglio, i pezzi piccoli sparsi, un tabellone da solo dietro; **Pezzi per set** dice quanti. **Un tavolo di gioco, come una partita in corso** prende la disposizione di uno dei tavoli di gioco del progetto (sezione 13) com'è all'inizio di una partita: restano solo i pezzi, senza aree, pulsanti, contatori, nomi e carte in mano. Per partire da una partita già avviata apri il tavolo, gioca fino al momento che vuoi e scegli lì **Partita ▾ › Immagine promozionale…**. **Un'altra disposizione** ne prova una diversa.
+
+Poi si sistema a mano: trascina un pezzo per spostarlo; fai clic e usa i pulsanti sotto l'immagine (o **Q** ed **E** per girarlo, **F** per voltarlo, **Canc** per toglierlo), portalo in primo piano o sullo sfondo, duplicalo. **Aggiungi** mette sul piano un altro pezzo del set scelto. **Inquadra di nuovo** adatta l'immagine ai pezzi come stanno adesso.
+
+**Forma** è larga (16:9), quadrata o verticale (4:5); **Piano** è legno, feltro, ardesia, carta o un colore pieno, e **Colore** gli dà la tinta; **Ombre** le fa più leggere o più marcate. **Salva l'immagine** scrive un PNG nella cartella `export` del progetto (`promo.png`, poi `promo-2.png`… quelle di prima restano) nella misura scelta; **Copia l'immagine** la mette negli appunti. La disposizione resta in memoria su questo computer per la volta dopo. La vista è sempre dall'alto, dritta: non c'è una prospettiva inclinata.
+
 ## 12. Documenti
 
 Nell'area **Documenti** si scrivono i testi che accompagnano il gioco: il regolamento, una sell sheet, un'appendice, le domande frequenti. I documenti sono di due tipi. Un **documento semplice** è un testo che scorre da una pagina all'altra, con titoli, componenti, tabelle e riquadri: è quello di questo capitolo, e la scheda **Nuovo documento semplice** ne crea uno. Un **documento avanzato** è fatto di pagine disegnate con l'editor dei template, una per riga del foglio: la scheda **Nuovo documento avanzato** ne crea uno ([12.9](#129-documenti-avanzati)). **Apri** apre un documento di tutti e due i tipi.
@@ -1334,7 +1344,7 @@ sizes: yes
 
 Ogni riga è facoltativa: `Set = testo` cambia le parole dopo il numero (di base il nome del set), `hide: Set` lascia fuori un set e `sizes: yes` aggiunge le misure in millimetri. Nelle esportazioni in Word e Markdown diventa un elenco normale.
 
-**+ Aggiungi › Contenuto della scatola, con figure** scrive lo stesso blocco con `pictures: yes`: ogni set diventa una tessera con uno dei suoi componenti disegnato sopra il conteggio, come nella pagina dei componenti di un regolamento. `pictures: 40` dà l'altezza delle figure in millimetri (28 di base) e `picture: Set = 3` mostra il componente della riga 3 al posto del primo. Tutte le figure hanno la stessa altezza, qualunque sia la misura vera del componente. In Word e in Markdown il blocco resta un elenco.
+**+ Aggiungi › Contenuto della scatola, con figure** scrive lo stesso blocco con `pictures: yes`: ogni set diventa una tessera con uno dei suoi componenti disegnato sopra il conteggio, come nella pagina dei componenti di un regolamento. Le figure rispettano le proporzioni dei componenti veri: un segnalino resta più piccolo di una carta, e una carta più piccola di un tabellone. `pictures: 90` dà il lato lungo del componente più grande in millimetri (70 di base) e gli altri seguono alla stessa scala; un pezzo molto piccolo non viene mai disegnato con un lato sotto i 5 mm, perché si riconosca ancora. `scale: same` dà invece a tutte le figure la stessa altezza (allora il numero di `pictures` è quell'altezza, 28 di base). `picture: Set = 3` mostra il componente della riga 3 al posto del primo. In Word e in Markdown il blocco resta un elenco.
 
 ### 12.3 Tabelle e riquadri
 

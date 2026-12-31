@@ -433,6 +433,13 @@ export const webApi: Api = {
     const out = await copySharedToProject(projectFolder(), paths, to)
     return { update: await assetsUpdate(projectFolder()), paths: out }
   },
+  savePromoImage: async (data) => {
+    const dir = join(projectFolder(), 'export')
+    await mkdir(dir, { recursive: true })
+    const file = join(dir, 'promo.png')
+    await writeFile(file, data)
+    return file
+  },
   saveCredits: async (text) => {
     const dir = join(projectFolder(), 'export')
     await mkdir(dir, { recursive: true })

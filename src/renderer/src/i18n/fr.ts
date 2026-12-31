@@ -7901,7 +7901,7 @@ export const fr: Record<MessageKey, string> = {
   'sharedLibrary.review': 'Revoir…',
   'docContents.insertPictures': 'Contenu de la boîte, avec images',
   'docContents.insertPicturesHint':
-    'La même liste avec un composant de chaque set dessiné au-dessus de sa ligne. Dans le bloc, « pictures: 40 » donne la hauteur en mm et « picture: Set = 3 » choisit le composant à montrer.',
+    'La même liste avec un composant de chaque set dessiné au-dessus de sa ligne. Les figures gardent les proportions des vrais composants. Dans le bloc, « pictures: 90 » donne la taille du plus grand en mm, « scale: same » leur donne à toutes la même hauteur et « picture: Set = 3 » choisit le composant à montrer.',
   'sharedLibrary.takeTemplate': 'Prendre…',
   'sharedLibrary.sendTemplate': 'Envoyer',
   'sharedLibrary.templateSent':
@@ -7932,5 +7932,58 @@ export const fr: Record<MessageKey, string> = {
   'table.sim.stop.noBotToMove':
     "personne ne peut jouer : le tour attend une place sans bot, ou la table n'a pas de tours.",
   'table.sim.stop.stalled':
-    "rien n'a changé pendant 50 étapes de suite : les bots passent sans rien faire."
+    "rien n'a changé pendant 50 étapes de suite : les bots passent sans rien faire.",
+  'promo.menu': 'Image promotionnelle…',
+  'promo.menuHint':
+    'Une image des composants sur un plan, comme une photo prise du dessus, pour présenter le jeu',
+  'promo.tableHint':
+    "Une image des pièces telles qu'elles sont posées, sans zones, boutons ni compteurs",
+  'promo.title': 'Image promotionnelle',
+  'promo.intro':
+    'Les composants du jeu sur un plan, dans leurs vraies proportions. Stella les dispose ; ensuite vous les arrangez à la main.',
+  'promo.mode': 'Montrer',
+  'promo.mode.components': 'Seulement les composants, disposés',
+  'promo.mode.table': 'Une table de jeu, comme une partie en cours',
+  'promo.mode.position':
+    "Les pièces de la table telles qu'elles sont posées. Zones, boutons, compteurs et cartes en main sont laissés de côté.",
+  'promo.table': 'Table',
+  'promo.players': 'Joueurs',
+  'promo.perSet': 'Pièces par set',
+  'promo.shuffle': 'Une autre disposition',
+  'promo.format': 'Format',
+  'promo.format.wide': 'Large (16:9)',
+  'promo.format.square': 'Carrée',
+  'promo.format.tall': 'Verticale (4:5)',
+  'promo.surface': 'Surface',
+  'promo.surface.wood': 'Bois',
+  'promo.surface.felt': 'Feutre',
+  'promo.surface.slate': 'Ardoise',
+  'promo.surface.paper': 'Papier',
+  'promo.surface.plain': 'Couleur unie',
+  'promo.color': 'Couleur',
+  'promo.shadow': 'Ombres',
+  'promo.add': 'Ajouter une pièce de',
+  'promo.addButton': 'Ajouter',
+  'promo.reframe': 'Recadrer',
+  'promo.reframeHint': "Ajuste l'image autour des pièces telles qu'elles sont",
+  'promo.empty':
+    "Il n'y a pas encore de composants à montrer : un set a besoin d'un modèle et d'au moins une ligne.",
+  'promo.emptyTable': "Il n'y a aucune pièce sur cette table.",
+  'promo.piece.left': 'Tourner à gauche',
+  'promo.piece.right': 'Tourner à droite',
+  'promo.piece.flip': 'Retourner',
+  'promo.piece.front': 'Au premier plan',
+  'promo.piece.back': "À l'arrière-plan",
+  'promo.piece.copy': 'Dupliquer',
+  'promo.piece.remove': 'Retirer',
+  'promo.pieceHint':
+    'Faites glisser une pièce pour la déplacer. Cliquez dessus pour la tourner, la retourner, la dupliquer ou la retirer.',
+  'promo.width': 'Taille',
+  'promo.pixels': '{w} × {h} px',
+  'promo.copy': "Copier l'image",
+  'promo.copied': 'Copiée',
+  'promo.save': "Enregistrer l'image",
+  'promo.saved': 'Enregistrée sous {file}.',
+  'promo.show': "L'ouvrir",
+  'promo.waiting': 'Dessin des composants…'
 }

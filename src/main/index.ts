@@ -1328,6 +1328,17 @@ function registerIpc(): void {
     if (file) shell.showItemInFolder(file)
   })
 
+  ipcMain.handle('promo:save', async (_, data: Uint8Array) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    const dir = join(folder, 'export')
+    await mkdir(dir, { recursive: true })
+    // un nome libero: le immagini fatte prima restano
+    let file = join(dir, 'promo.png')
+    for (let n = 2; existsSync(file); n++) file = join(dir, `promo-${n}.png`)
+    await writeFile(file, data)
+    return file
+  })
   ipcMain.handle('library:save-credits', async (_, text: string) => {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))

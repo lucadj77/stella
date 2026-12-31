@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  PICTURE_HEIGHT,
+  PICTURES_AUTO,
   boxContents,
   contentsBlock,
   contentsText,
@@ -87,16 +87,35 @@ describe('contents of the box', () => {
     ])
     expect(bad).toEqual([])
     expect(options.pictures).toBe(40)
-    expect(parseContents(['pictures: yes']).options.pictures).toBe(PICTURE_HEIGHT)
+    expect(parseContents(['pictures: yes']).options.pictures).toBe(PICTURES_AUTO)
+    expect(parseContents(['pictures: yes', 'scale: same']).options.same).toBe(true)
     expect(parseContents(['pictures: no']).options.pictures).toBe(0)
-    expect(contentsBlock({ pictures: PICTURE_HEIGHT, picture: { Deck: 2 } })).toBe(
+    expect(contentsBlock({ pictures: PICTURES_AUTO, picture: { Deck: 2 } })).toBe(
       '```components\npictures: yes\npicture: Deck = 2\n```'
     )
   })
-  it('gives each line the component to draw', () => {
+  it('gives each line the component to draw, all at one scale', () => {
     const o = { ...parseContents(['pictures: 44', 'picture: Specimens = 2']).options }
     const e = boxContents(sets, templates, o)
+    // la carta, il più grande, ha il lato lungo di 44 mm; il segnalino resta in proporzione
     expect(e[0].picture).toEqual({ row: 2, width: 31.5 })
+    const token = e.find((x) => x.set === 'Florins')!
+    expect(token.picture!.width).toBe(12)
+    // con un tabellone accanto le carte rimpiccioliscono, e un pezzo minuscolo si ferma a 5 mm
+    const board = [...templates, tpl('board', { width: 600, height: 400 })]
+    const more = [...sets, set('Board', 'board', ['name'], [['Board']])]
+    const big = boxContents(more, board, parseContents(['pictures: 120']).options)
+    expect(big.find((x) => x.set === 'Board')!.picture!.width).toBe(120)
+    expect(big[0].picture!.width).toBe(12.6)
+    expect(big.find((x) => x.set === 'Florins')!.picture!.width).toBe(5)
+    // «scale: same»: tutte alte uguali, come se le misure vere non contassero
+    const same = boxContents(
+      sets,
+      templates,
+      parseContents(['pictures: 44', 'scale: same']).options
+    )
+    expect(same[0].picture!.width).toBe(31.5)
+    expect(same.find((x) => x.set === 'Florins')!.picture!.width).toBe(44)
     // una riga che non c'è vale l'ultima che c'è, non lascia il set senza figura
     const far = boxContents(sets, templates, { ...o, picture: { Specimens: 99 } })
     expect(far[0].picture!.row).toBe(sets[0].data!.rows.length)

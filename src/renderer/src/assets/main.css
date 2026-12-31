@@ -19399,3 +19399,87 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .table-sim-games-list th {
   white-space: nowrap;
 }
+
+/* L'immagine promozionale: le scelte a sinistra, l'anteprima che si sistema a mano a destra */
+.promo-dialog {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 18px;
+  width: min(1120px, 90vw);
+  align-items: start;
+}
+.promo-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.promo-side label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.promo-dialog label.promo-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.promo-add {
+  display: flex;
+  gap: 6px;
+}
+.promo-add select {
+  flex: 1;
+  min-width: 0;
+}
+.promo-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.promo-preview {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  margin: 0 auto;
+  border-radius: 6px;
+  background: #222;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.promo-item {
+  cursor: grab;
+}
+.promo-item:active {
+  cursor: grabbing;
+}
+.promo-outline {
+  fill: none;
+  stroke: #4da3ff;
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.promo-wait {
+  fill: rgba(255, 255, 255, 0.25);
+}
+.promo-piece,
+.promo-out {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+}
+.promo-out {
+  justify-content: flex-end;
+}
+.promo-empty {
+  padding: 60px 20px;
+  text-align: center;
+}
+.dialog:has(.promo-dialog) {
+  max-width: none;
+}

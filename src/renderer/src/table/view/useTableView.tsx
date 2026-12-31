@@ -2329,6 +2329,8 @@ export function useTableView({
   }
   /** Le partite fra soli bot: la finestra e una partita giocata in memoria */
   const [simOpen, setSimOpen] = useState(false)
+  /** L'immagine di presentazione fatta con la disposizione che si vede */
+  const [promoOpen, setPromoOpen] = useState(false)
   /** Il percorso a domande, per un tavolo ancora vuoto */
   const [wizOpen, setWizOpen] = useState(false)
   const simPlay = (
@@ -6865,6 +6867,7 @@ export function useTableView({
     setSideOpen,
     setSideTab,
     setSimOpen,
+    setPromoOpen,
     setSplit,
     setTemplates,
     setTray,
@@ -6881,6 +6884,7 @@ export function useTableView({
     sideOpen,
     sideTab,
     simOpen,
+    promoOpen,
     simPlay,
     simCardName,
     simSave,

@@ -144,7 +144,7 @@ export async function ownWrite<T>(job: () => Promise<T> | T): Promise<T> {
 export const writesProject = (channel: string): boolean => {
   const [area, ...rest] = channel.split(':')
   if (
-    /^(recovery|backup|sync|playtest|usage|update|recent|tts-cloud|tableNet|iconify|ai|app|example|printed|shell|folder|gsheets)$/.test(
+    /^(recovery|backup|sync|playtest|usage|update|recent|tts-cloud|tableNet|iconify|ai|app|example|printed|shell|folder|gsheets|promo)$/.test(
       area
     ) ||
     channel === 'export:run'

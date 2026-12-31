@@ -7796,7 +7796,7 @@ export const it: Record<MessageKey, string> = {
   'sharedLibrary.review': 'Rivedi…',
   'docContents.insertPictures': 'Contenuto della scatola, con figure',
   'docContents.insertPicturesHint':
-    "Lo stesso elenco con un componente di ogni set disegnato sopra la sua voce. Nel blocco, «pictures: 40» dà l'altezza in mm e «picture: Set = 3» sceglie quale componente mostrare.",
+    'Lo stesso elenco con un componente di ogni set disegnato sopra la sua voce. Le figure rispettano le proporzioni dei componenti veri. Nel blocco, «pictures: 90» dà la misura del più grande in mm, «scale: same» le fa tutte alte uguali e «picture: Set = 3» sceglie quale componente mostrare.',
   'sharedLibrary.takeTemplate': 'Prendi…',
   'sharedLibrary.sendTemplate': 'Manda',
   'sharedLibrary.templateSent':
@@ -7827,5 +7827,57 @@ export const it: Record<MessageKey, string> = {
   'table.sim.stop.noBotToMove':
     'nessuno può muovere: il turno aspetta un posto senza bot, o il tavolo non ha i turni.',
   'table.sim.stop.stalled':
-    'per 50 passi di fila non è cambiato nulla: i bot continuano a passare senza fare niente.'
+    'per 50 passi di fila non è cambiato nulla: i bot continuano a passare senza fare niente.',
+  'promo.menu': 'Immagine promozionale…',
+  'promo.menuHint':
+    "Un'immagine dei componenti su un piano, come in una foto dall'alto, per presentare il gioco",
+  'promo.tableHint': "Un'immagine dei pezzi come stanno adesso, senza aree, pulsanti e contatori",
+  'promo.title': 'Immagine promozionale',
+  'promo.intro':
+    'I componenti del gioco su un piano, nelle loro proporzioni vere. Stella li mette in posa; poi li sistemi a mano.',
+  'promo.mode': 'Mostra',
+  'promo.mode.components': 'I soli componenti, in posa',
+  'promo.mode.table': 'Un tavolo di gioco, come una partita in corso',
+  'promo.mode.position':
+    'I pezzi del tavolo come stanno adesso. Aree, pulsanti, contatori e carte in mano restano fuori.',
+  'promo.table': 'Tavolo',
+  'promo.players': 'Giocatori',
+  'promo.perSet': 'Pezzi per set',
+  'promo.shuffle': "Un'altra disposizione",
+  'promo.format': 'Forma',
+  'promo.format.wide': 'Larga (16:9)',
+  'promo.format.square': 'Quadrata',
+  'promo.format.tall': 'Verticale (4:5)',
+  'promo.surface': 'Piano',
+  'promo.surface.wood': 'Legno',
+  'promo.surface.felt': 'Feltro',
+  'promo.surface.slate': 'Ardesia',
+  'promo.surface.paper': 'Carta',
+  'promo.surface.plain': 'Colore pieno',
+  'promo.color': 'Colore',
+  'promo.shadow': 'Ombre',
+  'promo.add': 'Aggiungi un pezzo da',
+  'promo.addButton': 'Aggiungi',
+  'promo.reframe': 'Inquadra di nuovo',
+  'promo.reframeHint': "Adatta l'immagine ai pezzi come stanno adesso",
+  'promo.empty':
+    'Non ci sono ancora componenti da mostrare: a un set servono un template e almeno una riga.',
+  'promo.emptyTable': 'Su questo tavolo non ci sono pezzi.',
+  'promo.piece.left': 'Gira a sinistra',
+  'promo.piece.right': 'Gira a destra',
+  'promo.piece.flip': 'Volta',
+  'promo.piece.front': 'In primo piano',
+  'promo.piece.back': 'Sullo sfondo',
+  'promo.piece.copy': 'Duplica',
+  'promo.piece.remove': 'Togli',
+  'promo.pieceHint':
+    'Trascina un pezzo per spostarlo. Fai clic per girarlo, voltarlo, duplicarlo o toglierlo.',
+  'promo.width': 'Misura',
+  'promo.pixels': '{w} × {h} px',
+  'promo.copy': "Copia l'immagine",
+  'promo.copied': 'Copiata',
+  'promo.save': "Salva l'immagine",
+  'promo.saved': 'Salvata come {file}.',
+  'promo.show': 'Aprila',
+  'promo.waiting': 'Disegno i componenti…'
 }

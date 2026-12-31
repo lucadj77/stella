@@ -7703,7 +7703,7 @@ export const en = {
   'sharedLibrary.review': 'Review…',
   'docContents.insertPictures': 'Contents of the box, with pictures',
   'docContents.insertPicturesHint':
-    'The same list with one component of each set drawn above its line. In the block, “pictures: 40” sets the height in mm and “picture: Set = 3” picks which component to show.',
+    'The same list with one component of each set drawn above its line. The pictures keep the proportions of the real components. In the block, “pictures: 90” sets the size of the biggest one in mm, “scale: same” makes them all the same height and “picture: Set = 3” picks which component to show.',
   'sharedLibrary.takeTemplate': 'Take…',
   'sharedLibrary.sendTemplate': 'Send',
   'sharedLibrary.templateSent':
@@ -7734,7 +7734,59 @@ export const en = {
   'table.sim.stop.noBotToMove':
     'nobody can move: the turn waits for a seat that has no bot, or the table has no turns.',
   'table.sim.stop.stalled':
-    'nothing changed for 50 steps in a row: the bots keep passing without doing anything.'
+    'nothing changed for 50 steps in a row: the bots keep passing without doing anything.',
+  'promo.menu': 'Promotional image…',
+  'promo.menuHint':
+    'A picture of the components on a surface, as in a photo from above, to present the game',
+  'promo.tableHint': 'A picture of the pieces as they lie now, without areas, buttons or counters',
+  'promo.title': 'Promotional image',
+  'promo.intro':
+    'The components of the game on a surface, in their real proportions. Stella poses them; then you arrange them by hand.',
+  'promo.mode': 'Show',
+  'promo.mode.components': 'Only the components, posed',
+  'promo.mode.table': 'A game table, as a game being played',
+  'promo.mode.position':
+    'The pieces of the table as they lie now. Areas, buttons, counters and the cards in hand are left out.',
+  'promo.table': 'Table',
+  'promo.players': 'Players',
+  'promo.perSet': 'Pieces per set',
+  'promo.shuffle': 'Another arrangement',
+  'promo.format': 'Shape',
+  'promo.format.wide': 'Wide (16:9)',
+  'promo.format.square': 'Square',
+  'promo.format.tall': 'Portrait (4:5)',
+  'promo.surface': 'Surface',
+  'promo.surface.wood': 'Wood',
+  'promo.surface.felt': 'Felt',
+  'promo.surface.slate': 'Slate',
+  'promo.surface.paper': 'Paper',
+  'promo.surface.plain': 'Plain color',
+  'promo.color': 'Color',
+  'promo.shadow': 'Shadows',
+  'promo.add': 'Add a piece from',
+  'promo.addButton': 'Add',
+  'promo.reframe': 'Reframe',
+  'promo.reframeHint': 'Fits the picture around the pieces as they are now',
+  'promo.empty':
+    'There are no components to show yet: a set needs a template and at least one row.',
+  'promo.emptyTable': 'This table has no pieces on it.',
+  'promo.piece.left': 'Turn left',
+  'promo.piece.right': 'Turn right',
+  'promo.piece.flip': 'Flip',
+  'promo.piece.front': 'To front',
+  'promo.piece.back': 'To back',
+  'promo.piece.copy': 'Duplicate',
+  'promo.piece.remove': 'Remove',
+  'promo.pieceHint':
+    'Drag a piece to move it. Click it to turn it, flip it, duplicate it or remove it.',
+  'promo.width': 'Size',
+  'promo.pixels': '{w} × {h} px',
+  'promo.copy': 'Copy the picture',
+  'promo.copied': 'Copied',
+  'promo.save': 'Save the picture',
+  'promo.saved': 'Saved as {file}.',
+  'promo.show': 'Open it',
+  'promo.waiting': 'Drawing the components…'
 }
 
 export type MessageKey = keyof typeof en

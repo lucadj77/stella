@@ -18,20 +18,39 @@ export interface ContentsOptions {
   /** Aggiunge le misure in millimetri (`sizes: yes`) */
   sizes: boolean
   /**
-   * Mostra un componente di ogni set accanto alla sua voce: l'altezza della figura in mm
-   * (`pictures: yes` vale 28, `pictures: 40` la sceglie); 0 = solo l'elenco
+   * Mostra un componente di ogni set accanto alla sua voce. Le figure sono in proporzione fra
+   * loro: il numero è il lato più lungo del componente più grande, in mm (`pictures: 90`);
+   * `pictures: yes` (PICTURES_AUTO) sceglie la misura di base; 0 = solo l'elenco
    */
   pictures: number
+  /**
+   * Tutte le figure alte uguali (`scale: same`), senza badare alle misure vere: allora il numero
+   * di `pictures` è l'altezza di ognuna
+   */
+  same: boolean
   /** La riga (da 1) del componente da mostrare per un set (`picture: Nome = 3`); se no la prima */
   picture: Record<string, number>
 }
 
-/** Altezza delle figure con `pictures: yes`, in mm */
+/** `pictures: yes`: la misura la sceglie Stella */
+export const PICTURES_AUTO = -1
+/** Con `pictures: yes`: il lato più lungo del componente più grande, in mm */
+export const PICTURE_SIZE = 70
+/** Con `pictures: yes` e `scale: same`: l'altezza di ogni figura, in mm */
 export const PICTURE_HEIGHT = 28
+/** Sotto questa misura del lato corto, in mm, una figura non scende: non si capirebbe che cos'è */
+export const PICTURE_MIN = 5
 
 /** Le opzioni scritte nel blocco; le righe non capite in bad */
 export function parseContents(body: string[]): { options: ContentsOptions; bad: string[] } {
-  const options: ContentsOptions = { hide: [], labels: {}, sizes: false, pictures: 0, picture: {} }
+  const options: ContentsOptions = {
+    hide: [],
+    labels: {},
+    sizes: false,
+    pictures: 0,
+    same: false,
+    picture: {}
+  }
   const bad: string[] = []
   for (const raw of body) {
     const line = raw.trim()
@@ -40,6 +59,7 @@ export function parseContents(body: string[]): { options: ContentsOptions; bad: 
     const hide = /^hide\s*:\s*(.+)$/i.exec(line)
     const pictures =
       /^pictures\s*:\s*(yes|no|true|false|sì|si|\d+(?:[.,]\d+)?)\s*(?:mm)?\s*$/i.exec(line)
+    const scale = /^scale\s*:\s*(same|real)\s*$/i.exec(line)
     const picture = /^picture\s*:\s*(.+?)\s*=\s*(\d+)\s*$/i.exec(line)
     const label = /^([^=]+?)\s*=\s*(.+)$/.exec(line)
     if (sizes) options.sizes = !/^(no|false)$/i.test(sizes[1])
@@ -48,9 +68,10 @@ export function parseContents(body: string[]): { options: ContentsOptions; bad: 
       options.pictures = /^(no|false)$/i.test(pictures[1])
         ? 0
         : Number.isFinite(n)
-          ? Math.min(120, Math.max(8, n))
-          : PICTURE_HEIGHT
-    } else if (picture && Number(picture[2]) > 0)
+          ? Math.min(180, Math.max(8, n))
+          : PICTURES_AUTO
+    } else if (scale) options.same = scale[1].toLowerCase() === 'same'
+    else if (picture && Number(picture[2]) > 0)
       options.picture[picture[1].trim()] = Number(picture[2])
     else if (hide) options.hide.push(hide[1].trim())
     else if (label) options.labels[label[1].trim()] = label[2].trim()
@@ -63,7 +84,8 @@ export function parseContents(body: string[]): { options: ContentsOptions; bad: 
 export function contentsBlock(o?: Partial<ContentsOptions>): string {
   const lines = ['```' + CONTENTS_FENCE]
   if (o?.sizes) lines.push('sizes: yes')
-  if (o?.pictures) lines.push(`pictures: ${o.pictures === PICTURE_HEIGHT ? 'yes' : o.pictures}`)
+  if (o?.pictures) lines.push(`pictures: ${o.pictures === PICTURES_AUTO ? 'yes' : o.pictures}`)
+  if (o?.pictures && o.same) lines.push('scale: same')
   for (const [set, row] of Object.entries(o?.picture ?? {})) lines.push(`picture: ${set} = ${row}`)
   for (const h of o?.hide ?? []) lines.push(`hide: ${h}`)
   for (const [set, text] of Object.entries(o?.labels ?? {})) lines.push(`${set} = ${text}`)
@@ -96,6 +118,8 @@ export function boxContents(
   o: ContentsOptions
 ): ContentsEntry[] {
   const out: ContentsEntry[] = []
+  /** Le misure dei componenti con la figura, voce per voce */
+  const shapes: { width: number; height: number }[] = []
   for (const s of sets) {
     const tpl = templates.find((t) => t.name === s.template)
     if (!s.data || !tpl || isPageSet(s, templates) || o.hide.includes(s.name)) continue
@@ -117,10 +141,26 @@ export function boxContents(
             picture: {
               // una riga che non c'è più non lascia la voce senza figura: vale l'ultima che c'è
               row: Math.min(Math.max(1, o.picture[s.name] ?? 1), s.data.rows.length),
-              width: Math.round(((o.pictures * tpl.width) / tpl.height) * 10) / 10
+              width: 0
             }
           }
         : {})
+    })
+    shapes.push({ width: tpl.width, height: tpl.height })
+  }
+  if (o.pictures) {
+    // in proporzione: una scala sola per tutti, decisa dal componente più grande; i pezzi che
+    // verrebbero troppo piccoli per capirli si fermano a PICTURE_MIN
+    const biggest = Math.max(1, ...shapes.map((x) => Math.max(x.width, x.height)))
+    const size =
+      o.pictures === PICTURES_AUTO ? (o.same ? PICTURE_HEIGHT : PICTURE_SIZE) : o.pictures
+    out.forEach((e, i) => {
+      const x = shapes[i]
+      if (!e.picture || x.height <= 0) return
+      const k = o.same
+        ? size / x.height
+        : Math.max(size / biggest, PICTURE_MIN / Math.max(0.1, Math.min(x.width, x.height)))
+      e.picture.width = Math.round(x.width * k * 10) / 10
     })
   }
   return out

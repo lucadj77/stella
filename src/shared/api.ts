@@ -708,6 +708,8 @@ export interface Api {
   redownloadImage(path: string): Promise<AssetsUpdate>
   /** Toglie dalla cache le immagini collegate (https://...), che si riscaricano al bisogno */
   forgetRemoteImages(urls: string[]): Promise<void>
+  /** Scrive l'immagine di presentazione (PNG) in export/, con un nome libero, e dà il percorso */
+  savePromoImage(data: Uint8Array): Promise<string>
   /** Scrive i crediti in export/credits.txt e restituisce il percorso */
   saveCredits(text: string): Promise<string>
   /** Sceglie una cartella qualsiasi, partendo da current */

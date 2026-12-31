@@ -73,6 +73,7 @@ export function TableBar({ c }: { c: TableCtl }): React.ReactNode {
     setSeatField,
     setSideOpen,
     setSimOpen,
+    setPromoOpen,
     sheet,
     sideOpen,
     source,
@@ -345,6 +346,16 @@ export function TableBar({ c }: { c: TableCtl }): React.ReactNode {
               >
                 <TableIcon n="replay" />
                 {t('table.replay.button')}
+              </button>
+            )}
+            {source && !guest && state && (
+              <button
+                data-promo="open"
+                onClick={() => setPromoOpen(true)}
+                title={t('promo.tableHint')}
+              >
+                <TableIcon n="eye" />
+                {t('promo.menu')}
               </button>
             )}
             {source && !guest && !hosting && botProfiles.length > 0 && state?.flow && (

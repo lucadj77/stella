@@ -910,7 +910,7 @@ Each Iconify collection has its own license, shown by a dot: green for free lice
 - **Textures (Poly Haven)**: about 900 CC0 textures (wood, stone, metal, fabric) that tile without seams. In the list the previews show the texture on a sphere; on the right you see the real flat file, repeated 2×2 to check that it has no seams. Choose the resolution: 1k, 2k (about 17 cm at 300 dpi) or 4k.
 - **Old art (The Met)**: public domain works from the Metropolitan Museum of Art. The search also looks at artist names.
 
-The three archives only understand English: search for *castle*, *dragon*, *wood*.
+The three archives only understand English: search for _castle_, _dragon_, _wood_.
 
 Every result has the license dot as in Iconify. CC BY-SA (share-alike) images have the orange dot and **Hide restrictive licenses** removes them. On the right you see author, license, print size and the link to the original page; **Download into the project** saves the file in `assets/images/` with the chosen name. Author, license and original page go into the credits ([chapter 11.8](#118-credits)).
 
@@ -1254,6 +1254,16 @@ To reprint only some components, below the sets there is **Choose components…*
 
 ![Credits of the icons used](img/crediti.png)
 
+### 11.9 Promotional image
+
+**Export ▾ › Promotional image…** composes a picture of the game to show around: the components lying on a surface, seen from above, in their real proportions (a token stays small next to a card, a card next to a board), each with its shadow. Nothing of Stella appears in it.
+
+**Show** chooses the starting arrangement. **Only the components, posed** puts some pieces of every set on the surface: cards in a fan, small pieces scattered, a board on its own behind; **Pieces per set** says how many. **A game table, as a game being played** takes the arrangement of one of the game tables of the project (section 13) as it is at the start of a game: only the pieces stay, without areas, buttons, counters, names or the cards in hand. To start from a game in progress, open the table, play up to the moment you want and choose **Game ▾ › Promotional image…** there. **Another arrangement** tries a different one.
+
+Then arrange by hand: drag a piece to move it; click it and use the buttons under the picture (or **Q** and **E** to turn it, **F** to flip it, **Delete** to remove it), bring it to the front or send it to the back, duplicate it. **Add** puts on the surface another piece of the chosen set. **Reframe** fits the picture around the pieces as they are now.
+
+**Shape** is wide (16:9), square or portrait (4:5); **Surface** is wood, felt, slate, paper or a plain color, and **Color** tints it; **Shadows** makes them lighter or stronger. **Save the picture** writes a PNG in the `export` folder of the project (`promo.png`, then `promo-2.png`… the earlier ones are kept) at the chosen size; **Copy the picture** puts it on the clipboard. The arrangement is remembered on this computer for the next time. The view is always from straight above: there is no tilted perspective.
+
 ## 12. Documents
 
 The **Documents** area holds the texts that go with the game: the rules, a sell sheet, an appendix, a FAQ. There are two kinds of documents. A **simple document** is text that flows from page to page, with headings, components, tables and boxes: it is the one this chapter describes, and the **New simple document** card creates one. An **advanced document** is made of pages drawn with the template editor, one per row of the sheet: the **New advanced document** card creates one ([12.9](#129-advanced-documents)). **Open** opens a document of either kind.
@@ -1334,7 +1344,7 @@ sizes: yes
 
 Every line is optional: `Set = text` changes the words after the number (by default the name of the set), `hide: Set` leaves a set out and `sizes: yes` adds the size in millimetres. In Word and Markdown exports it becomes a normal list.
 
-**+ Add › Contents of the box, with pictures** writes the same block with `pictures: yes`: each set becomes a tile with one of its components drawn above the count, as in the components page of a rulebook. `pictures: 40` sets the height of the pictures in millimetres (28 by default) and `picture: Set = 3` shows the component of row 3 instead of the first. All the pictures have the same height, whatever the real size of the component. In Word and Markdown the block stays a list.
+**+ Add › Contents of the box, with pictures** writes the same block with `pictures: yes`: each set becomes a tile with one of its components drawn above the count, as in the components page of a rulebook. The pictures keep the proportions of the real components: a token stays smaller than a card, and a card smaller than a board. `pictures: 90` sets the longer side of the biggest component in millimetres (70 by default) and the others follow at the same scale; a very small piece is never drawn with a side under 5 mm, so that it can still be recognised. `scale: same` gives every picture the same height instead (then the number of `pictures` is that height, 28 by default). `picture: Set = 3` shows the component of row 3 instead of the first. In Word and Markdown the block stays a list.
 
 ### 12.3 Tables and boxes
 

@@ -252,6 +252,7 @@ import { useSidebarPreview } from './components/useSidebarPreview'
 import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
 import PhysicalPlaytestDialog from './components/PhysicalPlaytestDialog'
+import PromoDialog from './promo/PromoDialog'
 import PlaytestView from './components/PlaytestView'
 import FeedbackDialog from './table/FeedbackDialog'
 import { playtestMarkdown, tableRecordFromJsonl, type PlaytestRecord } from '../../shared/playtest'
@@ -1887,6 +1888,7 @@ function App(): React.JSX.Element {
   const [pasteReplies, setPasteReplies] = useState(false)
   /** «Annota una partita al tavolo vero» è aperta */
   const [physicalOpen, setPhysicalOpen] = useState(false)
+  const [promoOpen, setPromoOpen] = useState(false)
   const openSendQuestions = async (name: string): Promise<void> => {
     if (!project) return
     try {
@@ -4406,6 +4408,7 @@ function App(): React.JSX.Element {
       : []),
     // gli altri oggetti che si esportano, ognuno con il suo nome
     'sep',
+    { label: t('promo.menu'), title: t('promo.menuHint'), onClick: () => setPromoOpen(true) },
     ...(openDocument
       ? [
           {
@@ -4871,6 +4874,13 @@ function App(): React.JSX.Element {
         t('games.compare.menuHint')
       ),
       fn(
+        'promoImage',
+        t('promo.menu'),
+        t('app.projectMenu'),
+        () => setPromoOpen(true),
+        t('promo.menuHint')
+      ),
+      fn(
         'notePhysical',
         t('physical.menu'),
         t('playtest.button'),
@@ -5265,6 +5275,9 @@ function App(): React.JSX.Element {
                                 link={sendQuestions}
                                 onClose={() => setSendQuestions(null)}
                               />
+                            )}
+                            {promoOpen && project && (
+                              <PromoDialog project={project} onClose={() => setPromoOpen(false)} />
                             )}
                             {physicalOpen && project && (
                               <PhysicalPlaytestDialog

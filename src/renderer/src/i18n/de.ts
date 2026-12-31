@@ -7899,7 +7899,7 @@ export const de: Record<MessageKey, string> = {
   'sharedLibrary.review': 'Ansehen…',
   'docContents.insertPictures': 'Inhalt der Schachtel, mit Bildern',
   'docContents.insertPicturesHint':
-    'Dieselbe Liste mit einer Komponente jedes Sets über ihrer Zeile. Im Block legt „pictures: 40“ die Höhe in mm fest und „picture: Set = 3“ wählt die gezeigte Komponente.',
+    'Dieselbe Liste mit einer Komponente jedes Sets über ihrer Zeile. Die Bilder behalten die Größenverhältnisse der echten Komponenten. Im Block legt „pictures: 90“ die Größe der größten in mm fest, „scale: same“ macht alle gleich hoch und „picture: Set = 3“ wählt die gezeigte Komponente.',
   'sharedLibrary.takeTemplate': 'Übernehmen…',
   'sharedLibrary.sendTemplate': 'Senden',
   'sharedLibrary.templateSent':
@@ -7931,5 +7931,58 @@ export const de: Record<MessageKey, string> = {
   'table.sim.stop.noBotToMove':
     'niemand kann ziehen: Der Zug wartet auf einen Platz ohne Bot, oder der Tisch hat keine Züge.',
   'table.sim.stop.stalled':
-    '50 Schritte hintereinander hat sich nichts geändert: Die Bots passen, ohne etwas zu tun.'
+    '50 Schritte hintereinander hat sich nichts geändert: Die Bots passen, ohne etwas zu tun.',
+  'promo.menu': 'Werbebild…',
+  'promo.menuHint':
+    'Ein Bild der Komponenten auf einer Fläche, wie ein Foto von oben, um das Spiel vorzustellen',
+  'promo.tableHint':
+    'Ein Bild der Teile, wie sie jetzt liegen, ohne Bereiche, Schaltflächen und Zähler',
+  'promo.title': 'Werbebild',
+  'promo.intro':
+    'Die Komponenten des Spiels auf einer Fläche, in ihren echten Größenverhältnissen. Stella ordnet sie an; danach richten Sie sie von Hand aus.',
+  'promo.mode': 'Zeigen',
+  'promo.mode.components': 'Nur die Komponenten, angeordnet',
+  'promo.mode.table': 'Einen Spieltisch, wie eine laufende Partie',
+  'promo.mode.position':
+    'Die Teile des Tisches, wie sie jetzt liegen. Bereiche, Schaltflächen, Zähler und Handkarten bleiben weg.',
+  'promo.table': 'Tisch',
+  'promo.players': 'Spieler',
+  'promo.perSet': 'Teile pro Set',
+  'promo.shuffle': 'Andere Anordnung',
+  'promo.format': 'Format',
+  'promo.format.wide': 'Breit (16:9)',
+  'promo.format.square': 'Quadratisch',
+  'promo.format.tall': 'Hochformat (4:5)',
+  'promo.surface': 'Fläche',
+  'promo.surface.wood': 'Holz',
+  'promo.surface.felt': 'Filz',
+  'promo.surface.slate': 'Schiefer',
+  'promo.surface.paper': 'Papier',
+  'promo.surface.plain': 'Einfarbig',
+  'promo.color': 'Farbe',
+  'promo.shadow': 'Schatten',
+  'promo.add': 'Teil hinzufügen aus',
+  'promo.addButton': 'Hinzufügen',
+  'promo.reframe': 'Neu einpassen',
+  'promo.reframeHint': 'Passt das Bild an die Teile an, wie sie jetzt liegen',
+  'promo.empty':
+    'Es gibt noch keine Komponenten zum Zeigen: Ein Set braucht eine Vorlage und mindestens eine Zeile.',
+  'promo.emptyTable': 'Auf diesem Tisch liegen keine Teile.',
+  'promo.piece.left': 'Nach links drehen',
+  'promo.piece.right': 'Nach rechts drehen',
+  'promo.piece.flip': 'Umdrehen',
+  'promo.piece.front': 'Nach vorn',
+  'promo.piece.back': 'Nach hinten',
+  'promo.piece.copy': 'Duplizieren',
+  'promo.piece.remove': 'Entfernen',
+  'promo.pieceHint':
+    'Ziehen Sie ein Teil, um es zu verschieben. Klicken Sie es an, um es zu drehen, umzudrehen, zu duplizieren oder zu entfernen.',
+  'promo.width': 'Größe',
+  'promo.pixels': '{w} × {h} px',
+  'promo.copy': 'Bild kopieren',
+  'promo.copied': 'Kopiert',
+  'promo.save': 'Bild speichern',
+  'promo.saved': 'Gespeichert als {file}.',
+  'promo.show': 'Öffnen',
+  'promo.waiting': 'Komponenten werden gezeichnet…'
 }
