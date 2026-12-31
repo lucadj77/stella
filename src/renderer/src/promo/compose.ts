@@ -1,5 +1,6 @@
 // La posa fatta da Stella per un'immagine di presentazione, dalle scelte: i componenti in posa o
 // stesi, o i pezzi di un tavolo di gioco. La usano la finestra e il comando `stella promo`.
+import { dieOf } from '../../../shared/model/dice'
 import type { ComponentKind } from '../../../shared/model/template'
 import { kindOf } from '../../../shared/model/template'
 import type { LoadedProject } from '../../../shared/project'
@@ -24,6 +25,28 @@ export const setKind = (project: LoadedProject, name: string): ComponentKind =>
   kindOf(
     project.templates.find((x) => x.name === project.sets.find((s) => s.name === name)?.template)
   )
+
+/** I dadi del progetto fra i pezzi sanno che dado sono: nell'inquadratura inclinata sono solidi */
+export function withDice(project: LoadedProject, items: PromoItem[]): PromoItem[] {
+  const dice = new Map<string, ReturnType<typeof dieOf>>()
+  const of = (name: string): ReturnType<typeof dieOf> => {
+    if (!dice.has(name))
+      dice.set(
+        name,
+        dieOf(
+          project.templates.find(
+            (x) => x.name === project.sets.find((s) => s.name === name)?.template
+          )
+        )
+      )
+    return dice.get(name) ?? null
+  }
+  return items.map((it) => {
+    if (it.card.set.startsWith('@')) return it
+    const die = of(it.card.set)
+    return die && it.die !== die ? { ...it, die } : it
+  })
+}
 
 /**
  * I pezzi e le misure del piano per queste scelte. `position` è il tavolo aperto (per il modo
@@ -67,5 +90,5 @@ export function composePromo(
   const shapes = o.shapes ?? {}
   items = items.map((it) => (shapes[it.card.set] ? { ...it, as: shapes[it.card.set] } : it))
   const f = frameScene(items, ratio)
-  return { size: { width: f.width, height: f.height }, items: f.items }
+  return { size: { width: f.width, height: f.height }, items: withDice(project, f.items) }
 }

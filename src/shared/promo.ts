@@ -5,7 +5,8 @@
 import type { LoadedSet } from './project'
 import { rowToCard } from './model/bind'
 import { copiesColumn } from './model/copies'
-import { dieOf } from './model/dice'
+import { DIE_ROWS, dieOf, type DieType } from './model/dice'
+import { solidFaceCount } from './model/solids'
 import { isPageSet, kindOf, type ComponentKind, type Template } from './model/template'
 import { genericOf, seededRandom, type TableCard, type TableState } from './table'
 
@@ -34,6 +35,28 @@ export interface PromoItem {
    * sua immagine, o come una pedina, un meeple, un cubetto o un dischetto del suo colore
    */
   as?: PromoAs
+  /** Un dado del progetto: nell'inquadratura inclinata è il suo solido, con tutte le facce */
+  die?: DieType
+}
+
+/**
+ * Le facce del solido di un dado, nell'ordine del solido, e quale sta in alto: le righe del set
+ * che fanno il dado a cui appartiene la faccia mostrata (il d3 mette ogni riga su due facce)
+ */
+export function dieCards(it: Pick<PromoItem, 'card' | 'die'>): {
+  cards: TableCard[]
+  value: number
+} | null {
+  if (!it.die || genericOf(it.card)) return null
+  const n = DIE_ROWS[it.die]
+  const first = Math.floor((it.card.row - 1) / n) * n + 1
+  return {
+    cards: Array.from({ length: solidFaceCount(it.die) }, (_, k) => ({
+      set: it.card.set,
+      row: first + (k % n)
+    })),
+    value: it.card.row - first
+  }
 }
 
 export type PromoAs = 'stand' | 'pawn' | 'meeple' | 'cube' | 'disc'
@@ -291,7 +314,12 @@ function pose(set: LoadedSet, tpl: Template, n: number, random: () => number): P
   const { width: w, height: h } = tpl
   const big = Math.max(w, h) >= 180
   const small = Math.max(w, h) <= 40
-  const die = !!dieOf(tpl)
+  const dieType = dieOf(tpl)
+  const die = !!dieType
+  // un dado a molte facce è più largo della sua faccia: i dadi stanno più distanti
+  const wide = { d2: 1, d3: 1, d4: 1.2, d6: 1, d8: 1.5, d10: 1.7, d12: 2.6, d20: 2.6 }[
+    dieType ?? 'd6'
+  ]
   const count = big
     ? 1
     : Math.min(n, die ? 2 : small ? Math.max(n, 6) : n, live.length * (small ? 3 : 1))
@@ -312,8 +340,8 @@ function pose(set: LoadedSet, tpl: Template, n: number, random: () => number): P
       items.push({
         ...base,
         card: { set: set.name, row: pick(k) },
-        x: cx * w * 0.92 + (random() - 0.5) * w * 0.35,
-        y: cy * h * 0.92 + (random() - 0.5) * h * 0.35,
+        x: (cx * w * 0.92 + (random() - 0.5) * w * 0.35) * wide,
+        y: (cy * h * 0.92 + (random() - 0.5) * h * 0.35) * wide,
         rotate: Math.round((random() - 0.5) * (die ? 50 : 70))
       })
     }

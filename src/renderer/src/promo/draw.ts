@@ -1,7 +1,9 @@
 // L'immagine di presentazione disegnata su un canvas, pronta da salvare: il piano, i pezzi
 // nell'ordine della scena, ognuno con la sua ombra, e la luce sopra tutto. Dall'alto e dritta si
 // disegna direttamente; inclinata o girata passa dalla prospettiva (shot.ts).
+import { dieSolid, type Vec } from '../../../shared/model/solids'
 import {
+  dieCards,
   PROMO_FORMATS,
   isFlat,
   MEEPLE_THICK,
@@ -13,7 +15,7 @@ import {
 import { genericOf } from '../../../shared/table'
 import type { BakedFace } from '../table/faceBitmaps'
 import { drawGeneric, genericColor } from './generic'
-import { lightOnShot, renderShot, shotView, type ShotSolid } from './shot'
+import { lightOnShot, renderShot, shotView, type ShotMeshFace, type ShotSolid } from './shot'
 import { isPale, paintGround, paintLight, shadowOf } from './surface'
 
 const loadImage = (url: string): Promise<HTMLImageElement | null> =>
@@ -37,8 +39,89 @@ async function loadFaces(
   for (const it of scene.items) {
     const f = face(it)
     if (f && !images.has(f.url)) images.set(f.url, await loadImage(f.url))
+    // di un dado servono tutte le facce
+    for (const card of dieCards(it)?.cards ?? []) {
+      const side = face({ ...it, card, faceUp: true })
+      if (side && !images.has(side.url)) images.set(side.url, await loadImage(side.url))
+    }
   }
   return images
+}
+
+const dot3 = (a: Vec, b: Vec): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+const cross3 = (a: Vec, b: Vec): Vec => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0]
+]
+const unit3 = (a: Vec): Vec => {
+  const l = Math.hypot(a[0], a[1], a[2]) || 1
+  return [a[0] / l, a[1] / l, a[2] / l]
+}
+
+/**
+ * Il solido di un dado posato sul piano con la sua faccia in alto: i vertici e le facce in mm, con
+ * il centro del dado nell'origine e la base a quota zero, prima della rotazione del pezzo. Le
+ * coordinate sono quelle del piano: x a destra, y verso chi guarda, z in alto
+ */
+function dieShape(it: PromoItem): {
+  points: Vec[]
+  faces: { n: Vec; o: Vec; r: Vec; u: Vec; w: number; h: number; p: Vec }[]
+  height: number
+  radius: number
+} | null {
+  const die = dieCards(it)
+  // una moneta resta un dischetto
+  if (!die || !it.die || it.die === 'd2') return null
+  const solid = dieSolid(it.die, { width: it.w, height: it.h })
+  const up = unit3(solid.upFor[die.value] ?? solid.upFor[0])
+  // l'alto dell'immagine della faccia letta va lontano da chi guarda
+  const top = solid.faces[die.value]?.up ?? [0, 0, 1]
+  let north: Vec = [
+    top[0] - dot3(top, up) * up[0],
+    top[1] - dot3(top, up) * up[1],
+    top[2] - dot3(top, up) * up[2]
+  ]
+  if (Math.hypot(...north) < 1e-6) north = cross3(up, Math.abs(up[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])
+  north = unit3(north)
+  const east = cross3(north, up)
+  const turn = (v: Vec): Vec => [dot3(v, east), -dot3(v, north), dot3(v, up)]
+  const points = solid.points.map(turn)
+  const low = Math.min(...points.map((q) => q[2]))
+  for (const q of points) q[2] -= low
+  const faces = solid.faces.map((f) => {
+    const right = cross3(f.up, f.normal)
+    const ps = f.verts.map((i) => solid.points[i])
+    const c: Vec = [0, 1, 2].map((k) => ps.reduce((s, q) => s + q[k], 0) / ps.length) as Vec
+    const xs = ps.map((q) => dot3([q[0] - c[0], q[1] - c[1], q[2] - c[2]], right))
+    const ys = ps.map((q) => dot3([q[0] - c[0], q[1] - c[1], q[2] - c[2]], f.up))
+    const minX = Math.min(...xs)
+    const maxY = Math.max(...ys)
+    const corner: Vec = [
+      c[0] + right[0] * minX + f.up[0] * maxY,
+      c[1] + right[1] * minX + f.up[1] * maxY,
+      c[2] + right[2] * minX + f.up[2] * maxY
+    ]
+    const o = turn(corner)
+    o[2] -= low
+    const p = turn(ps[0])
+    p[2] -= low
+    return {
+      n: turn(f.normal),
+      o,
+      r: turn(right),
+      u: turn(f.up),
+      w: Math.max(...xs) - minX,
+      h: maxY - Math.min(...ys),
+      p
+    }
+  })
+  return {
+    points,
+    faces,
+    height: Math.max(...points.map((q) => q[2])),
+    radius: Math.max(...points.map((q) => Math.hypot(q[0], q[1])))
+  }
 }
 
 /** Sotto questa inclinazione i pezzi in piedi si mostrano sdraiati, come dall'alto */
@@ -113,6 +196,24 @@ function drawItems(
       ctx.scale(1, 0.35 + 0.6 * scene.shadow)
       ctx.translate(0, (-it.h / 2) * mm)
       paintItem(ctx, it, f, img, mm)
+      ctx.restore()
+      continue
+    }
+    const shape = shot ? dieShape(it) : null
+    if (shape) {
+      // di un dado solido sul piano resta solo l'ombra: il dado lo disegna il suo solido
+      if (!sh.alpha) continue
+      const away = 20000
+      const tallSh = shadowOf(scene.shadow, shape.radius * 2, scene.lightFrom, shape.height)
+      ctx.save()
+      ctx.shadowColor = `rgba(0,0,0,${tallSh.alpha})`
+      ctx.shadowBlur = tallSh.blur * mm
+      ctx.shadowOffsetX = away + tallSh.dx * mm
+      ctx.shadowOffsetY = tallSh.dy * mm
+      ctx.fillStyle = '#000'
+      ctx.beginPath()
+      ctx.arc((it.x - ox) * mm - away, (it.y - oy) * mm, shape.radius * 0.86 * mm, 0, Math.PI * 2)
+      ctx.fill()
       ctx.restore()
       continue
     }
@@ -240,10 +341,75 @@ function solidsOf(
     const generic = genericOf(it.card)
     if (!generic && (!f || !img)) continue
     const up = standing(it, scene)
-    const thick = it.thick ?? 0
+    const shape = dieShape(it)
+    const thick = shape ? shape.height : (it.thick ?? 0)
     // poggia sul più alto dei pezzi che ha sotto il suo centro
     let z0 = 0
     for (const t of tops) if (t.z > z0 && inside(t.it, it.x, it.y)) z0 = t.z
+    if (shape) {
+      tops.push({ it, z: z0 + thick })
+      const cards = dieCards(it)?.cards ?? []
+      const a = (it.rotate * Math.PI) / 180
+      const cos = Math.cos(a)
+      const sin = Math.sin(a)
+      const spin = (v: Vec): Vec => [v[0] * cos - v[1] * sin, v[0] * sin + v[1] * cos, v[2]]
+      const place = (v: Vec): Vec => {
+        const q = spin(v)
+        return [q[0] + it.x, q[1] + it.y, q[2] + z0]
+      }
+      const px = Math.min(16, 900 / Math.max(it.w, it.h))
+      let color: [number, number, number] | null = null
+      const faces: ShotMeshFace[] = shape.faces.map((sf, k) => {
+        const [image, ictx] = canvasOf(sf.w * px, sf.h * px)
+        ictx.imageSmoothingQuality = 'high'
+        ictx.translate(image.width / 2, image.height / 2)
+        const card = cards[k] ?? it.card
+        const side = { ...it, card, faceUp: true, w: sf.w, h: sf.h }
+        const bf = face(side)
+        paintItem(ictx, side, bf, bf ? images.get(bf.url) : null, px)
+        if (!color) {
+          // il corpo del dado: il colore della faccia vicino al bordo in basso
+          for (const y of [0.9, 0.78, 0.6]) {
+            const at = ictx.getImageData(
+              Math.round(image.width * 0.5),
+              Math.round(image.height * y),
+              1,
+              1
+            ).data
+            if (at[3] > 127) {
+              color = [at[0], at[1], at[2]]
+              break
+            }
+          }
+        }
+        const n = spin(sf.n)
+        return {
+          n,
+          d: dot3(n, place(sf.p)),
+          o: place(sf.o),
+          r: spin(sf.r),
+          u: spin(sf.u),
+          w: sf.w,
+          h: sf.h,
+          image
+        }
+      })
+      out.push({
+        canvas: faces[0].image,
+        x: it.x,
+        y: it.y,
+        w: it.w,
+        h: it.h,
+        m: 0,
+        rotate: it.rotate,
+        z0,
+        z1: z0 + thick,
+        side: 'color',
+        color: color ?? [235, 235, 235],
+        mesh: { points: shape.points.map(place), faces }
+      })
+      continue
+    }
     if (!up) tops.push({ it, z: z0 + thick })
     if (!up && thick < FLAT_BELOW) continue
     const m = generic ? 0 : (f?.m ?? 0)

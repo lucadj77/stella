@@ -1,7 +1,13 @@
 import { useEffect } from 'react'
 import { genericOf } from '../../../shared/table'
 import type { LoadedProject } from '../../../shared/project'
-import { sceneOf, type PromoItem, type PromoOptions, type PromoScene } from '../../../shared/promo'
+import {
+  dieCards,
+  sceneOf,
+  type PromoItem,
+  type PromoOptions,
+  type PromoScene
+} from '../../../shared/promo'
 import type { BakedFace } from '../table/faceBitmaps'
 import { composePromo } from './compose'
 import { drawScene } from './draw'
@@ -42,6 +48,11 @@ export default function PromoPage(): null {
           if (genericOf(it.card)) continue
           const ref = { set: it.card.set, row: it.card.row, faceUp: it.faceUp }
           seen.set(faceKey(ref), ref)
+          // di un dado servono tutte le facce
+          for (const c of dieCards(it)?.cards ?? []) {
+            const side = { set: c.set, row: c.row, faceUp: true }
+            seen.set(faceKey(side), side)
+          }
         }
         return { faces: [...seen.values()], pieces: items.length }
       },

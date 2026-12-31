@@ -168,6 +168,22 @@ export interface ShotSolid {
   yaw?: number
   /** Un solido tondo attorno al suo asse, alto `h` e largo `w`: una pedina */
   round?: 'pawn'
+  /** Un solido a facce piane (un dado), già al suo posto sul piano: ogni faccia ha la sua immagine */
+  mesh?: { points: [number, number, number][]; faces: ShotMeshFace[] }
+}
+
+/** Una faccia di un solido, in mm sul piano (z in alto) */
+export interface ShotMeshFace {
+  /** La normale verso fuori e la sua distanza dall'origine */
+  n: [number, number, number]
+  d: number
+  /** L'angolo in alto a sinistra dell'immagine, e i suoi versi destra e alto */
+  o: [number, number, number]
+  r: [number, number, number]
+  u: [number, number, number]
+  w: number
+  h: number
+  image: HTMLCanvasElement
 }
 
 /** Il raggio di una pedina larga w e alta h all'altezza z: un cono con una testa a sfera */
@@ -325,7 +341,10 @@ export function renderShot(
       const sin = Math.sin(rot)
       // il riquadro della foto che il pezzo può toccare
       const corners: [number, number][] = []
-      if (s.upright) {
+      const meshTex = s.mesh ? s.mesh.faces.map((f) => pyramid(f.image, 6)) : []
+      if (s.mesh) {
+        for (const q of s.mesh.points) corners.push(toPixel(q[0], q[1], q[2]))
+      } else if (s.upright) {
         // il riquadro attorno alla sagoma, comunque sia girata
         const reach = tw / 2 + (s.depth ?? 0)
         for (const a of [-1, 1])
@@ -379,6 +398,52 @@ export function renderShot(
               const dz = forward[2] + right[2] * nx + up[2] * ny
               if (dz > -1e-4) continue
               const len = Math.sqrt(dx * dx + dy * dy + dz * dz)
+              if (s.mesh) {
+                // un solido convesso: il raggio entra dalla faccia più lontana fra quelle che guarda
+                let tIn = -Infinity
+                let tOut = Infinity
+                let fIn = -1
+                let miss = false
+                for (let i = 0; i < s.mesh.faces.length; i++) {
+                  const f = s.mesh.faces[i]
+                  const den = f.n[0] * dx + f.n[1] * dy + f.n[2] * dz
+                  const dist = f.d - (f.n[0] * pos[0] + f.n[1] * pos[1] + f.n[2] * pos[2])
+                  if (den < -1e-9) {
+                    const t = dist / den
+                    if (t > tIn) {
+                      tIn = t
+                      fIn = i
+                    }
+                  } else if (den > 1e-9) {
+                    const t = dist / den
+                    if (t < tOut) tOut = t
+                  } else if (dist < 0) {
+                    miss = true
+                    break
+                  }
+                }
+                if (miss || fIn < 0 || tIn >= tOut || tIn <= 0) continue
+                const f = s.mesh.faces[fIn]
+                const qx = pos[0] + tIn * dx - f.o[0]
+                const qy = pos[1] + tIn * dy - f.o[1]
+                const qz = pos[2] + tIn * dz - f.o[2]
+                const fu = (qx * f.r[0] + qy * f.r[1] + qz * f.r[2]) / f.w
+                const fv = -(qx * f.u[0] + qy * f.u[1] + qz * f.u[2]) / f.h
+                const T = meshTex[fIn]
+                // quanta immagine copre il pixel: di più se la faccia è vista di taglio
+                const facing = Math.max(0.15, -(f.n[0] * dx + f.n[1] * dy + f.n[2] * dz) / len)
+                read(T, fu, fv, (tIn * spread * (T.levels[0].w / f.w)) / facing)
+                const a = fu < 0 || fv < 0 || fu > 1 || fv > 1 ? 0 : sample[3] / 255
+                // luce dall'alto e dal suo lato
+                const diffuse = Math.max(0, f.n[0] * lx * 0.62 + f.n[1] * ly * 0.62 + f.n[2] * 0.78)
+                const shade = 0.5 + 0.64 * diffuse
+                hits++
+                r += Math.min(255, (sample[0] * a + s.color[0] * (1 - a)) * shade)
+                gg += Math.min(255, (sample[1] * a + s.color[1] * (1 - a)) * shade)
+                b += Math.min(255, (sample[2] * a + s.color[2] * (1 - a)) * shade)
+                if (tIn < near) near = tIn
+                continue
+              }
               if (s.round) {
                 // un solido tondo: si avanza lungo il raggio finché non si entra
                 const tA = (s.z0 + s.h - pos[2]) / dz

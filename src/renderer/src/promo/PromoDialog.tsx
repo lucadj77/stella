@@ -13,6 +13,7 @@ import {
   PROMO_FORMATS,
   sceneBounds,
   SURFACE_COLOR,
+  dieCards,
   volumeOf,
   type PromoFormat,
   type PromoAs,
@@ -32,7 +33,7 @@ import FaceBitmapBaker from '../table/FaceBitmapBaker'
 import { faceBitmapsFor, type BakedFace } from '../table/faceBitmaps'
 import { GenericFace } from '../table/GenericFace'
 import { tableSources } from '../table/start'
-import { composePromo } from './compose'
+import { composePromo, withDice } from './compose'
 import { drawScene, UNDER_STEP } from './draw'
 import { isPale, paintGround, paintLight, shadowOf } from './surface'
 
@@ -310,10 +311,16 @@ export default function PromoDialog({
   const keys = useMemo(
     () => [
       ...new Set(
-        items.filter((it) => !genericOf(it.card)).map((it) => store.keyOf(it.card, it.faceUp))
+        withDice(project, items)
+          .filter((it) => !genericOf(it.card))
+          .flatMap((it) => [
+            store.keyOf(it.card, it.faceUp),
+            // di un dado servono tutte le facce
+            ...(dieCards(it)?.cards ?? []).map((c) => store.keyOf(c, true))
+          ])
       )
     ],
-    [items, store]
+    [items, store, project]
   )
   useEffect(() => {
     for (const k of keys) store.want(k)
@@ -468,10 +475,13 @@ export default function PromoDialog({
     lightFrom: opt.lightFrom,
     camera: { tilt: opt.tilt, turn: opt.turn, zoom: opt.zoom, panX: opt.panX, panY: opt.panY },
     // una disposizione salvata prima che i pezzi avessero un volume lo prende qui
-    items: items.map((it) =>
-      it.thick != null
-        ? it
-        : { ...it, ...volumeOf(it.card, kindOfSet(it.card.set), it.w, (it.under ?? 0) + 1) }
+    items: withDice(
+      project,
+      items.map((it) =>
+        it.thick != null
+          ? it
+          : { ...it, ...volumeOf(it.card, kindOfSet(it.card.set), it.w, (it.under ?? 0) + 1) }
+      )
     )
   }
   // la foto con la sua inquadratura si ridisegna quando cambia qualcosa, a una misura da schermo
