@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Changed
+
+- **Updated libraries.** Electron 44.13, Vite 8.4 and the other libraries Stella is built on are at their latest compatible versions; the ones with known security advisories among those shipped in the app (reading CSV, YAML and Excel files) are replaced with fixed versions.
+
+### Italiano
+
+#### Modificato
+
+- **Librerie aggiornate.** Electron 44.13, Vite 8.4 e le altre librerie su cui Stella è costruita sono all'ultima versione compatibile; quelle con avvisi di sicurezza noti fra le librerie incluse nell'app (lettura di file CSV, YAML ed Excel) sono sostituite con versioni corrette.
+
 ## 1.22.2-beta.3
 
 ### English
