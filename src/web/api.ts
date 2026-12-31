@@ -1,7 +1,7 @@
 import { assetsUpdate } from '../main/library/sources'
 import { downloadSkill } from '../shared/skill'
 import { setProjectShared } from '../main/project/sharedFolders'
-import { readSharedLibrary } from '../main/project/sharedLibrary'
+import { readLibraryTemplate, readSharedLibrary } from '../main/project/sharedLibrary'
 import { copySharedToProject } from '../main/library/images'
 import { mkdir, onFileChange, readFile, writeFile } from './shims/fs'
 import { basename, dirname, join } from './shims/path'
@@ -425,6 +425,10 @@ export const webApi: Api = {
   writeSharedLibrary: async () => {
     throw new MessageError(msg('web.desktopOnly'))
   },
+  sendLibraryTemplate: async () => {
+    throw new MessageError(msg('web.desktopOnly'))
+  },
+  readLibraryTemplate: (name, template) => readLibraryTemplate(projectFolder(), name, template),
   copySharedToProject: async (paths, to) => {
     const out = await copySharedToProject(projectFolder(), paths, to)
     return { update: await assetsUpdate(projectFolder()), paths: out }

@@ -6,10 +6,14 @@ import {
   libraryEntries,
   libraryJson,
   libraryUpdates,
+  linkTemplate,
   parseLibrary,
   projectImagesOf,
   sendToLibrary,
   takeFromLibrary,
+  templateEntries,
+  templatePrint,
+  templateUpdates,
   type SharedLibrary
 } from '../sharedLibrary'
 
@@ -26,7 +30,8 @@ const lib: SharedLibrary = {
   variables: {
     gold: { type: 'color', color: '#c9a227' },
     coin: { type: 'image', src: 'icons/coin' }
-  }
+  },
+  templates: {}
 }
 
 describe('library of a shared folder', () => {
@@ -118,5 +123,34 @@ describe('library of a shared folder', () => {
     const assets = ['icons/coin.png', '@Base/sword.png', 'circle.png']
     const all = Object.keys(f.variables!).map((name) => ({ kind: 'variables' as const, name }))
     expect(projectImagesOf(f, all, assets)).toEqual(['circle.png', 'icons/coin.png'])
+  })
+  it('follows the templates of the library by their print', () => {
+    const withTpl: SharedLibrary = {
+      ...lib,
+      templates: { card: { file: 'stella-templates/card.zip', print: 'p1' } }
+    }
+    expect(parseLibrary(libraryJson(withTpl))).toEqual(withTpl)
+    expect(templateEntries(file(), 'Base', withTpl, {})).toEqual([{ name: 'card', state: 'new' }])
+    const linked = linkTemplate(file(), 'Base', 'card', 'p1')
+    expect(templateEntries(linked, 'Base', withTpl, { card: 'p1' })[0].state).toBe('same')
+    // cambiato nel progetto: la libreria è ferma, niente avviso
+    expect(templateEntries(linked, 'Base', withTpl, { card: 'mine' })[0].state).toBe('different')
+    expect(templateUpdates(linked, 'Base', withTpl, ['card'])).toEqual([])
+    // la libreria va avanti
+    const moved: SharedLibrary = {
+      ...withTpl,
+      templates: { card: { file: 'stella-templates/card.zip', print: 'p2' } }
+    }
+    expect(templateEntries(linked, 'Base', moved, { card: 'p1' })[0].state).toBe('updated')
+    expect(templateUpdates(linked, 'Base', moved, ['card'])).toEqual(['card'])
+    // un template eliminato dal progetto non avvisa più
+    expect(templateUpdates(linked, 'Base', moved, [])).toEqual([])
+    // mandare stili non tocca i template della libreria
+    expect(
+      sendToLibrary(file({ styles: { a: 'b' } }), 'Base', moved, []).library.templates
+    ).toEqual(moved.templates)
+    expect(templatePrint({ templates: [1], variables: {}, styles: {} })).not.toBe(
+      templatePrint({ templates: [2], variables: {}, styles: {} })
+    )
   })
 })

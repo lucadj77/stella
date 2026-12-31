@@ -172,6 +172,10 @@ const api: Api = {
   copySharedToProject: (paths, to) => ipcRenderer.invoke('shared:copy-to-project', paths, to),
   revealAsset: (path) => ipcRenderer.invoke('shared:reveal', path),
   readSharedLibrary: (name) => ipcRenderer.invoke('shared:library-read', name),
+  sendLibraryTemplate: (name, template, data, print) =>
+    ipcRenderer.invoke('shared:library-template-send', name, template, data, print),
+  readLibraryTemplate: (name, template) =>
+    ipcRenderer.invoke('shared:library-template-read', name, template),
   writeSharedLibrary: (name, library, images) =>
     ipcRenderer.invoke('shared:library-send', name, library, images),
   downloadImage: (url, name, to) => ipcRenderer.invoke('library:download-image', url, name, to),

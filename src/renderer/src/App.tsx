@@ -41,6 +41,7 @@ import TrashDialog from './components/TrashDialog'
 import ManageDialog from './manage/ManageDialog'
 import ImportPackageDialog from './package/ImportPackageDialog'
 import { exportPackage, readPackage, type OpenedPackage } from './package/packageZip'
+import { linkTemplate } from '../../shared/model/sharedLibrary'
 import ImportProjectZipDialog, { type OpenedProjectZip } from './package/ImportProjectZipDialog'
 import { planImport, type ConflictChoice } from '../../shared/model/package'
 import {
@@ -2512,6 +2513,34 @@ function App(): React.JSX.Element {
    * Mette nel progetto il contenuto del pacchetto, con le scelte per quello che c'era già: prima
    * un backup; file subito su disco, template, set, variabili e stili come modifiche da salvare
    */
+  /** Il template della libreria che si sta importando: finita l'importazione lo si collega */
+  const libraryTake = useRef<{
+    opened: OpenedPackage
+    folder: string
+    name: string
+    print: string
+  } | null>(null)
+  /** Un template della libreria: si importa come un pacchetto, con la stessa finestra di scelta */
+  const takeLibraryTemplate = async (
+    folder: string,
+    name: string,
+    print: string
+  ): Promise<void> => {
+    if (!project) return
+    try {
+      const picked = await window.api.readLibraryTemplate(folder, name)
+      if (!picked) {
+        setError({ key: 'sharedLibrary.templateMissing', params: { name, folder } })
+        return
+      }
+      const opened = await readPackage(project, picked)
+      libraryTake.current = { opened, folder, name, print }
+      setLibraryOpen(null)
+      setImportingPackage(opened)
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+  }
   const importPackage = async (
     opened: OpenedPackage,
     choices: Record<string, ConflictChoice>
@@ -2625,6 +2654,15 @@ function App(): React.JSX.Element {
     }
     if (plan.sets.length)
       setDirtySheets((d) => new Set([...d, ...plan.sets.map((x) => x.set.definition.name)]))
+    // preso dalla libreria di una cartella condivisa: il progetto ricorda com'era
+    const taken = libraryTake.current
+    if (taken && taken.opened === opened) {
+      libraryTake.current = null
+      setProject(
+        (p) => p && { ...p, file: linkTemplate(p.file, taken.folder, taken.name, taken.print) }
+      )
+      setFileDirty(true)
+    }
     if (fileChanged) setFileDirty(true)
     if (plan.sets.length) {
       const first = plan.sets[0].set.definition.name
@@ -5423,6 +5461,7 @@ function App(): React.JSX.Element {
                             {project && (
                               <LibraryUpdatesBanner
                                 file={project.file}
+                                templates={project.templates.map((x) => x.name)}
                                 onReview={(folder) => setLibraryOpen({ folder })}
                               />
                             )}
@@ -5864,6 +5903,9 @@ function App(): React.JSX.Element {
                                 project={project}
                                 folder={libraryOpen.folder}
                                 onApply={applyLibrary}
+                                onTakeTemplate={(folder, name, print) =>
+                                  void takeLibraryTemplate(folder, name, print)
+                                }
                                 onClose={() => setLibraryOpen(null)}
                               />
                             )}

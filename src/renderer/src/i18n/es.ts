@@ -7798,10 +7798,10 @@ export const es: Record<MessageKey, string> = {
   'changes.back': 'Atrás',
   'sharedLibrary.open': 'Biblioteca…',
   'sharedLibrary.openHint':
-    'Estilos y variables para reutilizar en otros proyectos, guardados en una carpeta compartida',
-  'sharedLibrary.title': 'Biblioteca de estilos y variables',
+    'Estilos, variables y plantillas para reutilizar en otros proyectos, guardados en una carpeta compartida',
+  'sharedLibrary.title': 'Biblioteca de la carpeta compartida',
   'sharedLibrary.hint':
-    'Una carpeta compartida puede guardar estilos y variables para varios proyectos. Tomar uno lo copia en este proyecto, que funciona también sin la carpeta; cuando la biblioteca cambia, Stella lo dice y tú decides si actualizar.',
+    'Una carpeta compartida puede guardar estilos, variables y plantillas para varios proyectos. Tomar uno lo copia en este proyecto, que funciona también sin la carpeta; cuando la biblioteca cambia, Stella lo dice y tú decides si actualizar.',
   'sharedLibrary.noFolders':
     'Este proyecto aún no tiene carpetas compartidas. Conecta una en Gestionar el proyecto › Imágenes › Carpetas compartidas y vuelve aquí.',
   'sharedLibrary.folder': 'Carpeta compartida',
@@ -7814,8 +7814,8 @@ export const es: Record<MessageKey, string> = {
   'sharedLibrary.unreadable':
     'El archivo de biblioteca de la carpeta compartida {name} no se puede leer.',
   'sharedLibrary.empty':
-    'Esta biblioteca está vacía. Envíale estilos y variables desde un proyecto con «Enviar a la biblioteca».',
-  'sharedLibrary.nothingOwn': 'Este proyecto no tiene estilos ni variables propios.',
+    'Esta biblioteca está vacía. Envíale estilos, variables y plantillas desde un proyecto con «Enviar a la biblioteca».',
+  'sharedLibrary.nothingOwn': 'Este proyecto no tiene estilos, variables ni plantillas propios.',
   'sharedLibrary.style': 'Estilo',
   'sharedLibrary.variable': 'Variable',
   'sharedLibrary.state.take.new': 'no está en el proyecto',
@@ -7832,9 +7832,14 @@ export const es: Record<MessageKey, string> = {
   'sharedLibrary.images':
     '{n} {n:imagen del proyecto es usada|imágenes del proyecto son usadas} por estas variables y se copian en la carpeta compartida {folder}, para que los otros proyectos las encuentren.',
   'sharedLibrary.banner':
-    'La biblioteca de {folder} ha cambiado {n} {n:definición que este proyecto había tomado|definiciones que este proyecto había tomado} de allí: {names}.',
+    'La biblioteca de {folder} ha cambiado {n} {n:elemento que este proyecto había tomado|elementos que este proyecto había tomado} de allí: {names}.',
   'sharedLibrary.review': 'Revisar…',
   'docContents.insertPictures': 'Contenido de la caja, con imágenes',
   'docContents.insertPicturesHint':
-    'La misma lista con un componente de cada set dibujado sobre su línea. En el bloque, «pictures: 40» da la altura en mm y «picture: Set = 3» elige qué componente mostrar.'
+    'La misma lista con un componente de cada set dibujado sobre su línea. En el bloque, «pictures: 40» da la altura en mm y «picture: Set = 3» elige qué componente mostrar.',
+  'sharedLibrary.takeTemplate': 'Tomar…',
+  'sharedLibrary.sendTemplate': 'Enviar',
+  'sharedLibrary.templateSent':
+    'Plantilla {name} enviada a la biblioteca de {folder}, con sus imágenes, fuentes, variables y estilos.',
+  'sharedLibrary.templateMissing': 'La plantilla {name} ya no está en la biblioteca de {folder}.'
 }

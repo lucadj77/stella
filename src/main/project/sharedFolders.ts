@@ -2,7 +2,7 @@ import { readFile, readdir, stat } from 'fs/promises'
 import { join, relative, resolve, sep } from 'path'
 import type { SourceEntry } from '../../shared/library'
 import { SHARED_DIR, sharedPrefix, splitSharedPath } from '../../shared/model/sharedFolders'
-import { LIBRARY_FILE } from '../../shared/model/sharedLibrary'
+import { LIBRARY_FILE, LIBRARY_TEMPLATES_DIR } from '../../shared/model/sharedLibrary'
 
 // Cartelle di immagini condivise fra più progetti (docs/specifica.md, 3.4). Il progetto ne
 // conosce solo il nome (stella.json, sharedFolders); dove stanno lo dice questo computer
@@ -98,7 +98,8 @@ export async function listSharedAssets(
     if (found.embedded) out.embedded.push(name)
     const prefix = sharedPrefix(name)
     for (const f of await listFilesUnder(found.root))
-      if (f !== 'sources.json' && f !== LIBRARY_FILE) out.assets.push(prefix + f)
+      if (f !== 'sources.json' && f !== LIBRARY_FILE && !f.startsWith(LIBRARY_TEMPLATES_DIR + '/'))
+        out.assets.push(prefix + f)
   }
   return out
 }

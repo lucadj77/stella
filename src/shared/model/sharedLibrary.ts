@@ -13,7 +13,19 @@ export const LIBRARY_FILE = 'stella-library.json'
 export interface SharedLibrary {
   styles: Record<string, string>
   variables: Variables
+  /** I template della libreria: ognuno è un pacchetto (8.4) in stella-templates/ */
+  templates: Record<string, LibraryTemplate>
 }
+
+/** Un template della libreria: il file del suo pacchetto e l'impronta di quello che contiene */
+export interface LibraryTemplate {
+  /** Percorso nella cartella condivisa, con "/" */
+  file: string
+  print: string
+}
+
+/** La cartella dei pacchetti dei template, nella cartella condivisa */
+export const LIBRARY_TEMPLATES_DIR = 'stella-templates'
 
 export type LibraryKind = 'styles' | 'variables'
 
@@ -23,7 +35,7 @@ export interface LibraryPick {
   name: string
 }
 
-export const emptyLibrary = (): SharedLibrary => ({ styles: {}, variables: {} })
+export const emptyLibrary = (): SharedLibrary => ({ styles: {}, variables: {}, templates: {} })
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v)
@@ -38,11 +50,24 @@ export function parseLibrary(json: string): SharedLibrary {
   if (isRecord(raw.variables))
     for (const [k, v] of Object.entries(raw.variables))
       if (isRecord(v) && typeof v.type === 'string') out.variables[k] = v as unknown as Variable
+  if (isRecord(raw.templates))
+    for (const [k, v] of Object.entries(raw.templates))
+      if (isRecord(v) && typeof v.file === 'string' && typeof v.print === 'string')
+        out.templates[k] = { file: v.file, print: v.print }
   return out
 }
 
 export const libraryJson = (lib: SharedLibrary): string =>
-  JSON.stringify({ version: 1, styles: lib.styles, variables: lib.variables }, null, 2) + '\n'
+  JSON.stringify(
+    {
+      version: 1,
+      styles: lib.styles,
+      variables: lib.variables,
+      ...(Object.keys(lib.templates).length ? { templates: lib.templates } : {})
+    },
+    null,
+    2
+  ) + '\n'
 
 function sorted(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(sorted)
@@ -121,7 +146,7 @@ function link(
   lib: SharedLibrary,
   picks: LibraryPick[]
 ): LibraryLinks {
-  const mine = { ...(links?.[folder] ?? {}) }
+  const mine: LibraryLinks[string] = { ...(links?.[folder] ?? {}) }
   for (const p of picks)
     mine[p.kind] = { ...(mine[p.kind] ?? {}), [p.name]: definitionPrint(lib[p.kind][p.name]) }
   return { ...(links ?? {}), [folder]: mine }
@@ -155,7 +180,11 @@ export function sendToLibrary(
   lib: SharedLibrary,
   picks: LibraryPick[]
 ): { library: SharedLibrary; file: ProjectFile } {
-  const next: SharedLibrary = { styles: { ...lib.styles }, variables: { ...lib.variables } }
+  const next: SharedLibrary = {
+    ...lib,
+    styles: { ...lib.styles },
+    variables: { ...lib.variables }
+  }
   const found = picks.filter((p) => p.name in defs(file, p.kind))
   for (const p of found) {
     if (p.kind === 'styles') next.styles[p.name] = file.styles![p.name]
@@ -165,6 +194,65 @@ export function sendToLibrary(
     library: next,
     file: found.length ? { ...file, library: link(file.library, folder, next, found) } : file
   }
+}
+
+/** L'impronta di un template con quello che si porta dietro (basi, variabili, stili del pacchetto) */
+export const templatePrint = (pack: {
+  templates: unknown
+  variables: unknown
+  styles: unknown
+}): string =>
+  definitionPrint({ templates: pack.templates, variables: pack.variables, styles: pack.styles })
+
+/**
+ * I template della libreria visti dal progetto. `own` dà l'impronta dei template del progetto con
+ * lo stesso nome (quelli che non ci sono mancano)
+ */
+export function templateEntries(
+  file: ProjectFile,
+  folder: string,
+  lib: SharedLibrary,
+  own: Record<string, string>
+): { name: string; state: LibraryState }[] {
+  const links = file.library?.[folder]?.templates ?? {}
+  return Object.keys(lib.templates)
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => {
+      const theirs = lib.templates[name].print
+      const state: LibraryState = !(name in own)
+        ? 'new'
+        : own[name] === theirs
+          ? 'same'
+          : links[name] !== undefined && links[name] !== theirs
+            ? 'updated'
+            : 'different'
+      return { name, state }
+    })
+}
+
+/** I template presi dalla libreria (e ancora nel progetto) che la libreria ha poi cambiato */
+export function templateUpdates(
+  file: ProjectFile,
+  folder: string,
+  lib: SharedLibrary,
+  templates: string[]
+): string[] {
+  const links = file.library?.[folder]?.templates ?? {}
+  return Object.keys(links)
+    .filter((n) => templates.includes(n) && lib.templates[n] && lib.templates[n].print !== links[n])
+    .sort((a, b) => a.localeCompare(b))
+}
+
+/** Il file di progetto che ricorda il template come preso dalla libreria (o mandato) con quell'impronta */
+export function linkTemplate(
+  file: ProjectFile,
+  folder: string,
+  name: string,
+  print: string
+): ProjectFile {
+  const mine = { ...(file.library?.[folder] ?? {}) }
+  mine.templates = { ...(mine.templates ?? {}), [name]: print }
+  return { ...file, library: { ...(file.library ?? {}), [folder]: mine } }
 }
 
 /** Tutti i testi dentro un valore */

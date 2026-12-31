@@ -77,6 +77,52 @@ await run(
       `the library file has ${name}`
     )
     check(onDisk().variables['lib-gold'].color === '#ffd700', 'and keeps what it had')
+
+    step('send a template to the library')
+    const tpl = (name) => dialog.locator('div.library-row', { hasText: name })
+    await tpl('specimen').first().getByRole('button', { name: /^Send/ }).click()
+    check(
+      await until(() => !!onDisk().templates?.specimen?.print),
+      'the library file lists the template'
+    )
+    check(
+      existsSync(join(work, 'Base', onDisk().templates.specimen.file)),
+      'and its package is in the shared folder'
+    )
+    check(
+      await until(async () =>
+        (await tpl('specimen').first().innerText()).includes('same as in the library')
+      ),
+      'the project and the library now have the same template'
+    )
+
+    step('the template changes in the library')
+    const moved = onDisk()
+    moved.templates.specimen.print = 'changed-elsewhere'
+    writeFileSync(file, JSON.stringify(moved))
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await win.evaluate(() => window.dispatchEvent(new Event('focus')))
+    check(
+      await until(async () => (await banner.innerText().catch(() => '')).includes('specimen')),
+      'the notice names the template'
+    )
+    await banner.getByRole('button', { name: 'Review…' }).click()
+    check(
+      await until(async () =>
+        (await tpl('specimen').first().innerText()).includes('changed in the library')
+      ),
+      'the library shows it as changed'
+    )
+    await tpl('specimen').first().getByRole('button', { name: /^Take/ }).click()
+    const importing = win.locator('.dialog', { hasText: 'specimen' }).last()
+    await importing
+      .getByRole('button', { name: /^Import/ })
+      .last()
+      .click()
+    check(
+      await until(async () => !(await banner.isVisible())),
+      'after taking it the notice goes away'
+    )
   },
   (project) => {
     const work = join(project, '..')

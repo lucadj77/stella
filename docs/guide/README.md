@@ -874,13 +874,14 @@ Images you use in several games (frames, icons, symbols) can live in a **shared 
 - When the project leaves the computer it takes the shared images it uses along, in the project's `shared` folder: in the **project ZIP**, in the project sent to the guests of an **online game**, in **backups** and in template and set **packages**. Whoever gets it has nothing to connect.
 - The web app uses only these copies inside the project.
 
-#### Library of styles and variables
+#### Library of styles, variables and templates
 
-A shared folder can also hold **styles and variables** to reuse in several games: your set of colors, the icons you always call the same way, the text styles of your rulebooks. They live in one file of the shared folder (`stella-library.json`), next to the images.
+A shared folder can also hold **styles, variables and templates** to reuse in several games: your set of colors, the icons you always call the same way, the text styles of your rulebooks, the card frame you start every prototype from. Styles and variables live in one file of the shared folder (`stella-library.json`), next to the images; each template is a package in its `stella-templates` folder.
 
-- In **Manage the project**, tabs **Styles** and **Variables**, **Library…** opens the library of a shared folder of the project.
+- In **Manage the project**, tabs **Templates**, **Styles** and **Variables**, **Library…** opens the library of a shared folder of the project.
 - **Take from the library** lists what the library has and how it compares with the project: not in the project, same, different, or changed in the library. Tick what you want and press **Take**: the entries are copied into the project. The project keeps its own copy, so it works on a computer that does not have the folder, and one Undo takes them back out.
 - **Send to the library** does the opposite with the styles and variables of the project. The images of the project that the chosen variables use are copied to the shared folder too, at the same path, so the other projects find them.
+- **Templates** have their own button on each line. **Send** puts the template in the library with everything it needs (the templates it derives from, images, fonts, variables and styles), like **Export package…** in the menu of a template. **Take…** opens the same window as importing a package, where you choose what to do with what the project already has.
 - When the library changes an entry that this project took from it, a notice at the top of the project says which ones. **Review…** opens the library with those entries already ticked: you decide whether to update. An entry you changed in the project and the library did not touch is never proposed.
 - A style or variable taken from the library is a normal one of the project: you can change it, rename it or delete it. Sending it again updates the library for everyone.
 

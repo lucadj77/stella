@@ -7863,10 +7863,10 @@ export const fr: Record<MessageKey, string> = {
   'changes.back': 'Retour',
   'sharedLibrary.open': 'Bibliothèque…',
   'sharedLibrary.openHint':
-    "Styles et variables à réutiliser dans d'autres projets, gardés dans un dossier partagé",
-  'sharedLibrary.title': 'Bibliothèque de styles et de variables',
+    "Styles, variables et modèles à réutiliser dans d'autres projets, gardés dans un dossier partagé",
+  'sharedLibrary.title': 'Bibliothèque du dossier partagé',
   'sharedLibrary.hint':
-    'Un dossier partagé peut garder des styles et des variables pour plusieurs projets. En prendre un le copie dans ce projet, qui fonctionne aussi sans le dossier ; quand la bibliothèque change, Stella le dit et vous décidez de mettre à jour ou non.',
+    'Un dossier partagé peut garder des styles, des variables et des modèles pour plusieurs projets. En prendre un le copie dans ce projet, qui fonctionne aussi sans le dossier ; quand la bibliothèque change, Stella le dit et vous décidez de mettre à jour ou non.',
   'sharedLibrary.noFolders':
     "Ce projet n'a pas encore de dossiers partagés. Reliez-en un dans Gérer le projet › Images › Dossiers partagés, puis revenez ici.",
   'sharedLibrary.folder': 'Dossier partagé',
@@ -7878,8 +7878,8 @@ export const fr: Record<MessageKey, string> = {
     "Le dossier partagé {name} n'est pas relié sur cet ordinateur : sa bibliothèque se lit depuis la copie dans le projet, mais ne peut pas être modifiée.",
   'sharedLibrary.unreadable': 'Le fichier de bibliothèque du dossier partagé {name} est illisible.',
   'sharedLibrary.empty':
-    'Cette bibliothèque est vide. Envoyez-lui des styles et des variables depuis un projet avec « Envoyer à la bibliothèque ».',
-  'sharedLibrary.nothingOwn': "Ce projet n'a ni styles ni variables à lui.",
+    'Cette bibliothèque est vide. Envoyez-lui des styles, des variables et des modèles depuis un projet avec « Envoyer à la bibliothèque ».',
+  'sharedLibrary.nothingOwn': "Ce projet n'a ni styles, ni variables, ni modèles à lui.",
   'sharedLibrary.style': 'Style',
   'sharedLibrary.variable': 'Variable',
   'sharedLibrary.state.take.new': 'absent du projet',
@@ -7897,9 +7897,14 @@ export const fr: Record<MessageKey, string> = {
   'sharedLibrary.images':
     '{n} {n:image du projet est utilisée|images du projet sont utilisées} par ces variables et seront copiées dans le dossier partagé {folder}, pour que les autres projets les trouvent.',
   'sharedLibrary.banner':
-    'La bibliothèque de {folder} a modifié {n} {n:définition que ce projet y avait prise|définitions que ce projet y avait prises} : {names}.',
+    'La bibliothèque de {folder} a modifié {n} {n:élément que ce projet y avait pris|éléments que ce projet y avait pris} : {names}.',
   'sharedLibrary.review': 'Revoir…',
   'docContents.insertPictures': 'Contenu de la boîte, avec images',
   'docContents.insertPicturesHint':
-    'La même liste avec un composant de chaque set dessiné au-dessus de sa ligne. Dans le bloc, « pictures: 40 » donne la hauteur en mm et « picture: Set = 3 » choisit le composant à montrer.'
+    'La même liste avec un composant de chaque set dessiné au-dessus de sa ligne. Dans le bloc, « pictures: 40 » donne la hauteur en mm et « picture: Set = 3 » choisit le composant à montrer.',
+  'sharedLibrary.takeTemplate': 'Prendre…',
+  'sharedLibrary.sendTemplate': 'Envoyer',
+  'sharedLibrary.templateSent':
+    'Modèle {name} envoyé à la bibliothèque de {folder}, avec ses images, polices, variables et styles.',
+  'sharedLibrary.templateMissing': "Le modèle {name} n'est plus dans la bibliothèque de {folder}."
 }

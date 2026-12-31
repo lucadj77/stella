@@ -4,8 +4,11 @@ import {
   definitionPrint,
   libraryEntries,
   projectImagesOf,
+  linkTemplate,
   sendToLibrary,
   takeFromLibrary,
+  templateEntries,
+  templatePrint,
   type LibraryKind,
   type LibraryPick,
   type LibraryState,
@@ -15,6 +18,8 @@ import type { LoadedProject, ProjectFile } from '../../../shared/project'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/en'
+import { collectPackage } from '../../../shared/model/package'
+import { buildPackage } from '../package/packageZip'
 import { publishAssetsUpdate } from '../render/assets'
 
 const key = (p: LibraryPick): string => `${p.kind}:${p.name}`
@@ -31,6 +36,7 @@ export default function SharedLibraryDialog({
   project,
   folder: initialFolder,
   onApply,
+  onTakeTemplate,
   onClose
 }: {
   project: LoadedProject
@@ -38,6 +44,8 @@ export default function SharedLibraryDialog({
   folder?: string
   /** Il file di progetto cambiato: un passo che ⌘Z annulla */
   onApply(file: ProjectFile): void
+  /** Importa nel progetto il template `name` della libreria di `folder` (con la sua impronta) */
+  onTakeTemplate(folder: string, name: string, print: string): void
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -92,6 +100,60 @@ export default function SharedLibraryDialog({
     }
     return out
   }, [read, project.file])
+
+  // l'impronta dei template del progetto, calcolata come quella dei pacchetti della libreria
+  const ownTemplates = useMemo(() => {
+    const out: Record<string, string> = {}
+    for (const tpl of project.templates) {
+      if (tpl.variant) continue
+      out[tpl.name] = templatePrint(
+        collectPackage(
+          {
+            templates: project.templates,
+            sets: project.sets,
+            assets: project.assets,
+            fonts: project.fonts,
+            sources: project.sources,
+            variables: project.file.variables ?? {},
+            styles: project.file.styles ?? {},
+            order: project.file.order
+          },
+          { kind: 'template', name: tpl.name }
+        )
+      )
+    }
+    return out
+  }, [project])
+  const templateRows: { name: string; state: LibraryState | SendState }[] = !read
+    ? []
+    : mode === 'take'
+      ? templateEntries(project.file, folder, read.library, ownTemplates)
+      : Object.keys(ownTemplates)
+          .sort((a, b) => a.localeCompare(b))
+          .map((name) => ({
+            name,
+            state: !read.library.templates[name]
+              ? 'absent'
+              : read.library.templates[name].print === ownTemplates[name]
+                ? 'same'
+                : 'different'
+          }))
+  const sendTemplate = async (name: string): Promise<void> => {
+    setBusy(true)
+    setError(null)
+    try {
+      const pack = await buildPackage(project, { kind: 'template', name })
+      const print = templatePrint(pack.manifest)
+      const library = await window.api.sendLibraryTemplate(folder, name, pack.data, print)
+      onApply(linkTemplate(project.file, folder, name, print))
+      setRead({ library, writable: true })
+      setDone(t('sharedLibrary.templateSent', { name, folder }))
+    } catch (e) {
+      setError(messageFromError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   // proposte: da prendere le voci che la libreria ha aggiornato; da mandare nessuna
   const proposed = useMemo(
@@ -219,13 +281,55 @@ export default function SharedLibraryDialog({
                   <p className="field-error">{t('sharedLibrary.notHere', { name: folder })}</p>
                 )}
                 <div className="library-list">
-                  {!rows.length && (
+                  {!rows.length && !templateRows.length && (
                     <p className="muted">
                       {t(mode === 'take' ? 'sharedLibrary.empty' : 'sharedLibrary.nothingOwn')}
                     </p>
                   )}
                   {list('styles')}
                   {list('variables')}
+                  {templateRows.length > 0 && (
+                    <section>
+                      <h4>
+                        {t('manage.tab.templates')}{' '}
+                        <span className="muted">({templateRows.length})</span>
+                      </h4>
+                      {templateRows.map((r) => (
+                        <div key={r.name} className={'library-row state-' + r.state}>
+                          <span className="library-name">{r.name}</span>
+                          <span className="library-state">
+                            {t(`sharedLibrary.state.${mode}.${r.state}` as MessageKey)}
+                          </span>
+                          <button
+                            className="library-template-action"
+                            disabled={
+                              busy || r.state === 'same' || (mode === 'send' && !read.writable)
+                            }
+                            aria-label={`${t(
+                              mode === 'take'
+                                ? 'sharedLibrary.takeTemplate'
+                                : 'sharedLibrary.sendTemplate'
+                            )} ${r.name}`}
+                            onClick={() =>
+                              mode === 'take'
+                                ? onTakeTemplate(
+                                    folder,
+                                    r.name,
+                                    read.library.templates[r.name].print
+                                  )
+                                : void sendTemplate(r.name)
+                            }
+                          >
+                            {t(
+                              mode === 'take'
+                                ? 'sharedLibrary.takeTemplate'
+                                : 'sharedLibrary.sendTemplate'
+                            )}
+                          </button>
+                        </div>
+                      ))}
+                    </section>
+                  )}
                 </div>
                 {mode === 'send' && images.length > 0 && (
                   <p className="muted small">

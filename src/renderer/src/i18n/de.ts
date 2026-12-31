@@ -7861,10 +7861,10 @@ export const de: Record<MessageKey, string> = {
   'changes.back': 'Zurück',
   'sharedLibrary.open': 'Bibliothek…',
   'sharedLibrary.openHint':
-    'Stile und Variablen zur Wiederverwendung in anderen Projekten, in einem geteilten Ordner',
-  'sharedLibrary.title': 'Bibliothek der Stile und Variablen',
+    'Stile, Variablen und Vorlagen zur Wiederverwendung in anderen Projekten, in einem geteilten Ordner',
+  'sharedLibrary.title': 'Bibliothek des geteilten Ordners',
   'sharedLibrary.hint':
-    'Ein geteilter Ordner kann Stile und Variablen für mehrere Projekte enthalten. Beim Übernehmen wird eine Kopie in dieses Projekt gelegt, das auch ohne den Ordner funktioniert; ändert sich die Bibliothek, meldet Stella das und du entscheidest, ob aktualisiert wird.',
+    'Ein geteilter Ordner kann Stile, Variablen und Vorlagen für mehrere Projekte enthalten. Beim Übernehmen wird eine Kopie in dieses Projekt gelegt, das auch ohne den Ordner funktioniert; ändert sich die Bibliothek, meldet Stella das und du entscheidest, ob aktualisiert wird.',
   'sharedLibrary.noFolders':
     'Dieses Projekt hat noch keine geteilten Ordner. Verbinde einen unter Projekt verwalten › Bilder › Geteilte Ordner und komm dann hierher zurück.',
   'sharedLibrary.folder': 'Geteilter Ordner',
@@ -7877,8 +7877,8 @@ export const de: Record<MessageKey, string> = {
   'sharedLibrary.unreadable':
     'Die Bibliotheksdatei des geteilten Ordners {name} lässt sich nicht lesen.',
   'sharedLibrary.empty':
-    'Diese Bibliothek ist leer. Sende ihr Stile und Variablen aus einem Projekt mit „An die Bibliothek senden“.',
-  'sharedLibrary.nothingOwn': 'Dieses Projekt hat keine eigenen Stile oder Variablen.',
+    'Diese Bibliothek ist leer. Sende ihr Stile, Variablen und Vorlagen aus einem Projekt mit „An die Bibliothek senden“.',
+  'sharedLibrary.nothingOwn': 'Dieses Projekt hat keine eigenen Stile, Variablen oder Vorlagen.',
   'sharedLibrary.style': 'Stil',
   'sharedLibrary.variable': 'Variable',
   'sharedLibrary.state.take.new': 'nicht im Projekt',
@@ -7895,9 +7895,15 @@ export const de: Record<MessageKey, string> = {
   'sharedLibrary.images':
     '{n} {n:Bild des Projekts wird|Bilder des Projekts werden} von diesen Variablen verwendet und in den geteilten Ordner {folder} kopiert, damit die anderen Projekte sie finden.',
   'sharedLibrary.banner':
-    'Die Bibliothek von {folder} hat {n} {n:Definition geändert, die dieses Projekt übernommen hatte|Definitionen geändert, die dieses Projekt übernommen hatte}: {names}.',
+    'Die Bibliothek von {folder} hat {n} {n:Eintrag geändert, den dieses Projekt übernommen hatte|Einträge geändert, die dieses Projekt übernommen hatte}: {names}.',
   'sharedLibrary.review': 'Ansehen…',
   'docContents.insertPictures': 'Inhalt der Schachtel, mit Bildern',
   'docContents.insertPicturesHint':
-    'Dieselbe Liste mit einer Komponente jedes Sets über ihrer Zeile. Im Block legt „pictures: 40“ die Höhe in mm fest und „picture: Set = 3“ wählt die gezeigte Komponente.'
+    'Dieselbe Liste mit einer Komponente jedes Sets über ihrer Zeile. Im Block legt „pictures: 40“ die Höhe in mm fest und „picture: Set = 3“ wählt die gezeigte Komponente.',
+  'sharedLibrary.takeTemplate': 'Übernehmen…',
+  'sharedLibrary.sendTemplate': 'Senden',
+  'sharedLibrary.templateSent':
+    'Vorlage {name} an die Bibliothek von {folder} gesendet, mit ihren Bildern, Schriften, Variablen und Stilen.',
+  'sharedLibrary.templateMissing':
+    'Die Vorlage {name} ist nicht mehr in der Bibliothek von {folder}.'
 }

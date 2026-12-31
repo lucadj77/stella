@@ -7666,10 +7666,10 @@ export const en = {
   'changes.back': 'Back',
   'sharedLibrary.open': 'Library…',
   'sharedLibrary.openHint':
-    'Styles and variables to reuse in other projects, kept in a shared folder',
-  'sharedLibrary.title': 'Library of styles and variables',
+    'Styles, variables and templates to reuse in other projects, kept in a shared folder',
+  'sharedLibrary.title': 'Library of the shared folder',
   'sharedLibrary.hint':
-    'A shared folder can hold styles and variables for several projects. Taking one copies it into this project, which keeps working without the folder; when the library changes, Stella tells you and you decide whether to update.',
+    'A shared folder can hold styles, variables and templates for several projects. Taking one copies it into this project, which keeps working without the folder; when the library changes, Stella tells you and you decide whether to update.',
   'sharedLibrary.noFolders':
     'This project has no shared folders yet. Connect one in Manage the project › Images › Shared folders, then come back here.',
   'sharedLibrary.folder': 'Shared folder',
@@ -7681,8 +7681,8 @@ export const en = {
     'The shared folder {name} is not connected on this computer: its library can be read from the copy inside the project, not changed.',
   'sharedLibrary.unreadable': 'The library file of the shared folder {name} cannot be read.',
   'sharedLibrary.empty':
-    'This library is empty. Send it styles and variables from a project with “Send to the library”.',
-  'sharedLibrary.nothingOwn': 'This project has no styles or variables of its own.',
+    'This library is empty. Send it styles, variables and templates from a project with “Send to the library”.',
+  'sharedLibrary.nothingOwn': 'This project has no styles, variables or templates of its own.',
   'sharedLibrary.style': 'Style',
   'sharedLibrary.variable': 'Variable',
   'sharedLibrary.state.take.new': 'not in the project',
@@ -7699,11 +7699,16 @@ export const en = {
   'sharedLibrary.images':
     '{n} {n:image of the project is|images of the project are} used by these variables and will be copied to the shared folder {folder}, so the other projects find them.',
   'sharedLibrary.banner':
-    'The library of {folder} has changed {n} {n:definition|definitions} this project took from it: {names}.',
+    'The library of {folder} has changed {n} {n:item|items} this project took from it: {names}.',
   'sharedLibrary.review': 'Review…',
   'docContents.insertPictures': 'Contents of the box, with pictures',
   'docContents.insertPicturesHint':
-    'The same list with one component of each set drawn above its line. In the block, “pictures: 40” sets the height in mm and “picture: Set = 3” picks which component to show.'
+    'The same list with one component of each set drawn above its line. In the block, “pictures: 40” sets the height in mm and “picture: Set = 3” picks which component to show.',
+  'sharedLibrary.takeTemplate': 'Take…',
+  'sharedLibrary.sendTemplate': 'Send',
+  'sharedLibrary.templateSent':
+    'Template {name} sent to the library of {folder}, with its images, fonts, variables and styles.',
+  'sharedLibrary.templateMissing': 'The template {name} is no longer in the library of {folder}.'
 }
 
 export type MessageKey = keyof typeof en

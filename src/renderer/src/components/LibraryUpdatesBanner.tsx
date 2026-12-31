@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { libraryUpdates } from '../../../shared/model/sharedLibrary'
+import { libraryUpdates, templateUpdates } from '../../../shared/model/sharedLibrary'
 import type { ProjectFile } from '../../../shared/project'
 import { useI18n } from '../i18n/context'
 
@@ -10,9 +10,12 @@ import { useI18n } from '../i18n/context'
  */
 export default function LibraryUpdatesBanner({
   file,
+  templates,
   onReview
 }: {
   file: ProjectFile
+  /** I nomi dei template del progetto: uno eliminato non avvisa più */
+  templates: string[]
   onReview(folder: string): void
 }): React.JSX.Element | null {
   const { t } = useI18n()
@@ -27,7 +30,12 @@ export default function LibraryUpdatesBanner({
       const out: { folder: string; names: string[] }[] = []
       for (const folder of folders) {
         const r = await window.api.readSharedLibrary(folder).catch(() => null)
-        const names = r ? libraryUpdates(file, folder, r.library).map((e) => e.name) : []
+        const names = r
+          ? [
+              ...libraryUpdates(file, folder, r.library).map((e) => e.name),
+              ...templateUpdates(file, folder, r.library, templates)
+            ]
+          : []
         if (names.length) out.push({ folder, names })
       }
       if (alive) setFound(out)
@@ -41,7 +49,7 @@ export default function LibraryUpdatesBanner({
     }
     // il file intero cambia a ogni modifica: contano i collegamenti e le definizioni
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [links, file.styles, file.variables, file.sharedFolders])
+  }, [links, file.styles, file.variables, file.sharedFolders, templates.join('\n')])
   // una cartella tolta dal progetto o non più collegata non avvisa più
   const shown = found.filter(
     (f) =>

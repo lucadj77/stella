@@ -7758,10 +7758,10 @@ export const it: Record<MessageKey, string> = {
   'changes.back': 'Indietro',
   'sharedLibrary.open': 'Libreria…',
   'sharedLibrary.openHint':
-    'Stili e variabili da riusare in altri progetti, tenuti in una cartella condivisa',
-  'sharedLibrary.title': 'Libreria di stili e variabili',
+    'Stili, variabili e template da riusare in altri progetti, tenuti in una cartella condivisa',
+  'sharedLibrary.title': 'Libreria della cartella condivisa',
   'sharedLibrary.hint':
-    'Una cartella condivisa può tenere stili e variabili per più progetti. Prenderne uno lo copia in questo progetto, che funziona anche senza la cartella; quando la libreria cambia Stella lo dice e decidi tu se aggiornare.',
+    'Una cartella condivisa può tenere stili, variabili e template per più progetti. Prenderne uno lo copia in questo progetto, che funziona anche senza la cartella; quando la libreria cambia Stella lo dice e decidi tu se aggiornare.',
   'sharedLibrary.noFolders':
     'Questo progetto non ha ancora cartelle condivise. Collegane una in Gestisci il progetto › Immagini › Cartelle condivise, poi torna qui.',
   'sharedLibrary.folder': 'Cartella condivisa',
@@ -7774,8 +7774,8 @@ export const it: Record<MessageKey, string> = {
   'sharedLibrary.unreadable':
     'Il file della libreria della cartella condivisa {name} non si legge.',
   'sharedLibrary.empty':
-    'Questa libreria è vuota. Mandale stili e variabili da un progetto con «Manda alla libreria».',
-  'sharedLibrary.nothingOwn': 'Questo progetto non ha stili o variabili suoi.',
+    'Questa libreria è vuota. Mandale stili, variabili e template da un progetto con «Manda alla libreria».',
+  'sharedLibrary.nothingOwn': 'Questo progetto non ha stili, variabili o template suoi.',
   'sharedLibrary.style': 'Stile',
   'sharedLibrary.variable': 'Variabile',
   'sharedLibrary.state.take.new': "non c'è nel progetto",
@@ -7792,9 +7792,14 @@ export const it: Record<MessageKey, string> = {
   'sharedLibrary.images':
     '{n} {n:immagine del progetto è usata|immagini del progetto sono usate} da queste variabili e si copiano nella cartella condivisa {folder}, così gli altri progetti le trovano.',
   'sharedLibrary.banner':
-    'La libreria di {folder} ha cambiato {n} {n:definizione che questo progetto aveva preso|definizioni che questo progetto aveva preso} da lì: {names}.',
+    'La libreria di {folder} ha cambiato {n} {n:voce che questo progetto aveva preso|voci che questo progetto aveva preso} da lì: {names}.',
   'sharedLibrary.review': 'Rivedi…',
   'docContents.insertPictures': 'Contenuto della scatola, con figure',
   'docContents.insertPicturesHint':
-    "Lo stesso elenco con un componente di ogni set disegnato sopra la sua voce. Nel blocco, «pictures: 40» dà l'altezza in mm e «picture: Set = 3» sceglie quale componente mostrare."
+    "Lo stesso elenco con un componente di ogni set disegnato sopra la sua voce. Nel blocco, «pictures: 40» dà l'altezza in mm e «picture: Set = 3» sceglie quale componente mostrare.",
+  'sharedLibrary.takeTemplate': 'Prendi…',
+  'sharedLibrary.sendTemplate': 'Manda',
+  'sharedLibrary.templateSent':
+    'Template {name} mandato alla libreria di {folder}, con le sue immagini, i font, le variabili e gli stili.',
+  'sharedLibrary.templateMissing': "Il template {name} non c'è più nella libreria di {folder}."
 }

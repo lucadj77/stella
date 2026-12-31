@@ -4,6 +4,7 @@ import { exists, writeFileSafe } from '../fs'
 import { msg, MessageError } from '../../shared/messages'
 import {
   LIBRARY_FILE,
+  LIBRARY_TEMPLATES_DIR,
   emptyLibrary,
   libraryJson,
   parseLibrary,
@@ -67,4 +68,55 @@ export async function writeSharedLibrary(
   }
   await writeFileSafe(join(root, LIBRARY_FILE), libraryJson(library))
   return copied
+}
+
+/** Il nome del file del pacchetto di un template: senza i caratteri vietati nei nomi di file */
+const packageFile = (name: string): string =>
+  `${LIBRARY_TEMPLATES_DIR}/${name.replace(/[<>:"/\\|?*]/g, '_').trim() || 'template'}.zip`
+
+/**
+ * Mette nella libreria il pacchetto di un template (`data`, lo ZIP della sezione 8.4) e lo segna
+ * nel file della libreria con la sua impronta. Il file della libreria si rilegge dal disco, così
+ * non si perde quello che un altro computer ha scritto nel frattempo. Restituisce la libreria.
+ */
+export async function sendLibraryTemplate(
+  projectFolder: string,
+  name: string,
+  template: string,
+  data: Uint8Array,
+  print: string
+): Promise<SharedLibrary> {
+  const found = await sharedFolderRoot(projectFolder, name)
+  if (!found || found.embedded) throw new MessageError(msg('sharedLibrary.notHere', { name }))
+  const root = resolve(found.root)
+  const read = await readSharedLibrary(projectFolder, name)
+  const library = read?.library ?? emptyLibrary()
+  const file = library.templates[template]?.file ?? packageFile(template)
+  const target = resolve(root, ...file.split('/'))
+  if (!target.startsWith(join(root, LIBRARY_TEMPLATES_DIR) + sep))
+    throw new MessageError(msg('sharedLibrary.unreadable', { name }))
+  await mkdir(dirname(target), { recursive: true })
+  await writeFileSafe(target, data)
+  const next: SharedLibrary = {
+    ...library,
+    templates: { ...library.templates, [template]: { file, print } }
+  }
+  await writeFileSafe(join(root, LIBRARY_FILE), libraryJson(next))
+  return next
+}
+
+/** Il pacchetto di un template della libreria, da importare nel progetto come gli altri pacchetti */
+export async function readLibraryTemplate(
+  projectFolder: string,
+  name: string,
+  template: string
+): Promise<{ name: string; data: Uint8Array } | null> {
+  const found = await sharedFolderRoot(projectFolder, name)
+  const read = found ? await readSharedLibrary(projectFolder, name) : null
+  const entry = read?.library.templates[template]
+  if (!found || !entry) return null
+  const root = resolve(found.root)
+  const file = resolve(root, ...entry.file.split('/'))
+  if (!file.startsWith(root + sep) || !(await exists(file))) return null
+  return { name: `${template}.zip`, data: new Uint8Array(await readFile(file)) }
 }

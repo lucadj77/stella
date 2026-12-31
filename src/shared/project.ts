@@ -126,7 +126,11 @@ export interface ProjectFile {
 /** Cartella condivisa → i nomi collegati alla sua libreria, con l'impronta di allora */
 export type LibraryLinks = Record<
   string,
-  { styles?: Record<string, string>; variables?: Record<string, string> }
+  {
+    styles?: Record<string, string>
+    variables?: Record<string, string>
+    templates?: Record<string, string>
+  }
 >
 
 export interface Sheet {

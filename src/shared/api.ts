@@ -632,6 +632,18 @@ export interface Api {
     library: SharedLibrary,
     images: string[]
   ): Promise<{ copied: string[]; update: AssetsUpdate }>
+  /** Mette nella libreria il pacchetto di un template, con la sua impronta; restituisce la libreria */
+  sendLibraryTemplate(
+    name: string,
+    template: string,
+    data: Uint8Array,
+    print: string
+  ): Promise<SharedLibrary>
+  /** Il pacchetto di un template della libreria, da importare; null se non c'è */
+  readLibraryTemplate(
+    name: string,
+    template: string
+  ): Promise<{ name: string; data: Uint8Array } | null>
   /** Mostra un'immagine del progetto o di una cartella condivisa nel Finder / in Esplora file */
   revealAsset?(path: string): Promise<void>
   /** I byte di file sotto assets/, per i pacchetti di template e set */
