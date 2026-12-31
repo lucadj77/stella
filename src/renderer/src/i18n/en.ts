@@ -7637,7 +7637,14 @@ export const en = {
   'physical.problems': 'What did not work',
   'physical.changes': 'Changes to try',
   'physical.notesHint': 'One thought per line. A line that starts with - becomes a list item.',
-  'physical.save': 'Save the playtest'
+  'physical.save': 'Save the playtest',
+  'docContents.insert': 'Contents of the box',
+  'docContents.insertHint':
+    'The list of the components, counted from the sets of the project: it updates by itself when rows or copies change',
+  'docContents.empty': 'Contents of the box: no component to count yet',
+  'docContents.badLine':
+    'Contents of the box: I do not understand “{line}”. Write “Set = text”, “hide: Set” or “sizes: yes”',
+  'docContents.unknownSet': 'Contents of the box: there is no set called “{name}”'
 }
 
 export type MessageKey = keyof typeof en

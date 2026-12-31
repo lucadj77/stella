@@ -1,5 +1,5 @@
 // Prova dei documenti: apre il regolamento dell'esempio, controlla che la pagina mostri testo e
-// figure, scrive nel primo paragrafo, salva e controlla che nel file sia cambiata solo quella riga.
+// figure, aggiunge il contenuto della scatola, scrive nel primo paragrafo, salva e controlla che nel file sia cambiata solo quella riga.
 //   npx electron-vite build && xvfb-run -a node scripts/e2e/document.mjs
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -23,6 +23,20 @@ await run(async ({ win, project }) => {
       (await page.innerText()).includes('Components'),
     'the page shows the titles'
   )
+
+  step('add the contents of the box')
+  await win.getByRole('button', { name: '+ Add' }).click()
+  await win.getByText('Contents of the box', { exact: true }).click()
+  const contents = page.locator('.doc-contents')
+  check(await until(() => contents.isVisible()), 'the list is on the page')
+  const listed = await contents.innerText()
+  check(/10 Specimens/.test(listed) && /1 Die/.test(listed), 'it counts the cards and the die')
+  await win.keyboard.press(`${MOD}+S`)
+  check(
+    await until(() => readFileSync(file, 'utf8').includes('```components')),
+    'the block is in the file'
+  )
+  before.splice(0, before.length, ...readFileSync(file, 'utf8').split('\n'))
 
   step('write in the first paragraph')
   const para = page.getByText('A collecting game for 2-4 naturalists')

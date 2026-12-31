@@ -1,3 +1,4 @@
+import { boxContents, contentsText } from '../../../shared/model/boxContents'
 import { projectMeta, type ProjectMeta } from '../../../shared/model/system'
 import {
   Fragment,
@@ -659,6 +660,21 @@ function Block({
           }}
         />
       )
+    case 'components': {
+      // il contenuto della scatola, contato adesso dai set del progetto
+      const entries = boxContents(ctx.sets ?? [], templates, b.options)
+      if (!entries.length) return <p className="doc-index-empty muted">{t('docContents.empty')}</p>
+      return (
+        <div className="doc-list doc-contents">
+          {entries.map((e) => (
+            <div key={e.set} className="doc-item">
+              <span className="doc-marker">•</span>
+              <span>{inline(contentsText(e))}</span>
+            </div>
+          ))}
+        </div>
+      )
+    }
     case 'index': {
       // le voci arrivano dalle pagine del documento (PageIndexContext); fuori dalle pagine
       // (nell'editor del testo) c'è solo il segnaposto

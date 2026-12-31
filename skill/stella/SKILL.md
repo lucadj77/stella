@@ -113,7 +113,7 @@ project/
   data/cards.xlsx        # one sheet per set (.xlsx, .ods, or .csv for a single set)
   templates/<name>.json  # one file per template
   notes/<name>.md        # project notes in Markdown, written by the user in the app
-  playtest/<name>.md     # summary of a playtest recorded on Tabletop Simulator or played on Stella's game table (End game) (+ .jsonl full log)
+  playtest/<name>.md     # summary of a playtest recorded on Tabletop Simulator or played on Stella's game table (End game), or noted by hand after a game at a real table (+ .jsonl full log)
   docs/<name>.md         # documents of the game (rules, sell sheet…) in Markdown, see below
   tables/<name>.table    # game tables (experimental): table schema lines, see below
   games/<name>.json      # games saved on the game table (written by the app; `rows` = name + data hash of each row, to find cards again if the sheet changes)
@@ -396,6 +396,8 @@ card: Characters/name=Wizard?width=50
 ````
 
 `card:` takes the same reference as `card:` images (prefix optional). Each `- layer: label` line names a layer of the card's template (the column-like layer name) and its label; markup works in labels; `(left)`/`(right)` forces the side, otherwise the nearest side is used. A `sides: both` line draws front and back side by side: front labels go left, back labels right, and back layers are marked `(back)`, e.g. `- logo (back): Game logo`. Optional `width: 60%` (at most that share of the line width) and `font: 90%` (label size relative to the base) lines make it smaller or change the labels. A label can also name an element inside a grid's content group: it points at that element in the first cell, or in cell n (from 1, row by row) with `(cell n)`, e.g. `- token (cell 7): Treasure`; several labels can name the same element in different cells. `(at 30% 80%)` moves the point the line ends on: a position in the layer's box, x then y (`0% 0%` top left, `100% 100%` bottom right, −50% to 150% allowed); without it the point sits inside the layer near the label's side, halfway up. `(label 30%)` sets the height of the label's centre as a share of the card's height (`0%` top, `100%` bottom, −20% to 120%); without it the label sits level with its point. Labels without `label` move apart to avoid overlapping each other; labels with it stay put and do not move the others. Options combine: `- text (left, at 30% 80%, label 25%): Ability`. `check` reports unknown layers.
+
+The contents of the box is a fenced block that Stella fills by counting the sets (sum of the copies; a set of die faces counts dice): ` ```components ` … ` ``` `, with optional lines `Set = text after the number`, `hide: Set`, `sizes: yes`. Use it in rulebooks instead of typing the counts by hand.
 
 A table setup diagram (how to lay out the game) is a fenced block, one element per line, sizes in mm from the top left corner:
 

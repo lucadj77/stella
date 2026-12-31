@@ -34,6 +34,7 @@ import {
 } from './docTable'
 import { isBoxEnd, isBoxStart, parseBoxStyle, type DocBox } from './docBox'
 import { INDEX_FENCE, parseIndexOptions, type IndexOptions } from './pageIndex'
+import { CONTENTS_FENCE, contentsUnknown, parseContents, type ContentsOptions } from './boxContents'
 import { isLanguageCode, localizationOf, type Localization } from './language'
 
 // Documenti del progetto (docs/<nome>.md): regolamento, sell sheet, appendici. Sono Markdown con
@@ -112,6 +113,8 @@ export type DocBlock = {
   | ({ kind: 'setup'; to: number } & Setup)
   /** Indice delle pagine di un documento avanzato (model/pageIndex.ts) */
   | { kind: 'index'; options: IndexOptions; bad: string[]; to: number }
+  /** Il contenuto della scatola, contato dai set del progetto (model/boxContents.ts) */
+  | { kind: 'components'; options: ContentsOptions; bad: string[]; to: number }
 )
 
 /** Un'etichetta dell'anatomia: il livello che indica e il testo */
@@ -425,6 +428,8 @@ export function parseDocument(source: string): DocBlock[] {
         blocks.push({ kind: 'space', ...parseSpace(body), from, to })
       else if (fence[2].toLowerCase() === INDEX_FENCE)
         blocks.push({ kind: 'index', ...parseIndexOptions(body), from, to })
+      else if (fence[2].toLowerCase() === CONTENTS_FENCE)
+        blocks.push({ kind: 'components', ...parseContents(body), from, to })
       else if (fence[2].toLowerCase() === ANATOMY_FENCE)
         blocks.push({
           kind: 'anatomy',
@@ -1412,6 +1417,13 @@ export function documentProblems(src: string, ctx: DocumentContext): DocumentPro
           const problem = imageProblem(img.src, ctx)
           if (problem) out.push({ message: problem, from: img.from, to: img.to })
         }
+        break
+      case 'components':
+        for (const line of b.bad)
+          out.push({ message: msg('docContents.badLine', { line }), from: b.from, to: b.to })
+        if (ctx.sets)
+          for (const name of contentsUnknown(ctx.sets, b.options))
+            out.push({ message: msg('docContents.unknownSet', { name }), from: b.from, to: b.to })
         break
       case 'setup':
         out.push(...b.bad.map((r) => ({ message: msg('doc.setup.badLine'), ...r })))

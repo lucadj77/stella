@@ -19,6 +19,7 @@ export type InsertKind =
   | 'anatomy'
   | 'setup'
   | 'index'
+  | 'contents'
   | 'space'
 
 /** Si scrive il testo di una pagina di un documento avanzato: c'è anche l'indice delle pagine */
@@ -54,6 +55,7 @@ export function insertEntries(
     item('image', t('docTools.image'), t('docTools.imageHint')),
     item('table', t('documents.table'), t('documents.tableButtonHint')),
     item('box', t('documents.box'), t('documents.boxButtonHint')),
+    item('contents', t('docContents.insert'), t('docContents.insertHint')),
     ...(pageIndex ? [item('index', t('docIndex.insert'), t('docIndex.insertHint'))] : []),
     // anatomia e schema del tavolo si preparano su tablet o computer, non sul telefono
     ...(window.innerWidth < MEDIUM_FROM

@@ -1309,6 +1309,18 @@ I riferimenti seguono le rinomine. Se cambi il nome di un set, di una colonna o 
 
 La didascalia di base sta sotto il disegno. **Posizione della didascalia** (**Sotto** o **Sopra**), nelle finestre di immagine, componente, anatomia e schema del tavolo, la porta sopra. Nel testo è `caption=top` dopo il `?` di un'immagine o di un componente (`![Mappa](icone/mappa.png?caption=top)`) e, nell'anatomia e nello schema del tavolo, la riga `caption: testo` con `caption-position: top`.
 
+**Contenuto della scatola.** **+ Aggiungi › Contenuto della scatola** mette nel documento l'elenco dei componenti, contato dai set del progetto: una riga per set con la somma delle sue copie (un set di facce di dado conta i dadi). L'elenco si aggiorna da solo quando aggiungi righe o cambi le copie, così il regolamento non resta indietro rispetto al prototipo. Nel codice è un blocco:
+
+````
+```components
+Esemplari = carte Esemplare
+hide: Sale
+sizes: yes
+```
+````
+
+Ogni riga è facoltativa: `Set = testo` cambia le parole dopo il numero (di base il nome del set), `hide: Set` lascia fuori un set e `sizes: yes` aggiunge le misure in millimetri. Nelle esportazioni in Word e Markdown diventa un elenco normale.
+
 ### 12.3 Tabelle e riquadri
 
 **Tabella** apre una griglia da compilare: la prima riga è l'intestazione, ogni colonna ha il suo allineamento, **+ Riga** e **+ Colonna** la allargano e × toglie una riga o una colonna. Si possono incollare celle copiate da Excel o da un altro foglio di calcolo. Con il cursore dentro una tabella già scritta, lo stesso tasto la apre per modificarla. Nel testo la tabella diventa Markdown con le colonne allineate.

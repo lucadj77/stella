@@ -7767,5 +7767,12 @@ export const es: Record<MessageKey, string> = {
   'physical.changes': 'Cambios a probar',
   'physical.notesHint':
     'Una idea por línea. Una línea que empieza por - se convierte en un elemento de lista.',
-  'physical.save': 'Guardar el playtest'
+  'physical.save': 'Guardar el playtest',
+  'docContents.insert': 'Contenido de la caja',
+  'docContents.insertHint':
+    'La lista de los componentes, contada a partir de los sets del proyecto: se actualiza sola cuando cambian filas o copias',
+  'docContents.empty': 'Contenido de la caja: todavía no hay componentes que contar',
+  'docContents.badLine':
+    'Contenido de la caja: no entiendo «{line}». Escribe «Set = texto», «hide: Set» o «sizes: yes»',
+  'docContents.unknownSet': 'Contenido de la caja: no hay ningún set llamado «{name}»'
 }

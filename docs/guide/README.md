@@ -1309,6 +1309,18 @@ References follow renames. If you change the name of a set, of a column, or the 
 
 The caption sits below the picture by default. **Caption position** (**Below** or **Above**), in the image, component, anatomy and table setup windows, moves it above. In the text it is `caption=top` after the `?` of an image or a component (`![Map](icons/map.png?caption=top)`) and, in the anatomy and the table setup, the line `caption: text` with `caption-position: top`.
 
+**Contents of the box.** **+ Add › Contents of the box** puts in the document the list of the components, counted from the sets of the project: one line per set with the sum of its copies (a set of die faces counts the dice). The list updates by itself when you add rows or change the copies, so the rulebook does not fall behind the prototype. In the code it is a block:
+
+````
+```components
+Specimens = Specimen cards
+hide: Halls
+sizes: yes
+```
+````
+
+Every line is optional: `Set = text` changes the words after the number (by default the name of the set), `hide: Set` leaves a set out and `sizes: yes` adds the size in millimetres. In Word and Markdown exports it becomes a normal list.
+
 ### 12.3 Tables and boxes
 
 **Table** opens a grid to fill in: the first row is the heading, each column has its own alignment, **+ Row** and **+ Column** make it bigger and × removes a row or a column. You can paste cells copied from Excel or another spreadsheet. With the cursor inside a table already written, the same button opens it for editing. In the text the table becomes Markdown with aligned columns.

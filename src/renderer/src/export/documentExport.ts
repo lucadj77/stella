@@ -1,3 +1,4 @@
+import { boxContents, contentsText } from '../../../shared/model/boxContents'
 import type { DocExportFile } from '../../../shared/api'
 import { forcePageBreaks, paginate } from '../render/pageBreaks'
 import type { ProjectFont } from '../../../shared/project'
@@ -273,6 +274,14 @@ export async function documentMarkdown(
       case 'code':
         out.push('```\n' + b.text + '\n```')
         break
+      case 'components': {
+        // in Markdown diventa un elenco: i numeri sono quelli di adesso
+        const lines: string[] = []
+        for (const e of boxContents(ctx.sets ?? [], ctx.templates ?? [], b.options))
+          lines.push(`- ${await inline(contentsText(e))}`)
+        if (lines.length) out.push(lines.join('\n'))
+        break
+      }
       case 'list': {
         const lines: string[] = []
         for (const [k, it] of b.items.entries())

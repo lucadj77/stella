@@ -1,3 +1,4 @@
+import { contentsBlock } from '../../../shared/model/boxContents'
 import {
   lazy,
   Suspense,
@@ -940,13 +941,14 @@ export default function DocumentView({
       quote: `> ${t('page.newNote')}`,
       rule: '---',
       index: '```index\n```',
+      contents: contentsBlock(),
       space: '```space\n1\n```'
     }
     const md = text0[kind]
     if (md !== undefined) {
       const e = insertAt(src, at, md)
       commit(e.text, e.from)
-      if (kind === 'rule' || kind === 'index' || kind === 'space')
+      if (kind === 'rule' || kind === 'index' || kind === 'space' || kind === 'contents')
         setSelected({ from: e.from, box: false })
       else {
         setSelected(null)

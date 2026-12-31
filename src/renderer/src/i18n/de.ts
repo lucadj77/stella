@@ -7830,5 +7830,12 @@ export const de: Record<MessageKey, string> = {
   'physical.changes': 'Änderungen zum Ausprobieren',
   'physical.notesHint':
     'Ein Gedanke pro Zeile. Eine Zeile, die mit - beginnt, wird ein Listenpunkt.',
-  'physical.save': 'Playtest speichern'
+  'physical.save': 'Playtest speichern',
+  'docContents.insert': 'Inhalt der Schachtel',
+  'docContents.insertHint':
+    'Die Liste der Komponenten, aus den Sets des Projekts gezählt: Sie aktualisiert sich von selbst, wenn sich Zeilen oder Kopien ändern',
+  'docContents.empty': 'Inhalt der Schachtel: noch keine Komponente zu zählen',
+  'docContents.badLine':
+    'Inhalt der Schachtel: „{line}“ verstehe ich nicht. Schreib „Set = Text“, „hide: Set“ oder „sizes: yes“',
+  'docContents.unknownSet': 'Inhalt der Schachtel: Es gibt kein Set mit dem Namen „{name}“'
 }
