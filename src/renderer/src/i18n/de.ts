@@ -8203,5 +8203,7 @@ export const de: Record<MessageKey, string> = {
   'proto.summarySheets': 'Bis zu {n} {n:Karte|Karten} mit {w} × {h} mm',
   'proto.withBack': 'mit Rückseite',
   'proto.noCards': 'Keine Karte in den Bögen gefunden: Spalten, Zeilen und Rand prüfen.',
-  'proto.create': 'Komponente erstellen'
+  'proto.create': 'Komponente erstellen',
+  'table.goalHint':
+    'Was du mit dieser Partie herausfinden willst: es steht oben in der Zusammenfassung des Playtests und bleibt für die nächsten Partien an diesem Tisch'
 }

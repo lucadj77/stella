@@ -8001,7 +8001,9 @@ export const en = {
   'proto.summarySheets': 'Up to {n} {n:card|cards} of {w} × {h} mm',
   'proto.withBack': 'with a back',
   'proto.noCards': 'No card found in the sheets: check columns, rows and margin.',
-  'proto.create': 'Create the component'
+  'proto.create': 'Create the component',
+  'table.goalHint':
+    'What you want to find out with this game: it goes at the top of the summary of the playtest and stays for the next games at this table'
 }
 
 export type MessageKey = keyof typeof en

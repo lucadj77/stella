@@ -2002,6 +2002,20 @@ export function useTableView({
   }, [noteAuthor])
   const [noteText, setNoteText] = useState('')
   const [noteShared, setNoteShared] = useState(false)
+  // l'obiettivo della sessione: che cosa si vuole capire con questa partita. Resta al tavolo
+  // (ricordato su questo computer) e va nel riassunto del playtest
+  const goalKey = `table.goal.${project.folder}|${source ? sourceName(source) : ''}`
+  const [goal, setGoalText] = useState(() => localStorage.getItem(goalKey) ?? '')
+  const [goalFor, setGoalFor] = useState(goalKey)
+  if (goalFor !== goalKey) {
+    setGoalFor(goalKey)
+    setGoalText(localStorage.getItem(goalKey) ?? '')
+  }
+  const setGoal = (text: string): void => {
+    setGoalText(text)
+    if (text.trim()) localStorage.setItem(goalKey, text)
+    else localStorage.removeItem(goalKey)
+  }
   /** Una nota nel log, legata al momento: anche chi guarda soltanto può scriverne */
   const addNote = (): void => {
     const text = noteText.trim()
@@ -3454,6 +3468,7 @@ export function useTableView({
       ),
       tableBase,
       data,
+      ...(goal.trim() ? { goal: goal.trim() } : {}),
       ...(dataChanges ? { dataChanges } : {}),
       ...(firstSeat !== undefined ? { firstSeat } : {}),
       ...(state.turn ? { rounds: state.turn.round } : {}),
@@ -3508,6 +3523,13 @@ export function useTableView({
     return () => window.clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summaryLive, summaryAt, actions.length])
+  // anche l'obiettivo scritto o corretto dopo Fine partita entra nel riassunto
+  useEffect(() => {
+    if (!summaryLive || summaryAt === null) return
+    const id = window.setTimeout(() => void endTest(false, true), 1500)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goal])
 
   // le mani dei posti senza un'area possono andare oltre il bordo destro del tavolo
   const handRoomW = layout
@@ -6738,6 +6760,8 @@ export function useTableView({
     nextPick,
     noteFlash,
     noteShared,
+    goal,
+    setGoal,
     noteText,
     notes,
     observer,

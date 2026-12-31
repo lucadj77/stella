@@ -8099,5 +8099,7 @@ export const it: Record<MessageKey, string> = {
   'proto.summarySheets': 'Fino a {n} {n:carta|carte} da {w} × {h} mm',
   'proto.withBack': 'con il retro',
   'proto.noCards': 'Nessuna carta trovata nei fogli: controlla colonne, righe e margine.',
-  'proto.create': 'Crea il componente'
+  'proto.create': 'Crea il componente',
+  'table.goalHint':
+    'Che cosa vuoi capire con questa partita: va in cima al riassunto del playtest e resta per le prossime partite a questo tavolo'
 }

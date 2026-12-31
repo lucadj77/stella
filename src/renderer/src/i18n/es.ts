@@ -8135,5 +8135,7 @@ export const es: Record<MessageKey, string> = {
   'proto.summarySheets': 'Hasta {n} {n:carta|cartas} de {w} × {h} mm',
   'proto.withBack': 'con reverso',
   'proto.noCards': 'No se encontró ninguna carta en las hojas: revisa columnas, filas y margen.',
-  'proto.create': 'Crear el componente'
+  'proto.create': 'Crear el componente',
+  'table.goalHint':
+    'Lo que quieres averiguar con esta partida: va al principio del resumen del playtest y se queda para las próximas partidas en esta mesa'
 }

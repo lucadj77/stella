@@ -30,6 +30,8 @@ export function SidePanel({ c }: { c: TableCtl }): React.ReactNode {
     logSeatStyle,
     meta,
     noteShared,
+    goal,
+    setGoal,
     noteText,
     online,
     peek,
@@ -183,6 +185,7 @@ export function SidePanel({ c }: { c: TableCtl }): React.ReactNode {
             key={k}
             role="tab"
             aria-selected={sideTab === k}
+            data-side-tab={k}
             className={sideTab === k ? 'active' : undefined}
             onClick={() => setSideTab(k)}
           >
@@ -222,6 +225,18 @@ export function SidePanel({ c }: { c: TableCtl }): React.ReactNode {
       )}
       {sideTab === 'notes' && (
         <>
+          {!guest && (
+            <label className="table-goal" title={t('table.goalHint')}>
+              {t('physical.goal')}
+              <input
+                value={goal}
+                data-table="goal"
+                placeholder={t('physical.goalHint')}
+                onChange={(e) => setGoal(e.target.value)}
+                onKeyDown={(e) => e.stopPropagation()}
+              />
+            </label>
+          )}
           <div className="table-notes">
             <textarea
               value={noteText}
