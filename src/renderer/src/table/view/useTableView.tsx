@@ -62,7 +62,7 @@ import {
 } from '../../../../shared/tableCardScore'
 import type { PreviewPoint } from '../CardScoreAssistant'
 import FeedbackDialog from '../FeedbackDialog'
-import { simulateGame, type SimGame } from '../../../../shared/tableSim'
+import { simulateGame, type SimEvent, type SimGame } from '../../../../shared/tableSim'
 import { joinAddress, type GuestLink } from '../net'
 import {
   seatsFrom,
@@ -2331,7 +2331,13 @@ export function useTableView({
   const [simOpen, setSimOpen] = useState(false)
   /** Il percorso a domande, per un tavolo ancora vuoto */
   const [wizOpen, setWizOpen] = useState(false)
-  const simPlay = (bots: BotProfile[], first: number, change: BalanceChange | null): SimGame => {
+  const simPlay = (
+    bots: BotProfile[],
+    first: number,
+    change: BalanceChange | null,
+    seed: number,
+    trace?: (e: SimEvent) => void
+  ): SimGame => {
     if (!baseLayout || !placesWorld || !scoreWorld) throw new Error('no table')
     // un esperimento: le stesse partite con un valore del foglio cambiato, solo in memoria
     const useSets = change
@@ -2369,6 +2375,7 @@ export function useTableView({
                 : undefined
             )
           : null
+    const rand = seededRandom(seed ^ 0x9e3779b9)
     const world: BotWorld = {
       ...placesWorld,
       pieces,
@@ -2378,10 +2385,11 @@ export function useTableView({
         if (label === undefined) return sh.totals[seatN] ?? 0
         return sh.rows.find((r) => r.label === label)?.values[seatN] ?? 0
       },
-      random: (n) => Math.floor(Math.random() * n)
+      // tutto il caso della partita viene dal seme: la stessa partita si può rigiocare
+      random: (n) => Math.floor(rand() * n)
     }
-    return simulateGame(
-      startTable(baseLayout, useSets, randomSeed()),
+    const game = simulateGame(
+      startTable(baseLayout, useSets, seed),
       {
         automations: baseLayout.automations ?? [],
         buttons: (baseLayout.buttons ?? []).map((b) => ({
@@ -2392,11 +2400,16 @@ export function useTableView({
         world,
         sheet,
         players,
-        bots
+        bots,
+        ...(trace ? { trace } : {})
       },
       first
     )
+    return { ...game, seed }
   }
+  /** Il nome di una carta dei set, per la storia di una partita fra bot */
+  const simCardName = (c: { set: string; row: number }): string =>
+    catalog.sets.find((x) => x.name === c.set)?.rows[c.row - 1]?.name || `${c.set} #${c.row}`
   /** Le righe dei set che la partita usa, com'erano adesso: vanno nei playtest */
   const usedData = (): PlaytestData => {
     const used = new Set(
@@ -6869,6 +6882,7 @@ export function useTableView({
     sideTab,
     simOpen,
     simPlay,
+    simCardName,
     simSave,
     size,
     source,

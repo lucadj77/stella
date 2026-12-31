@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseBot, type BotWorld } from '../tableBot'
 import type { TablePiece, TableState } from '../table'
-import { simulateGame, summarize, type SimSetup } from '../tableSim'
+import { simulateGame, summarize, type SimEvent, type SimSetup } from '../tableSim'
 import type { AutoBox } from '../tableAuto'
 
 // un mercato di 6 carte in fila (caselle 10x10): ogni turno il bot ne prende una; vince chi ha in
@@ -99,5 +99,43 @@ describe('bot-only games', () => {
     const g = simulateGame(start(), s as never, 0)
     expect(g.ended).toBe(false)
     expect(g.stuck).toBe('take a card first')
+  })
+  it('tells the story of a game, move by move', () => {
+    const events: SimEvent[] = []
+    const s = { ...setup('bot "G"\nrule "Best card"\n  take 1 from=@mercato best=v') }
+    const g = simulateGame(start(), { ...s, trace: (e) => events.push(e) }, 0)
+    expect(g.totals).toEqual([12, 9])
+    // sei mosse: una regola per turno, con la carta presa e i punti dopo
+    const moves = events.filter((e) => e.kind === 'rule')
+    expect(moves.map((e) => [e.round, e.seat, e.cards[0]?.row, e.totals])).toEqual([
+      [1, 0, 6, [6, 0]],
+      [1, 1, 5, [6, 5]],
+      [2, 0, 4, [10, 5]],
+      [2, 1, 3, [10, 8]],
+      [3, 0, 2, [12, 8]],
+      [3, 1, 1, [12, 9]]
+    ])
+    expect(moves[0].text).toBe('Best card')
+    expect(moves[0].phase).toBe('Turno')
+    // senza chi ascolta la partita è la stessa
+    expect(simulateGame(start(), s, 0).totals).toEqual(g.totals)
+  })
+
+  it('ends the story with the reason of a stop', () => {
+    const events: SimEvent[] = []
+    const s = {
+      ...setup('bot "G"\nrule\n  pass'),
+      trace: (e: SimEvent) => events.push(e),
+      automations: [
+        {
+          name: 'Stop',
+          on: [{ kind: 'step.end' as const, name: 'Prendi' }],
+          conds: [],
+          steps: [{ verb: 'block' as const, text: 'take a card first' }]
+        }
+      ]
+    }
+    simulateGame(start(), s as never, 0)
+    expect(events[events.length - 1]).toMatchObject({ kind: 'stuck', text: 'take a card first' })
   })
 })

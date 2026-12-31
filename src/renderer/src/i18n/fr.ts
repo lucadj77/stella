@@ -7906,5 +7906,31 @@ export const fr: Record<MessageKey, string> = {
   'sharedLibrary.sendTemplate': 'Envoyer',
   'sharedLibrary.templateSent':
     'Modèle {name} envoyé à la bibliothèque de {folder}, avec ses images, polices, variables et styles.',
-  'sharedLibrary.templateMissing': "Le modèle {name} n'est plus dans la bibliothèque de {folder}."
+  'sharedLibrary.templateMissing': "Le modèle {name} n'est plus dans la bibliothèque de {folder}.",
+  'table.sim.seed': 'Graine',
+  'table.sim.seedAuto': 'nouvelle à chaque fois',
+  'table.sim.seedHint':
+    "La graine donne tout le hasard des parties : mélanges, dés, choix au hasard. Avec la même graine, les mêmes données et les mêmes profils, les parties se rejouent à l'identique, ce qui permet de revenir sur l'une d'elles. Vide : une nouvelle graine à chaque série.",
+  'table.sim.seedKeep': 'garder cette graine',
+  'table.sim.seedLine': 'Graine {seed} : la partie n utilise la graine {seed} + n − 1.',
+  'table.sim.games': 'Les parties une par une ({n})',
+  'table.sim.gamesHint':
+    "Récit rejoue une partie avec sa graine et liste ce que chaque bot a fait, coup par coup, avec les points après chaque coup. Utile pour comprendre pourquoi une partie s'est arrêtée ou d'où vient un résultat étrange.",
+  'table.sim.onlyStopped': 'Seulement les parties arrêtées',
+  'table.sim.first': 'Commence',
+  'table.sim.points': 'Points',
+  'table.sim.result': 'Résultat',
+  'table.sim.wonBy': '{names}',
+  'table.sim.story': 'Récit',
+  'table.sim.storyTitle': 'Partie {n}, graine {seed}',
+  'table.sim.storyEmpty': "Aucun bot n'a joué dans cette partie.",
+  'table.sim.story.round': 'Tour {n}',
+  'table.sim.story.press': 'appuie sur {button}',
+  'table.sim.story.stop': 'arrêtée : {reason}',
+  'table.sim.stop.tooManyMoves':
+    "plus de 5 000 coups sans arriver à la fin. En général la table n'a ni limite de tours ni automatisation qui termine la partie.",
+  'table.sim.stop.noBotToMove':
+    "personne ne peut jouer : le tour attend une place sans bot, ou la table n'a pas de tours.",
+  'table.sim.stop.stalled':
+    "rien n'a changé pendant 50 étapes de suite : les bots passent sans rien faire."
 }

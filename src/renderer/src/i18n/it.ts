@@ -7801,5 +7801,31 @@ export const it: Record<MessageKey, string> = {
   'sharedLibrary.sendTemplate': 'Manda',
   'sharedLibrary.templateSent':
     'Template {name} mandato alla libreria di {folder}, con le sue immagini, i font, le variabili e gli stili.',
-  'sharedLibrary.templateMissing': "Il template {name} non c'è più nella libreria di {folder}."
+  'sharedLibrary.templateMissing': "Il template {name} non c'è più nella libreria di {folder}.",
+  'table.sim.seed': 'Seme',
+  'table.sim.seedAuto': 'nuovo ogni volta',
+  'table.sim.seedHint':
+    'Il seme dà tutto il caso delle partite: mescolate, dadi, scelte a caso. Con lo stesso seme, gli stessi dati e gli stessi profili le partite si giocano uguali, così puoi tornare su una di loro. Vuoto prende un seme nuovo a ogni serie.',
+  'table.sim.seedKeep': 'tieni questo seme',
+  'table.sim.seedLine': 'Seme {seed}: la partita n usa il seme {seed} + n − 1.',
+  'table.sim.games': 'Le singole partite ({n})',
+  'table.sim.gamesHint':
+    'Storia rigioca una partita con il suo seme ed elenca che cosa ha fatto ogni bot, mossa per mossa, con i punti dopo ogni mossa. Serve a capire perché una partita si è fermata o da dove viene un risultato strano.',
+  'table.sim.onlyStopped': 'Solo le partite che si sono fermate',
+  'table.sim.first': 'Comincia',
+  'table.sim.points': 'Punti',
+  'table.sim.result': 'Esito',
+  'table.sim.wonBy': '{names}',
+  'table.sim.story': 'Storia',
+  'table.sim.storyTitle': 'Partita {n}, seme {seed}',
+  'table.sim.storyEmpty': 'Nessun bot ha fatto una mossa in questa partita.',
+  'table.sim.story.round': 'Giro {n}',
+  'table.sim.story.press': 'preme {button}',
+  'table.sim.story.stop': 'ferma: {reason}',
+  'table.sim.stop.tooManyMoves':
+    "più di 5.000 mosse senza arrivare alla fine. Di solito il tavolo non ha un limite di giri né un'automazione che chiude la partita.",
+  'table.sim.stop.noBotToMove':
+    'nessuno può muovere: il turno aspetta un posto senza bot, o il tavolo non ha i turni.',
+  'table.sim.stop.stalled':
+    'per 50 passi di fila non è cambiato nulla: i bot continuano a passare senza fare niente.'
 }

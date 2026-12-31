@@ -74,6 +74,31 @@ await run(
     const [, games, ended] = /(\d+) games, (\d+) played to the end/.exec(report || '') ?? []
     check(Number(games) > 0 && games === ended, `all the ${games} games are played to the end`)
     check(/Wins/.test(report), 'the report shows the wins')
+
+    step('the same seed plays the same games')
+    const single = sim.locator('details.table-sim-games')
+    await single.waitFor({ timeout: 90000 })
+    const numbers = () => sim.locator('.table-sim-table').first().innerText()
+    const first = await numbers()
+    await sim.getByRole('button', { name: 'keep this seed' }).click()
+    const seed = await sim.locator('label', { hasText: 'Seed' }).locator('input').inputValue()
+    check(/^\d+$/.test(seed), `the seed of the series is kept (${seed})`)
+    await sim.getByRole('button', { name: 'Play', exact: true }).click()
+    await single.waitFor({ timeout: 90000 })
+    check((await numbers()) === first, 'the second series gives the same numbers')
+
+    step('the story of one game')
+    await single.locator('summary').click()
+    check((await single.locator('tbody tr').count()) === Number(games), 'every game is listed')
+    await single.getByRole('button', { name: 'Story 1', exact: true }).click()
+    const lines = single.locator('.table-sim-story li')
+    check(await until(async () => (await lines.count()) > 5), 'the story lists the moves')
+    const told = await lines.first().innerText()
+    check(/^Round 1 · /.test(told) && / → \d/.test(told), `with round, seat and points (${told})`)
+    if (process.env.E2E_SHOTS) {
+      await single.locator('.table-sim-story').scrollIntoViewIfNeeded()
+      await win.screenshot({ path: process.env.E2E_SHOTS + '/story.png' })
+    }
   },
   (project) => {
     mkdirSync(join(project, 'tables/bot'), { recursive: true })

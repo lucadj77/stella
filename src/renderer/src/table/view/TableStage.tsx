@@ -108,6 +108,7 @@ export function TableStage({ c }: { c: TableCtl }): React.ReactNode {
     showPoints,
     simOpen,
     simPlay,
+    simCardName,
     simSave,
     source,
     sourceName,
@@ -604,6 +605,7 @@ export function TableStage({ c }: { c: TableCtl }): React.ReactNode {
             names: d.names
           }))}
           play={simPlay}
+          cardName={simCardName}
           onSave={simSave}
           onClose={() => setSimOpen(false)}
         />

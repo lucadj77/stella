@@ -7708,7 +7708,33 @@ export const en = {
   'sharedLibrary.sendTemplate': 'Send',
   'sharedLibrary.templateSent':
     'Template {name} sent to the library of {folder}, with its images, fonts, variables and styles.',
-  'sharedLibrary.templateMissing': 'The template {name} is no longer in the library of {folder}.'
+  'sharedLibrary.templateMissing': 'The template {name} is no longer in the library of {folder}.',
+  'table.sim.seed': 'Seed',
+  'table.sim.seedAuto': 'new each time',
+  'table.sim.seedHint':
+    'The seed gives all the chance of the games: shuffles, dice, random choices. With the same seed, the same data and the same profiles the games play out the same, so you can go back to one. Empty picks a new seed for each series.',
+  'table.sim.seedKeep': 'keep this seed',
+  'table.sim.seedLine': 'Seed {seed}: game n uses seed {seed} + n − 1.',
+  'table.sim.games': 'The single games ({n})',
+  'table.sim.gamesHint':
+    'Story replays a game with its seed and lists what each bot did, move by move, with the points after each move. It helps to see why a game stopped or how a strange result came about.',
+  'table.sim.onlyStopped': 'Only the games that stopped',
+  'table.sim.first': 'Starts',
+  'table.sim.points': 'Points',
+  'table.sim.result': 'Result',
+  'table.sim.wonBy': '{names}',
+  'table.sim.story': 'Story',
+  'table.sim.storyTitle': 'Game {n}, seed {seed}',
+  'table.sim.storyEmpty': 'No bot made a move in this game.',
+  'table.sim.story.round': 'Round {n}',
+  'table.sim.story.press': 'presses {button}',
+  'table.sim.story.stop': 'stopped: {reason}',
+  'table.sim.stop.tooManyMoves':
+    'more than 5,000 moves without reaching the end. Usually the table has no limit of rounds and no automation that ends the game.',
+  'table.sim.stop.noBotToMove':
+    'nobody can move: the turn waits for a seat that has no bot, or the table has no turns.',
+  'table.sim.stop.stalled':
+    'nothing changed for 50 steps in a row: the bots keep passing without doing anything.'
 }
 
 export type MessageKey = keyof typeof en

@@ -7905,5 +7905,31 @@ export const de: Record<MessageKey, string> = {
   'sharedLibrary.templateSent':
     'Vorlage {name} an die Bibliothek von {folder} gesendet, mit ihren Bildern, Schriften, Variablen und Stilen.',
   'sharedLibrary.templateMissing':
-    'Die Vorlage {name} ist nicht mehr in der Bibliothek von {folder}.'
+    'Die Vorlage {name} ist nicht mehr in der Bibliothek von {folder}.',
+  'table.sim.seed': 'Startwert',
+  'table.sim.seedAuto': 'jedes Mal neu',
+  'table.sim.seedHint':
+    'Der Startwert bestimmt den ganzen Zufall der Partien: Mischen, Würfel, zufällige Entscheidungen. Mit demselben Startwert, denselben Daten und denselben Profilen verlaufen die Partien gleich, sodass du zu einer zurückkehren kannst. Leer: jedes Mal ein neuer Startwert.',
+  'table.sim.seedKeep': 'diesen Startwert behalten',
+  'table.sim.seedLine': 'Startwert {seed}: Partie n verwendet {seed} + n − 1.',
+  'table.sim.games': 'Die einzelnen Partien ({n})',
+  'table.sim.gamesHint':
+    'Verlauf spielt eine Partie mit ihrem Startwert erneut und listet Zug für Zug auf, was jeder Bot getan hat, mit den Punkten nach jedem Zug. So siehst du, warum eine Partie stehen blieb oder woher ein seltsames Ergebnis kommt.',
+  'table.sim.onlyStopped': 'Nur die stehen gebliebenen Partien',
+  'table.sim.first': 'Beginnt',
+  'table.sim.points': 'Punkte',
+  'table.sim.result': 'Ergebnis',
+  'table.sim.wonBy': '{names}',
+  'table.sim.story': 'Verlauf',
+  'table.sim.storyTitle': 'Partie {n}, Startwert {seed}',
+  'table.sim.storyEmpty': 'In dieser Partie hat kein Bot einen Zug gemacht.',
+  'table.sim.story.round': 'Runde {n}',
+  'table.sim.story.press': 'drückt {button}',
+  'table.sim.story.stop': 'gestoppt: {reason}',
+  'table.sim.stop.tooManyMoves':
+    'mehr als 5.000 Züge ohne Ende. Meist hat der Tisch weder eine Rundengrenze noch eine Automation, die die Partie beendet.',
+  'table.sim.stop.noBotToMove':
+    'niemand kann ziehen: Der Zug wartet auf einen Platz ohne Bot, oder der Tisch hat keine Züge.',
+  'table.sim.stop.stalled':
+    '50 Schritte hintereinander hat sich nichts geändert: Die Bots passen, ohne etwas zu tun.'
 }

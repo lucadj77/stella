@@ -7841,5 +7841,31 @@ export const es: Record<MessageKey, string> = {
   'sharedLibrary.sendTemplate': 'Enviar',
   'sharedLibrary.templateSent':
     'Plantilla {name} enviada a la biblioteca de {folder}, con sus imágenes, fuentes, variables y estilos.',
-  'sharedLibrary.templateMissing': 'La plantilla {name} ya no está en la biblioteca de {folder}.'
+  'sharedLibrary.templateMissing': 'La plantilla {name} ya no está en la biblioteca de {folder}.',
+  'table.sim.seed': 'Semilla',
+  'table.sim.seedAuto': 'nueva cada vez',
+  'table.sim.seedHint':
+    'La semilla da todo el azar de las partidas: barajados, dados, elecciones al azar. Con la misma semilla, los mismos datos y los mismos perfiles las partidas se juegan igual, así puedes volver a una de ellas. Vacío toma una semilla nueva en cada serie.',
+  'table.sim.seedKeep': 'conservar esta semilla',
+  'table.sim.seedLine': 'Semilla {seed}: la partida n usa la semilla {seed} + n − 1.',
+  'table.sim.games': 'Las partidas una a una ({n})',
+  'table.sim.gamesHint':
+    'Relato vuelve a jugar una partida con su semilla y lista lo que hizo cada bot, jugada a jugada, con los puntos tras cada jugada. Sirve para entender por qué una partida se detuvo o de dónde sale un resultado extraño.',
+  'table.sim.onlyStopped': 'Solo las partidas detenidas',
+  'table.sim.first': 'Empieza',
+  'table.sim.points': 'Puntos',
+  'table.sim.result': 'Resultado',
+  'table.sim.wonBy': '{names}',
+  'table.sim.story': 'Relato',
+  'table.sim.storyTitle': 'Partida {n}, semilla {seed}',
+  'table.sim.storyEmpty': 'Ningún bot hizo una jugada en esta partida.',
+  'table.sim.story.round': 'Ronda {n}',
+  'table.sim.story.press': 'pulsa {button}',
+  'table.sim.story.stop': 'detenida: {reason}',
+  'table.sim.stop.tooManyMoves':
+    'más de 5.000 jugadas sin llegar al final. Normalmente la mesa no tiene límite de rondas ni una automatización que cierre la partida.',
+  'table.sim.stop.noBotToMove':
+    'nadie puede jugar: el turno espera un puesto sin bot, o la mesa no tiene turnos.',
+  'table.sim.stop.stalled':
+    'durante 50 pasos seguidos no cambió nada: los bots siguen pasando sin hacer nada.'
 }
