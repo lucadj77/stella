@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  PICTURE_HEIGHT,
   boxContents,
   contentsBlock,
   contentsText,
@@ -77,5 +78,28 @@ describe('contents of the box', () => {
         (p) => typeof p.message !== 'string' && p.message.key === 'docContents.unknownSet'
       )
     ).toBe(true)
+  })
+  it('shows a component of each set when pictures are asked', () => {
+    const { options, bad } = parseContents([
+      'pictures: 40',
+      'picture: Deck = 2',
+      'picture: Tokens = 99'
+    ])
+    expect(bad).toEqual([])
+    expect(options.pictures).toBe(40)
+    expect(parseContents(['pictures: yes']).options.pictures).toBe(PICTURE_HEIGHT)
+    expect(parseContents(['pictures: no']).options.pictures).toBe(0)
+    expect(contentsBlock({ pictures: PICTURE_HEIGHT, picture: { Deck: 2 } })).toBe(
+      '```components\npictures: yes\npicture: Deck = 2\n```'
+    )
+  })
+  it('gives each line the component to draw', () => {
+    const o = { ...parseContents(['pictures: 44', 'picture: Specimens = 2']).options }
+    const e = boxContents(sets, templates, o)
+    expect(e[0].picture).toEqual({ row: 2, width: 31.5 })
+    // una riga che non c'è vale l'ultima che c'è, non lascia il set senza figura
+    const far = boxContents(sets, templates, { ...o, picture: { Specimens: 99 } })
+    expect(far[0].picture!.row).toBe(sets[0].data!.rows.length)
+    expect(boxContents(sets, templates, parseContents([]).options)[0].picture).toBeUndefined()
   })
 })

@@ -7700,7 +7700,10 @@ export const en = {
     '{n} {n:image of the project is|images of the project are} used by these variables and will be copied to the shared folder {folder}, so the other projects find them.',
   'sharedLibrary.banner':
     'The library of {folder} has changed {n} {n:definition|definitions} this project took from it: {names}.',
-  'sharedLibrary.review': 'Review…'
+  'sharedLibrary.review': 'Review…',
+  'docContents.insertPictures': 'Contents of the box, with pictures',
+  'docContents.insertPicturesHint':
+    'The same list with one component of each set drawn above its line. In the block, “pictures: 40” sets the height in mm and “picture: Set = 3” picks which component to show.'
 }
 
 export type MessageKey = keyof typeof en

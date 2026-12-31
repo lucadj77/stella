@@ -1333,6 +1333,8 @@ sizes: yes
 
 Ogni riga è facoltativa: `Set = testo` cambia le parole dopo il numero (di base il nome del set), `hide: Set` lascia fuori un set e `sizes: yes` aggiunge le misure in millimetri. Nelle esportazioni in Word e Markdown diventa un elenco normale.
 
+**+ Aggiungi › Contenuto della scatola, con figure** scrive lo stesso blocco con `pictures: yes`: ogni set diventa una tessera con uno dei suoi componenti disegnato sopra il conteggio, come nella pagina dei componenti di un regolamento. `pictures: 40` dà l'altezza delle figure in millimetri (28 di base) e `picture: Set = 3` mostra il componente della riga 3 al posto del primo. Tutte le figure hanno la stessa altezza, qualunque sia la misura vera del componente. In Word e in Markdown il blocco resta un elenco.
+
 ### 12.3 Tabelle e riquadri
 
 **Tabella** apre una griglia da compilare: la prima riga è l'intestazione, ogni colonna ha il suo allineamento, **+ Riga** e **+ Colonna** la allargano e × toglie una riga o una colonna. Si possono incollare celle copiate da Excel o da un altro foglio di calcolo. Con il cursore dentro una tabella già scritta, lo stesso tasto la apre per modificarla. Nel testo la tabella diventa Markdown con le colonne allineate.

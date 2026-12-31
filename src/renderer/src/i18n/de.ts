@@ -7896,5 +7896,8 @@ export const de: Record<MessageKey, string> = {
     '{n} {n:Bild des Projekts wird|Bilder des Projekts werden} von diesen Variablen verwendet und in den geteilten Ordner {folder} kopiert, damit die anderen Projekte sie finden.',
   'sharedLibrary.banner':
     'Die Bibliothek von {folder} hat {n} {n:Definition geändert, die dieses Projekt übernommen hatte|Definitionen geändert, die dieses Projekt übernommen hatte}: {names}.',
-  'sharedLibrary.review': 'Ansehen…'
+  'sharedLibrary.review': 'Ansehen…',
+  'docContents.insertPictures': 'Inhalt der Schachtel, mit Bildern',
+  'docContents.insertPicturesHint':
+    'Dieselbe Liste mit einer Komponente jedes Sets über ihrer Zeile. Im Block legt „pictures: 40“ die Höhe in mm fest und „picture: Set = 3“ wählt die gezeigte Komponente.'
 }

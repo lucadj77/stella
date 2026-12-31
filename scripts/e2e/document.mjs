@@ -36,6 +36,24 @@ await run(async ({ win, project }) => {
     await until(() => readFileSync(file, 'utf8').includes('```components')),
     'the block is in the file'
   )
+
+  step('add the contents of the box with pictures')
+  await win.getByRole('button', { name: '+ Add' }).click()
+  await win.getByText('Contents of the box, with pictures', { exact: true }).click()
+  const tiles = page.locator('.doc-contents-tile')
+  check(await until(async () => (await tiles.count()) >= 2), 'one tile for each set')
+  check(
+    await until(async () => (await tiles.first().locator('svg').count()) > 0),
+    'each tile draws a component'
+  )
+  check(/10 Specimens/.test(await tiles.first().innerText()), 'with the same count under it')
+  await tiles.first().scrollIntoViewIfNeeded()
+  if (process.env.E2E_SHOTS) await win.screenshot({ path: process.env.E2E_SHOTS + '/contents.png' })
+  await win.keyboard.press(`${MOD}+S`)
+  check(
+    await until(() => readFileSync(file, 'utf8').includes('pictures: yes')),
+    'the option is in the file'
+  )
   before.splice(0, before.length, ...readFileSync(file, 'utf8').split('\n'))
 
   step('write in the first paragraph')

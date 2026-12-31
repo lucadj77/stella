@@ -7898,5 +7898,8 @@ export const fr: Record<MessageKey, string> = {
     '{n} {n:image du projet est utilisée|images du projet sont utilisées} par ces variables et seront copiées dans le dossier partagé {folder}, pour que les autres projets les trouvent.',
   'sharedLibrary.banner':
     'La bibliothèque de {folder} a modifié {n} {n:définition que ce projet y avait prise|définitions que ce projet y avait prises} : {names}.',
-  'sharedLibrary.review': 'Revoir…'
+  'sharedLibrary.review': 'Revoir…',
+  'docContents.insertPictures': 'Contenu de la boîte, avec images',
+  'docContents.insertPicturesHint':
+    'La même liste avec un composant de chaque set dessiné au-dessus de sa ligne. Dans le bloc, « pictures: 40 » donne la hauteur en mm et « picture: Set = 3 » choisit le composant à montrer.'
 }

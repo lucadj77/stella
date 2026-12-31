@@ -19331,3 +19331,25 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .library-done {
   color: var(--accent);
 }
+
+/* Contenuto della scatola con le figure: una tessera per set */
+.doc-contents-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9em 1.2em;
+  align-items: flex-end;
+  margin: 0.6em 0;
+}
+.doc-contents-tile {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  break-inside: avoid;
+}
+.doc-contents-tile figcaption {
+  font-size: 0.9em;
+  text-align: center;
+  max-width: 14em;
+}

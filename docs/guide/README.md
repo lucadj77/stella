@@ -1333,6 +1333,8 @@ sizes: yes
 
 Every line is optional: `Set = text` changes the words after the number (by default the name of the set), `hide: Set` leaves a set out and `sizes: yes` adds the size in millimetres. In Word and Markdown exports it becomes a normal list.
 
+**+ Add › Contents of the box, with pictures** writes the same block with `pictures: yes`: each set becomes a tile with one of its components drawn above the count, as in the components page of a rulebook. `pictures: 40` sets the height of the pictures in millimetres (28 by default) and `picture: Set = 3` shows the component of row 3 instead of the first. All the pictures have the same height, whatever the real size of the component. In Word and Markdown the block stays a list.
+
 ### 12.3 Tables and boxes
 
 **Table** opens a grid to fill in: the first row is the heading, each column has its own alignment, **+ Row** and **+ Column** make it bigger and × removes a row or a column. You can paste cells copied from Excel or another spreadsheet. With the cursor inside a table already written, the same button opens it for editing. In the text the table becomes Markdown with aligned columns.

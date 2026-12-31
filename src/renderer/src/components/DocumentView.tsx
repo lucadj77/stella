@@ -1,4 +1,4 @@
-import { contentsBlock } from '../../../shared/model/boxContents'
+import { PICTURE_HEIGHT, contentsBlock } from '../../../shared/model/boxContents'
 import {
   lazy,
   Suspense,
@@ -942,13 +942,20 @@ export default function DocumentView({
       rule: '---',
       index: '```index\n```',
       contents: contentsBlock(),
+      contentsPictures: contentsBlock({ pictures: PICTURE_HEIGHT }),
       space: '```space\n1\n```'
     }
     const md = text0[kind]
     if (md !== undefined) {
       const e = insertAt(src, at, md)
       commit(e.text, e.from)
-      if (kind === 'rule' || kind === 'index' || kind === 'space' || kind === 'contents')
+      if (
+        kind === 'rule' ||
+        kind === 'index' ||
+        kind === 'space' ||
+        kind === 'contents' ||
+        kind === 'contentsPictures'
+      )
         setSelected({ from: e.from, box: false })
       else {
         setSelected(null)

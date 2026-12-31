@@ -40,6 +40,7 @@ import {
   blockWrap,
   imageProblem,
   captionOnTop,
+  cardRefSource,
   isCardSource,
   parseDocument,
   splitImageSource,
@@ -664,6 +665,30 @@ function Block({
       // il contenuto della scatola, contato adesso dai set del progetto
       const entries = boxContents(ctx.sets ?? [], templates, b.options)
       if (!entries.length) return <p className="doc-index-empty muted">{t('docContents.empty')}</p>
+      // con le figure: una tessera per set, il componente sopra e la voce sotto
+      if (entries.some((e) => e.picture))
+        return (
+          <div className="doc-contents-pictures">
+            {entries.map((e) => (
+              <figure key={e.set} className="doc-contents-tile">
+                {e.picture && (
+                  <CardImage
+                    src={cardRefSource({
+                      set: e.set,
+                      side: 'front',
+                      row: e.picture.row,
+                      width: e.picture.width
+                    })}
+                    sets={ctx.sets ?? []}
+                    templates={templates}
+                    project={cardProject(ctx)}
+                  />
+                )}
+                <figcaption>{inline(contentsText(e))}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )
       return (
         <div className="doc-list doc-contents">
           {entries.map((e) => (
