@@ -836,7 +836,9 @@ export default function PromoDialog({
                 </button>
               </>
             ) : (
-              <span className="muted small">{t(view === 'shot' ? 'promo.shotHint' : 'promo.pieceHint')}</span>
+              <span className="muted small">
+                {t(view === 'shot' ? 'promo.shotHint' : 'promo.pieceHint')}
+              </span>
             )}
           </div>
           <div className="promo-out">
