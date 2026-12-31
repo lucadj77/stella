@@ -8205,5 +8205,10 @@ export const de: Record<MessageKey, string> = {
   'proto.noCards': 'Keine Karte in den Bögen gefunden: Spalten, Zeilen und Rand prüfen.',
   'proto.create': 'Komponente erstellen',
   'table.goalHint':
-    'Was du mit dieser Partie herausfinden willst: es steht oben in der Zusammenfassung des Playtests und bleibt für die nächsten Partien an diesem Tisch'
+    'Was du mit dieser Partie herausfinden willst: es steht oben in der Zusammenfassung des Playtests und bleibt für die nächsten Partien an diesem Tisch',
+  'table.game.followed': '{n} {n:neuer Zug|neue Züge} auf einem anderen Computer gespielt',
+  'table.game.split':
+    'Diese Partie wurde auf zwei Computern gleichzeitig gespielt. Deine geht als «{mine}» weiter; die andere bleibt «{name}».',
+  'table.game.turnOf': '{name} ist am Zug',
+  'table.game.moves': '{n} {n:Zug|Züge}'
 }

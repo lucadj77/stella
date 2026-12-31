@@ -51,6 +51,7 @@ import {
   type TurnState
 } from '../../../../shared/tableTurns'
 import { snapToGrid } from '../../../../shared/tableGrid'
+import { compareGames, type GameGlance } from '../../../../shared/tableFollow'
 import { remapGame, rowData, type RowPrints } from '../../../../shared/tableRows'
 import { scoreKey, scoreSheet, type ScoreSheet } from '../../../../shared/tableScore'
 import {
@@ -1455,7 +1456,9 @@ export function useTableView({
   // ——— partite salvate (games/<nome>.json): dopo il primo salvataggio si salva a ogni mossa ———
   /** Il nome della partita salvata; null = non ancora salvata */
   const [gameName, setGameName] = useState<string | null>(null)
-  const [savedGames, setSavedGames] = useState<{ name: string; savedAt: string }[]>([])
+  const [savedGames, setSavedGames] = useState<({ name: string; savedAt: string } & GameGlance)[]>(
+    []
+  )
   /** La barra della vista in basso a destra, ridotta a un pulsante (si ricorda) */
   const [viewBarClosed, setViewBarClosed] = useState(
     () => localStorage.getItem('table.viewBarClosed') === '1'
@@ -1604,6 +1607,15 @@ export function useTableView({
           ].map((x) => [x, rowPrints[x]])
         ),
         seed: game.seed,
+        // per l'elenco delle partite salvate: di chi è il turno, senza rigiocare le mosse
+        ...(state?.turn
+          ? {
+              glance: {
+                ...(state.turn.active !== null ? { turn: seatName(state.turn.active) } : {}),
+                round: state.turn.round
+              }
+            }
+          : {}),
         start,
         actions,
         ...(breaks.length ? { breaks } : {})
@@ -1713,6 +1725,64 @@ export function useTableView({
       setGameNotice(t('table.game.loadFailed', { error: String(err) }))
     }
   }
+
+  // Una partita salvata si segue: se un altro computer la riscrive (il progetto sta in una
+  // cartella condivisa e si gioca a turni), le sue mosse arrivano qui senza riaprirla
+  const followNow = useRef({ actions, rowPrints })
+  followNow.current = { actions, rowPrints }
+  const lastLocal = useRef(0)
+  const adopted = useRef<TableAction[] | null>(null)
+  const followSeen = useRef('')
+  useEffect(() => {
+    // le mosse arrivate dal disco non sono mosse fatte qui
+    if (adopted.current !== actions) lastLocal.current = Date.now()
+  }, [actions])
+  const follow = async (name: string): Promise<void> => {
+    // una mossa appena fatta (o annullata) deve prima arrivare sul disco
+    if (Date.now() - lastLocal.current < 3000) return
+    try {
+      const file = (await window.api.listTableGames()).find((g) => g.name === name)
+      if (!file || file.savedAt === followSeen.current) return
+      const text = await window.api.readTableGame(name)
+      const g = JSON.parse(text) as {
+        format?: string
+        start?: TableState
+        actions?: TableAction[]
+        rows?: RowPrints
+      }
+      if (g.format !== 'stella-table-game' || !g.start || !Array.isArray(g.actions)) return
+      const mine = followNow.current.actions
+      if (Date.now() - lastLocal.current < 3000) return
+      followSeen.current = file.savedAt
+      const how = compareGames(mine, g.actions)
+      if (how === 'behind') {
+        const fixed = g.rows
+          ? remapGame(g.start, g.actions, g.rows, followNow.current.rowPrints)
+          : { actions: g.actions }
+        adopted.current = fixed.actions
+        setActions(fixed.actions)
+        setGameNotice(t('table.game.followed', { n: g.actions.length - mine.length }))
+      } else if (how === 'split') {
+        // si è giocato in due posti insieme: questa partita prosegue con un altro nome, l'altra resta
+        const pad = (n: number): string => String(n).padStart(2, '0')
+        const now = new Date()
+        const mineName = `${name} (${pad(now.getHours())}.${pad(now.getMinutes())}.${pad(now.getSeconds())})`
+        followSeen.current = ''
+        setGameName(mineName)
+        setGameNotice(t('table.game.split', { name, mine: mineName }))
+      }
+    } catch {
+      // il file può essere a metà di una sincronizzazione: si riprova al prossimo giro
+    }
+  }
+  useEffect(() => {
+    if (!gameName || editing || guest || hosting) return
+    // ogni cinque secondi basta: una cartella condivisa ci mette di più a sincronizzare
+    const every = Number(localStorage.getItem('table.followEvery')) || 5000
+    const id = window.setInterval(() => void follow(gameName), every)
+    return () => window.clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follow legge lo stato da followNow
+  }, [gameName, editing, guest, hosting])
 
   /** Nome di uno schema nell'elenco: tavolo o preparazione, documento, e quale se ce n'è più d'uno */
   const sourceName = (s: (typeof sources)[number]): string => {

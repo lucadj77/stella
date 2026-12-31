@@ -67,6 +67,8 @@ jobs:
         run: xvfb-run -a node scripts/e2e/tuckbox.mjs
       - name: Prova del componente da immagini già pronte
         run: xvfb-run -a node scripts/e2e/prototype.mjs
+      - name: Prova della partita seguita da un altro computer
+        run: xvfb-run -a node scripts/e2e/tableFollow.mjs
       - name: Prova del lavoro su una cartella condivisa
         run: xvfb-run -a node scripts/e2e/shared.mjs
       - name: Prova del tavolo di gioco

@@ -8101,5 +8101,10 @@ export const it: Record<MessageKey, string> = {
   'proto.noCards': 'Nessuna carta trovata nei fogli: controlla colonne, righe e margine.',
   'proto.create': 'Crea il componente',
   'table.goalHint':
-    'Che cosa vuoi capire con questa partita: va in cima al riassunto del playtest e resta per le prossime partite a questo tavolo'
+    'Che cosa vuoi capire con questa partita: va in cima al riassunto del playtest e resta per le prossime partite a questo tavolo',
+  'table.game.followed': '{n} {n:mossa nuova giocata|mosse nuove giocate} su un altro computer',
+  'table.game.split':
+    'Questa partita è stata giocata su due computer nello stesso momento. La tua prosegue come «{mine}»; l’altra resta «{name}».',
+  'table.game.turnOf': 'tocca a {name}',
+  'table.game.moves': '{n} {n:mossa|mosse}'
 }

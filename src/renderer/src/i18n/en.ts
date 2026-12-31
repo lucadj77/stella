@@ -8003,7 +8003,12 @@ export const en = {
   'proto.noCards': 'No card found in the sheets: check columns, rows and margin.',
   'proto.create': 'Create the component',
   'table.goalHint':
-    'What you want to find out with this game: it goes at the top of the summary of the playtest and stays for the next games at this table'
+    'What you want to find out with this game: it goes at the top of the summary of the playtest and stays for the next games at this table',
+  'table.game.followed': '{n} new {n:move|moves} played on another computer',
+  'table.game.split':
+    'This game was played on two computers at the same time. Yours goes on as «{mine}»; the other one is still «{name}».',
+  'table.game.turnOf': 'turn of {name}',
+  'table.game.moves': '{n} {n:move|moves}'
 }
 
 export type MessageKey = keyof typeof en

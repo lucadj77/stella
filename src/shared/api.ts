@@ -1,3 +1,4 @@
+import type { GameGlance } from './tableFollow'
 import type { OpenPoint } from './model/openPoints'
 import type {
   NetAsk,
@@ -459,7 +460,7 @@ export interface Api {
   /** I log dei playtest (playtest/*.jsonl), dal più recente: per confrontare le partite */
   readPlaytestLogs(): Promise<{ name: string; text: string }[]>
   /** Le partite salvate del tavolo (games/*.json), le più recenti prima */
-  listTableGames(): Promise<{ name: string; savedAt: string }[]>
+  listTableGames(): Promise<({ name: string; savedAt: string } & GameGlance)[]>
   /** Il testo di games/<name>.json */
   readTableGame(name: string): Promise<string>
   /** Scrive games/<name>.json */
