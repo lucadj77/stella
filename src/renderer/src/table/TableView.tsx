@@ -1,8 +1,7 @@
 import { MEDIUM_FROM } from '../shell/useWidthClass'
 import { questionnaireUrl } from '../../../shared/feedbackLink'
 import { OverflowCheckContext, useBindContext } from '../render/assets'
-import { useCurrentVideos, useScreenVideos } from '../videoScreen'
-import VideoButton from '../components/VideoButton'
+import { useScreenVideos } from '../videoScreen'
 import {
   autoReady,
   boxOf,
@@ -26,7 +25,6 @@ import {
   botPlay,
   newBotMemory,
   parseBot,
-  type BotArrow,
   type BotChoice,
   type BotMemory,
   type BotPlay,
@@ -111,22 +109,18 @@ import { diffData, type DataChanges, type PlaytestData } from '../../../shared/p
 import { playedCards } from '../../../shared/playtestCompare'
 import {
   Fragment,
-  memo,
   useCallback,
   useEffect,
   useEffectEvent,
   useMemo,
   useLayoutEffect,
-  useSyncExternalStore,
   useRef,
   useState
 } from 'react'
-import type { LoadedProject, LoadedSet, ProjectFont } from '../../../shared/project'
-import type { Variables } from '../../../shared/model/variables'
+import type { LoadedProject } from '../../../shared/project'
 import { applyChange, type BalanceChange } from '../../../shared/balance'
-import { isPageSet, type Template } from '../../../shared/model/template'
+import { isPageSet } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
-import type { Setup } from '../../../shared/model/setup'
 import { randomSeed } from '../../../shared/model/random'
 import { playtestCatalog } from '../../../shared/playtestCatalog'
 import {
@@ -134,7 +128,6 @@ import {
   bagContents,
   BAG_SIZE,
   PIECE_MIN,
-  resizable,
   centerOn,
   arrangePlaces,
   pieceById,
@@ -163,19 +156,14 @@ import {
   type TableState
 } from '../../../shared/table'
 import SetupDiagram from '../render/SetupDiagram'
-import { useBoundCard } from '../render/useBoundCard'
-import { anatomyCardSource } from '../../../shared/model/document'
-import { writeCells } from '../../../shared/model/writeCells'
 import { TableFace } from './GenericFace'
 import { inkOn } from './ink'
 import { variableFields } from '../../../shared/model/variables'
 import { walkLayers } from '../../../shared/model/normalize'
-import { showPointer, usePointers, type ShownPointer } from './pointers'
+import { showPointer, usePointers } from './pointers'
 import { FaceImageContext } from './faceImage'
 import FaceBitmapBaker from './FaceBitmapBaker'
-import { faceBitmapsFor, setActiveFaces, sharpNeed, type FaceSharp } from './faceBitmaps'
-import { svgOfCard } from '../export/toSvg'
-import { CardFace } from '../render/SetupDiagram'
+import { faceBitmapsFor, setActiveFaces, type FaceSharp } from './faceBitmaps'
 import { boardGridSpec, setupView } from '../render/setupGeometry'
 import { TableKeys } from './TableKeys'
 import { useI18n } from '../i18n/context'
@@ -195,8 +183,7 @@ import {
   snapPoints,
   type SnapPoint
 } from '../../../shared/model/ttsSnap'
-import { bindRow, cardFields, computedValues, rowToCard } from '../../../shared/model/bind'
-import { cardTemplate } from '../../../shared/model/inherit'
+import { bindRow } from '../../../shared/model/bind'
 import SchemaPanel from './SchemaPanel'
 import Menu from '../components/Menu'
 import {
@@ -219,7 +206,6 @@ import {
 import {
   TABLE_FONT,
   accepts,
-  cardSource,
   gridCells,
   hasNotes,
   layoutFree,
@@ -253,767 +239,58 @@ import {
   mergeEdited,
   variantsChanged,
   variantAvailable,
-  type TableVariant,
   type VariantChoice
 } from '../../../shared/tableVariants'
+import {
+  ADD_ICONS,
+  MIN_K,
+  MAX_K,
+  FIT_MARGIN,
+  DRAG_SLOP,
+  HOLD_MS,
+  HOLD_SLOP,
+  LONG_PRESS_MS,
+  DOUBLE_MS,
+  PAN_STEP,
+  HAND_DEFAULT,
+  HAND_MIN,
+  HAND_VIEW,
+  HAND_MAX,
+  HAND_W_DEFAULT,
+  HAND_W_MIN,
+  HAND_W_MAX,
+  OTHER_HAND_SCALE,
+  unionBox,
+  LENS_ZOOM,
+  SIDE_DEFAULT,
+  SIDE_MIN,
+  SIDE_MAX,
+  ViewBox,
+  Layer,
+  Gesture,
+  Peeker,
+  sizeNow,
+  useTableSize,
+  randomIndex,
+  lightColor,
+  OPTIMISTIC,
+  PENDING_MS,
+  wantsFaceImages
+} from './view/shared'
+import {
+  TablePointer,
+  BotArrows,
+  EyeMark,
+  Piece,
+  VariantControls,
+  FaceBaker,
+  ScreenVideos
+} from './view/parts'
+import { makeScoreWorld } from './view/scoreWorld'
 
 // Il tavolo di gioco (laboratorio): la preparazione di uno schema del tavolo diventa una partita.
 // Gli oggetti si spostano, si girano e ruotano; ogni gesto è un'azione numerata (shared/table.ts)
 // e il log è la lista stessa. Per ora un giocatore solo, senza salvataggio.
-
-/** L'icona di ogni elemento nel menu «Aggiungi ▾» di Prepara il tavolo */
-const ADD_ICONS = {
-  grid: 'addGrid',
-  deck: 'addDeck',
-  card: 'addCard',
-  zone: 'addZone',
-  text: 'notes',
-  supply: 'addSupply',
-  bag: 'addBag',
-  piece: 'addPiece',
-  die: 'roll',
-  counter: 'addCounter',
-  note: 'addNote',
-  snap: 'addSnap',
-  button: 'addButton',
-  hand: 'addHand'
-} as const
-
-const MIN_K = 0.08
-const MAX_K = 12
-/** Margine attorno allo schema quando si adatta la vista, in mm */
-const FIT_MARGIN = 20
-/** Spostamento in mm sotto il quale un clic resta un clic */
-const DRAG_SLOP = 1
-/** Clic prolungato su un mazzo, una riserva o un sacchetto: dopo quanto si sceglie tutta la pila (ms) */
-const HOLD_MS = 1000
-/** Pixel sullo schermo entro cui il puntatore può tremare durante il clic prolungato */
-const HOLD_SLOP = 4
-/** Col dito: quanto tenere premuto un pezzo perché, lasciandolo, si apra il suo menu (ms) */
-const LONG_PRESS_MS = 500
-/** Due clic (o tocchi) sul tavolo vuoto entro questo tempo: doppio clic, che sposta lì la scelta */
-const DOUBLE_MS = 350
-/** Quanto scorre la vista a ogni pressione di W A S D o delle frecce, in pixel */
-const PAN_STEP = 60
-/** Altezza delle carte nella mano, in pixel */
-const HAND_DEFAULT = 120
-const HAND_MIN = 60
-const HAND_VIEW: HandView = { layout: 'row', perRow: 0, overlap: 0 }
-const HAND_MAX = 360
-/** Larghezza della mano messa a lato del tavolo, in pixel: di base, minima e massima */
-const HAND_W_DEFAULT = 360
-const HAND_W_MIN = 160
-const HAND_W_MAX = 1200
-/** Le carte delle mani degli altri, rimpicciolite */
-const OTHER_HAND_SCALE = 0.4
-
-const unionBox = (bs: { x: number; y: number; w: number; h: number }[]): (typeof bs)[number] => {
-  const x = Math.min(...bs.map((b) => b.x))
-  const y = Math.min(...bs.map((b) => b.y))
-  return {
-    x,
-    y,
-    w: Math.max(...bs.map((b) => b.x + b.w)) - x,
-    h: Math.max(...bs.map((b) => b.y + b.h)) - y
-  }
-}
-/** Il colore del piano quando nessuno ne sceglie un altro (come appare sul tema chiaro) */
-/** Quanto ingrandisce la lente (Z tenuto) */
-const LENS_ZOOM = 2.5
-/** Larghezza della barra a destra in pixel: di base, minima e massima */
-const SIDE_DEFAULT = 300
-const SIDE_MIN = 200
-const SIDE_MAX = 720
-
-interface ViewBox {
-  /** Centro della vista in mm */
-  cx: number
-  cy: number
-  /** Pixel per mm */
-  k: number
-}
-
-/** Una parte dello schema disegnata come immagine fissa, con la sua geometria */
-interface Layer {
-  setup: Setup
-  dx: number
-  dy: number
-  view: ReturnType<typeof setupView>
-}
-
-type Gesture =
-  | {
-      kind: 'drag'
-      /** L'oggetto afferrato */
-      id: string
-      /** Gli oggetti che si spostano: quelli scelti e quelli appoggiati sopra */
-      moving: string[]
-      /** Scelti, per l'azione: senza quelli appoggiati */
-      ids: string[]
-      dx: number
-      dy: number
-      x: number
-      y: number
-      moved: boolean
-      /** Premuto su un mazzo, una riserva o un sacchetto: si aspetta di capire se è un clic
-       *  prolungato (tutta la pila) o un trascinamento rapido (il pezzo in cima). Punto di partenza
-       *  sullo schermo. */
-      pending?: { sx: number; sy: number }
-    }
-  | { kind: 'pan'; sx: number; sy: number; cx: number; cy: number; k: number }
-  /** Un segnalino di testo che si allarga dall'angolo in basso a destra; x, y = angolo in alto a sinistra */
-  | {
-      kind: 'resize'
-      id: string
-      x: number
-      y: number
-      w: number
-      h: number
-      /** I pezzi che non sono segnalini di testo crescono in proporzione */
-      ratio?: number
-    }
-  /** Nell'editor dello schema: un elemento trascinato (indice nelle maniglie), in mm del tavolo */
-  | {
-      kind: 'edit'
-      index: number
-      sx: number
-      sy: number
-      x: number
-      y: number
-      /** Partito da una casella della griglia scelta: senza trascinare, la sceglie */
-      cell?: { row: number; col: number; add: boolean }
-    }
-  /** Riquadro di selezione, in mm del tavolo; `base` resta scelto (⌘/Ctrl) */
-  | { kind: 'box'; sx: number; sy: number; x: number; y: number; base: string[] }
-  | null
-
-/** L'occhio su una carta di cui qualcuno guarda la faccia nascosta */
-/** Chi sta guardando la faccia nascosta di un pezzo: nome e colore */
-interface Peeker {
-  name: string
-  color: string
-}
-
-/**
- * L'occhio grande, al centro del pezzo, nel colore di chi guarda la sua faccia nascosta, con il suo
- * nome sotto: tutti vedono che qualcuno sta sbirciando
- */
-/** Lo spazio della finestra: ampio, medio, stretto (telefono in verticale) o basso (in orizzontale) */
-type TableSize = 'wide' | 'medium' | 'narrow' | 'short'
-const sizeNow = (): TableSize => {
-  const w = window.innerWidth
-  const h = window.innerHeight
-  if (h < 500 && w > h) return 'short'
-  if (w < 760) return 'narrow'
-  if (w < 1200) return 'medium'
-  return 'wide'
-}
-const onResize = (f: () => void): (() => void) => {
-  window.addEventListener('resize', f)
-  return () => window.removeEventListener('resize', f)
-}
-const useTableSize = (): TableSize => useSyncExternalStore(onResize, sizeNow)
-
-/** La freccia con cui qualcuno indica un punto del tavolo: la punta sul punto, grande uguale a ogni zoom */
-function TablePointer({ p, k }: { p: ShownPointer; k: number }): React.JSX.Element {
-  return (
-    <g className="table-pointer" transform={`translate(${p.x} ${p.y}) scale(${1 / k})`}>
-      <path
-        d="M0 0 L-13 -17 L-5 -17 L-5 -38 L5 -38 L5 -17 L13 -17 Z"
-        fill={p.color}
-        stroke="#fff"
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
-      <text x={0} y={-46} textAnchor="middle" fill={p.color}>
-        {p.name}
-      </text>
-    </g>
-  )
-}
-
-/** Le frecce della mossa che il bot propone: da dove a dove va ogni pezzo */
-function BotArrows({
-  arrows,
-  k,
-  color
-}: {
-  arrows: BotArrow[]
-  k: number
-  color: string
-}): React.JSX.Element {
-  const w = 3 / k
-  return (
-    <g className="table-bot-arrows" style={{ pointerEvents: 'none' }}>
-      {arrows.map((a, i) => {
-        if (a.flip || !a.from)
-          return (
-            <circle
-              key={i}
-              cx={a.to.x}
-              cy={a.to.y}
-              r={16 / k}
-              fill="none"
-              stroke={color}
-              strokeWidth={w}
-              strokeDasharray={a.flip ? `${4 / k} ${3 / k}` : undefined}
-            />
-          )
-        const dx = a.to.x - a.from.x
-        const dy = a.to.y - a.from.y
-        const len = Math.hypot(dx, dy) || 1
-        const ux = dx / len
-        const uy = dy / len
-        const head = 12 / k
-        const bx = a.to.x - ux * head
-        const by = a.to.y - uy * head
-        return (
-          <g key={i}>
-            <line
-              x1={a.from.x}
-              y1={a.from.y}
-              x2={bx}
-              y2={by}
-              stroke="#fff"
-              strokeWidth={w + 3 / k}
-              strokeLinecap="round"
-            />
-            <line
-              x1={a.from.x}
-              y1={a.from.y}
-              x2={bx}
-              y2={by}
-              stroke={color}
-              strokeWidth={w}
-              strokeLinecap="round"
-            />
-            <path
-              d={`M${a.to.x} ${a.to.y} L${bx - uy * head * 0.6} ${by + ux * head * 0.6} L${bx + uy * head * 0.6} ${by - ux * head * 0.6} Z`}
-              fill={color}
-              stroke="#fff"
-              strokeWidth={1.5 / k}
-            />
-          </g>
-        )
-      })}
-    </g>
-  )
-}
-
-function EyeMark({
-  x,
-  y,
-  w,
-  h,
-  who,
-  rotate = 0
-}: {
-  /** Centro del pezzo */
-  x: number
-  y: number
-  w: number
-  h: number
-  who: Peeker
-  rotate?: number
-}): React.JSX.Element {
-  const r = Math.max(5, Math.min(w, h) * 0.32)
-  const ink = lightColor(who.color) ? '#1d1d1f' : '#fff'
-  return (
-    <g
-      transform={`rotate(${rotate}) translate(${x} ${y})`}
-      className="table-eye"
-      style={{ pointerEvents: 'none' }}
-    >
-      <circle cx={0} cy={0} r={r} fill={who.color} stroke="#1d1d1f" strokeWidth={r * 0.06} />
-      <path
-        d={`M${-r * 0.7} 0 Q0 ${-r * 0.62} ${r * 0.7} 0 Q0 ${r * 0.62} ${-r * 0.7} 0Z`}
-        fill={ink}
-      />
-      <circle cx={0} cy={0} r={r * 0.24} fill={who.color} />
-      {who.name && (
-        <text
-          x={0}
-          y={r + Math.max(2.5, r * 0.32)}
-          textAnchor="middle"
-          dominantBaseline="hanging"
-          fontSize={Math.max(3.5, r * 0.4)}
-          fontWeight={700}
-          fill={who.color}
-          stroke={ink}
-          strokeWidth={Math.max(0.3, r * 0.04)}
-          paintOrder="stroke"
-        >
-          {who.name}
-        </text>
-      )}
-    </g>
-  )
-}
-
-/**
- * Le caselle scrivibili della faccia visibile di una carta, fronte o retro (griglie del template con
- * "Scrivibile sul tavolo"): il testo scritto e, sotto, il posto dove il doppio clic apre la
- * scrittura. La chiave usa il nome del livello, uguale su ogni computer del tavolo in rete; le
- * partite salvate prima usavano l'id del livello e si leggono ancora
- */
-function CardWrites({
-  card,
-  faceUp,
-  id,
-  w,
-  writes,
-  sets,
-  templates,
-  project
-}: {
-  card: TableCard
-  faceUp: boolean
-  id: string
-  w: number
-  writes: Record<string, string> | undefined
-  sets: LoadedSet[]
-  templates: Template[]
-  project: ProjectMeta
-}): React.JSX.Element | null {
-  const { t: tr } = useI18n()
-  const bound = useBoundCard(anatomyCardSource(cardSource(card, true)), sets, templates, project)
-  const t = bound?.template
-  const cells = useMemo(() => (t ? writeCells(faceUp ? t.front : t.back) : []), [t, faceUp])
-  if (!t || !cells.length) return null
-  const k = w / t.width
-  return (
-    <g transform={`scale(${k})`}>
-      {cells.map((c) => {
-        const key = `card:${id}:${c.key}`
-        const legacy = `card:${id}:${c.legacy}`
-        const text = writes?.[key] ?? writes?.[legacy]
-        return (
-          <g key={c.key} transform={`translate(${c.x} ${c.y}) rotate(${c.angle})`}>
-            <rect
-              className="table-write-cell"
-              data-write={key}
-              data-was={writes?.[legacy] !== undefined ? legacy : undefined}
-              data-base={c.replace ? (c.base ?? '') : undefined}
-              x={-c.w / 2}
-              y={-c.h / 2}
-              width={c.w}
-              height={c.h}
-              fill="transparent"
-            >
-              <title>{tr('table.writeHint')}</title>
-            </rect>
-            {/* in un testo della carta lo scritto si disegna nella carta stessa (TableFace) */}
-            {text && !c.replace && (
-              <WrapText
-                className="table-write"
-                text={text}
-                cx={0}
-                cy={0}
-                w={c.w - 1}
-                h={c.h - 0.6}
-              />
-            )}
-          </g>
-        )
-      })}
-    </g>
-  )
-}
-
-/**
- * Tasti − e + negli angoli in alto di un contatore, dentro il suo bordo: un clic toglie o aggiunge
- * 1 (come i tasti − e + con il contatore scelto). Sono tenui per non coprire il numero e si
- * scuriscono col puntatore sopra
- */
-function CounterSteps({ id, w, h }: { id: string; w: number; h: number }): React.JSX.Element {
-  const r = Math.min(Math.max(Math.min(w, h) * 0.12, 1.6), 2.6)
-  // dentro l'angolo arrotondato del contatore
-  const inset = Math.max(r * 0.45, 1)
-  const arm = r * 0.5
-  return (
-    <>
-      {[-1, 1].map((by) => {
-        const cx = by < 0 ? inset + r : w - inset - r
-        const cy = inset + r
-        return (
-          <g key={by} className="table-step" data-step={`${by}:${id}`}>
-            <title>{by < 0 ? '−1' : '+1'}</title>
-            <circle cx={cx} cy={cy} r={r} />
-            <path
-              d={
-                `M${cx - arm} ${cy}H${cx + arm}` + (by > 0 ? `M${cx} ${cy - arm}V${cy + arm}` : '')
-              }
-            />
-          </g>
-        )
-      })}
-    </>
-  )
-}
-
-const Piece = memo(function Piece({
-  piece,
-  x,
-  y,
-  selected,
-  rolled,
-  eye,
-  sets,
-  templates,
-  project,
-  writes,
-  glide,
-  sharp,
-  steps
-}: {
-  piece: TablePiece
-  x: number
-  y: number
-  /** Tasti − e + ai lati di un segnalino contatore (non per chi guarda né mentre si prepara) */
-  steps?: boolean
-  /** Scivola alla posizione nuova (le mosse che arrivano dagli altri, le automazioni, l'annulla) */
-  glide?: boolean
-  selected: boolean
-  rolled?: boolean
-  eye?: Peeker | null
-  /** I testi scritti nelle caselle di questa carta */
-  writes?: Record<string, string>
-  sets: LoadedSet[]
-  templates: Template[]
-  project: ProjectMeta
-  /** Quanto si guarda da vicino il riquadro del tavolo in cui sta il pezzo */
-  sharp?: FaceSharp | null
-}): React.JSX.Element {
-  const { t } = useI18n()
-  const top = topCard(piece)
-  // un segnalino di testo ha la sua misura, che si cambia
-  const { w, h } =
-    piece.kind === 'note'
-      ? { w: piece.w, h: piece.h }
-      : pieceSize(top, sets, templates, piece.scale)
-  const layers =
-    piece.kind === 'deck'
-      ? Math.min(piece.cards.length - 1, 3)
-      : piece.kind === 'supply' && piece.count !== 1
-        ? 2
-        : 0
-  const transform = `translate(${x}px, ${y}px) rotate(${piece.rotate}deg)`
-  // Scivolata fatta a mano: un pezzo mosso passa in cima, React sposta il suo nodo e il browser
-  // annulla la transizione CSS (il pezzo saltava). Si anima dalla posizione di prima
-  const node = useRef<SVGGElement>(null)
-  const last = useRef({ x, y, rotate: piece.rotate })
-  useLayoutEffect(() => {
-    const prev = last.current
-    last.current = { x, y, rotate: piece.rotate }
-    const el = node.current
-    if (!glide || !el?.animate) return
-    if (prev.x === x && prev.y === y && prev.rotate === piece.rotate) return
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    // la rotazione gira dalla parte più corta: da 0° a 270° sono 90° in senso antiorario
-    const turn = ((((piece.rotate - prev.rotate) % 360) + 540) % 360) - 180
-    const from = `translate(${prev.x}px, ${prev.y}px) rotate(${piece.rotate - turn}deg)`
-    el.animate([{ transform: from }, { transform }], { duration: 350, easing: 'ease-out' })
-  }, [transform, glide, x, y, piece.rotate])
-  return (
-    <g
-      ref={node}
-      className={piece.kind === 'note' ? 'table-piece table-piece-note' : 'table-piece'}
-      data-piece={piece.id}
-      // il pezzo trascinato sta su un livello grafico suo: spostandolo il browser non ridisegna i
-      // pezzi che ha sotto (con 40 carte impilate un fotogramma passava da 17 a 250-400 ms)
-      style={glide === false ? { transform, willChange: 'transform' } : { transform }}
-    >
-      {piece.kind === 'note' && <title>{t('table.writeHint')}</title>}
-      {/* un dado appena tirato si scuote e si illumina */}
-      <g className={rolled ? 'table-rolled' : undefined}>
-        <g transform={`translate(${-w / 2} ${-h / 2})`}>
-          {Array.from({ length: layers }, (_, k) => (
-            <rect
-              key={k}
-              x={(layers - k) * 0.8}
-              y={(layers - k) * 0.8}
-              width={w}
-              height={h}
-              rx={2}
-              fill="#ffffff"
-              stroke="#000000"
-              strokeOpacity={0.5}
-              strokeWidth={0.25}
-            />
-          ))}
-          <TableFace
-            card={top}
-            faceUp={piece.faceUp}
-            w={w}
-            h={h}
-            sets={sets}
-            templates={templates}
-            project={project}
-            // guardata da vicino, la carta torna al disegno dal vivo
-            sharp={sharpNeed(sharp, x, y, Math.max(w, h))}
-            value={piece.value}
-            writes={piece.kind === 'card' || piece.kind === 'supply' ? writes : undefined}
-            id={piece.id}
-            label={
-              piece.kind === 'counter'
-                ? piece.label
-                : piece.kind === 'note'
-                  ? piece.text
-                  : undefined
-            }
-          />
-          {steps && piece.kind === 'counter' && !piece.score && (
-            <CounterSteps id={piece.id} w={w} h={h} />
-          )}
-          {selected && resizable(piece) && (
-            <rect
-              className="table-resize"
-              data-resize={piece.id}
-              x={w - 2.2}
-              y={h - 2.2}
-              width={4.4}
-              height={4.4}
-              rx={0.8}
-            />
-          )}
-          {piece.kind === 'note' && piece.label && (
-            <text className="table-note-label" x={w / 2} y={-1.2} textAnchor="middle">
-              {piece.label}
-            </text>
-          )}
-          {(piece.kind === 'card' || (piece.kind === 'supply' && piece.count !== 0)) &&
-            !genericOf(top) && (
-              <CardWrites
-                card={top}
-                faceUp={piece.faceUp}
-                id={piece.id}
-                w={w}
-                writes={writes}
-                sets={sets}
-                templates={templates}
-                project={project}
-              />
-            )}
-          {selected && (
-            <rect
-              x={-1.2}
-              y={-1.2}
-              width={w + 2.4 + layers * 0.8}
-              height={h + 2.4 + layers * 0.8}
-              rx={3}
-              fill="none"
-              stroke="#2f6fde"
-              strokeWidth={0.8}
-            />
-          )}
-        </g>
-      </g>
-      {eye && <EyeMark x={0} y={0} w={w} h={h} who={eye} rotate={-piece.rotate} />}
-      {piece.locked && (
-        <g transform={`rotate(${-piece.rotate})`}>
-          <text
-            x={w / 2 - 1}
-            y={-h / 2 + 4}
-            textAnchor="end"
-            fontSize={4.5}
-            style={{ pointerEvents: 'none' }}
-          >
-            🔒
-          </text>
-        </g>
-      )}
-      {(piece.kind === 'deck' ||
-        (piece.kind === 'supply' && (piece.count !== 1 || piece.label)) ||
-        piece.kind === 'bag' ||
-        (piece.kind === 'die' && piece.label)) && (
-        <g transform={`rotate(${-piece.rotate})`}>
-          <text
-            x={0}
-            y={h / 2 + 3}
-            textAnchor="middle"
-            dominantBaseline="hanging"
-            fontSize={4}
-            fontWeight={600}
-            className="table-piece-name"
-            style={{ pointerEvents: 'none', fontSize: labelFont(4) }}
-          >
-            {[
-              piece.label,
-              piece.kind === 'supply'
-                ? (piece.count ?? '∞')
-                : piece.kind === 'bag'
-                  ? piece.cards.length
-                  : piece.kind === 'deck'
-                    ? piece.cards.length
-                    : ''
-            ]
-              .filter((x) => x !== undefined && x !== '')
-              .join(' · ')}
-          </text>
-        </g>
-      )}
-    </g>
-  )
-})
-
-/** Un numero a caso da 0 a n - 1: chi pesca da un sacchetto lo sceglie e lo scrive nell'azione */
-const randomIndex = (n: number): number => Math.floor(Math.random() * n)
-
-/** Un colore #rrggbb chiaro, su cui serve una scritta scura */
-function lightColor(hex: string): boolean {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex)
-  if (!m) return true
-  const n = parseInt(m[1], 16)
-  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) >= 128
-}
-
-/** Le mosse dell'ospite che si vedono subito, prima che l'host le rimandi (niente caso, niente pezzi nuovi) */
-const OPTIMISTIC = new Set(['move', 'rotate', 'flip', 'raise', 'lower', 'lock', 'arrange'])
-/** Dopo quanto una mossa non tornata dall'host si lascia perdere */
-const PENDING_MS = 5000
-
-/** Le scelte delle varianti: un menu per una variante a più voci, una casella per un interruttore */
-function VariantControls({
-  variants,
-  value,
-  players,
-  onChange,
-  className = 'table-players',
-  disabled = false
-}: {
-  variants: TableVariant[]
-  value: Record<string, string | boolean>
-  /** I giocatori della partita: le varianti legate ad altri numeri non si mostrano */
-  players: number
-  onChange(next: Record<string, string | boolean>): void
-  className?: string
-  disabled?: boolean
-}): React.ReactNode {
-  return variants
-    .filter((v) => variantAvailable(v, players))
-    .map((v) =>
-      v.options.length ? (
-        <label key={v.name} className={className}>
-          {v.name}
-          <select
-            value={String(value[v.name] ?? v.options[0])}
-            disabled={disabled}
-            onChange={(e) => onChange({ ...value, [v.name]: e.target.value })}
-          >
-            {v.options.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <label key={v.name} className={className}>
-          <input
-            type="checkbox"
-            checked={value[v.name] === true}
-            disabled={disabled}
-            onChange={(e) => onChange({ ...value, [v.name]: e.target.checked })}
-          />
-          {v.name}
-        </label>
-      )
-    )
-}
-
-/** Quello che le formule dei punteggi e i bot leggono di una carta, con i fogli dati */
-function makeScoreWorld(
-  layout: GameLayout | null,
-  placesWorld: AutoWorld | null,
-  sets: LoadedSet[],
-  templates: Template[],
-  variables: Variables | undefined,
-  tagTable: Map<string, string[]>
-): CardScoreWorld | null {
-  // serve ai punteggi e ai filtri delle automazioni (lock @griglia set=…)
-  if (!layout || !placesWorld) return null
-  const columns = new Map<string, Map<string, number>>()
-  /** I campi calcolati di ogni carta, la prima volta che servono */
-  const computed = new Map<string, Record<string, string>>()
-  for (const set of sets)
-    if (set.data)
-      columns.set(
-        set.name,
-        new Map(set.data.headers.map((h, k) => [h.trim().toLowerCase(), k] as [string, number]))
-      )
-  return {
-    place: (ref, seat) => placesWorld.place(ref, seat),
-    areas: (seat) =>
-      layout.frames
-        .filter((f) => f.seat === seat)
-        .map((f) => ({ ...f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, rotate: 0 })),
-    field: (card, column) => {
-      const want = column.trim().toLowerCase()
-      const set = sets.find((x) => x.name === card.set)
-      const row = set?.data?.rows[card.row - 1]
-      if (!set?.data || !row) return undefined
-      const k = columns.get(card.set)?.get(want)
-      if (k !== undefined) return row[k]
-      // un campo calcolato: un livello del template con quel nome (Valore, formula); il template
-      // è quello della riga, anche derivato (colonna template)
-      const base = templates.find((x) => x.name === set.template)
-      const tpl = base
-        ? cardTemplate(set.data.headers, row, base, templates, {
-            variables,
-            system: { set: set.name, number: card.row }
-          }).template
-        : undefined
-      const layer = tpl
-        ? walkLayers([...tpl.front, ...tpl.back]).find((l) => l.name.trim().toLowerCase() === want)
-        : undefined
-      if (!tpl || !layer) return undefined
-      const key = `${card.set}/${card.row}`
-      let fields = computed.get(key)
-      if (!fields) {
-        const data = rowToCard(set.data.headers, row)
-        // i livelli valore e quelli con una formula (anche di testo)
-        fields = {
-          ...cardFields(tpl, data, variables),
-          ...computedValues(tpl, data, variables)
-        }
-        computed.set(key, fields)
-      }
-      return fields[layer.name]
-    },
-    tags: (card) => tagTable.get(`${card.set}/${card.row}`) ?? [],
-    cells: () =>
-      layout.targets.flatMap((tg) =>
-        tg.cell && tg.grid && tg.r && tg.c && tg.rows && tg.cols
-          ? [
-              {
-                grid: tg.grid,
-                seat: tg.seat ?? null,
-                r: tg.r,
-                c: tg.c,
-                rows: tg.rows,
-                cols: tg.cols,
-                box: {
-                  x: tg.x,
-                  y: tg.y,
-                  w: tg.w,
-                  h: tg.h,
-                  cx: tg.cx,
-                  cy: tg.cy,
-                  rotate: tg.rotate
-                }
-              }
-            ]
-          : []
-      ),
-    template: (card) => {
-      const set = sets.find((x) => x.name === card.set)
-      const row = set?.data?.rows[card.row - 1]
-      const tpl = templates.find((x) => x.name === set?.template)
-      if (!set?.data || !row || !tpl) return set?.template
-      return bindRow(set.data.headers, row, tpl, templates).template.name
-    }
-  }
-}
 
 export default function TableView({
   project,
@@ -10241,86 +9518,4 @@ export default function TableView({
       </FaceImageContext.Provider>
     </OverflowCheckContext.Provider>
   )
-}
-
-/**
- * Safari (e ogni browser su iPhone e iPad) sbaglia i testi con icone dentro foreignObject: per
- * quegli ospiti le facce arrivano come immagini dall'host. ?faces=1 le chiede comunque, per prova
- */
-function wantsFaceImages(): boolean {
-  const q = new URLSearchParams(location.search).get('faces')
-  if (q === '1') return true
-  if (q === '0') return false
-  const ua = navigator.userAgent
-  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
-  return ios || (/AppleWebKit/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua))
-}
-
-/**
- * Disegna fuori vista una faccia chiesta da un ospite e la converte in SVG senza HTML (come
- * l'esportazione in SVG): i testi diventano <text>, immagini e font entrano nel file
- */
-function FaceBaker({
-  job,
-  sets,
-  templates,
-  project,
-  fonts,
-  onDone
-}: {
-  job: { id: number; key: string }
-  sets: LoadedSet[]
-  templates: Template[]
-  project: ProjectMeta
-  fonts: ProjectFont[]
-  onDone: (id: number, svg: string | null) => void
-}): React.JSX.Element {
-  const box = useRef<HTMLDivElement>(null)
-  const done = useEffectEvent(onDone)
-  useEffect(() => {
-    let stop = false
-    const frame = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => r()))
-    void (async () => {
-      try {
-        await document.fonts.ready
-        // le immagini nel testo danno la larghezza alle icone: si aspetta che arrivino
-        for (let i = 0; i < 100 && !stop; i++) {
-          const imgs = [...(box.current?.querySelectorAll('img') ?? [])]
-          if (imgs.every((im) => im.complete)) break
-          await new Promise((r) => setTimeout(r, 50))
-        }
-        await frame()
-        await frame()
-        if (stop) return
-        const el = box.current?.querySelector<SVGSVGElement>('svg[xmlns]')
-        done(job.id, el ? await svgOfCard(el, fonts, null) : null)
-      } catch {
-        if (!stop) done(job.id, null)
-      }
-    })()
-    return () => {
-      stop = true
-    }
-  }, [job.id, fonts])
-  return (
-    <div ref={box} className="table-face-baker" aria-hidden>
-      <svg width={600} height={600}>
-        <CardFace
-          card={job.key}
-          w={300}
-          h={300}
-          sets={sets}
-          templates={templates}
-          project={project}
-          scale={1}
-        />
-      </svg>
-    </div>
-  )
-}
-
-/** L'icona play nella barra del tavolo: i video di quello che si sta facendo */
-function ScreenVideos(): React.JSX.Element | null {
-  const spots = useCurrentVideos()
-  return spots.length ? <VideoButton spots={spots} className="table-video" /> : null
 }
