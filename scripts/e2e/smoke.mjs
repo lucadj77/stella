@@ -3,54 +3,17 @@
 // da stampare a casa e controlla che ci sia. La usa il workflow Checks; in locale:
 //   npx electron-vite build && npm i --no-save playwright-core && xvfb-run -a node scripts/e2e/smoke.mjs
 // (su Mac e Windows senza xvfb-run). Esce con 1 al primo controllo che non passa.
-import { _electron } from 'playwright-core'
-import { cpSync, mkdtempSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { MOD, check, require, run, step } from './lib.mjs'
 
-const REPO = new URL('../..', import.meta.url).pathname.replace(/\/$/, '')
-const require = createRequire(join(REPO, 'package.json'))
 const ExcelJS = require('exceljs')
-const electron = require('electron')
 
-const work = mkdtempSync(join(tmpdir(), 'stella-e2e-'))
-const project = join(work, 'Example')
-cpSync(join(REPO, 'resources/examples/en'), project, { recursive: true })
-
-const step = (s) => console.log('· ' + s)
-function check(ok, what) {
-  if (!ok) throw new Error('failed: ' + what)
-  console.log('  ok: ' + what)
-}
-
-const app = await _electron.launch({
-  executablePath: electron,
-  args: [join(REPO, 'out/main/index.js'), '--user-data-dir=' + join(work, 'ud'), '--no-sandbox'],
-  env: { ...process.env, HOME: work, LANG: 'en_US.UTF-8' }
-})
-let failed = false
-try {
-  const win = await app.firstWindow()
-  const errors = []
-  win.on('pageerror', (e) => errors.push(e.message))
-  await win.setViewportSize({ width: 1440, height: 900 })
-  await win.evaluate(() => {
-    localStorage.setItem('language', 'en')
-    localStorage.setItem('tour', 'off')
-  })
-  await win.reload()
-
+await run(async ({ win, project }) => {
   step('open the example project')
-  await app.evaluate(({ dialog }, p) => {
-    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [p] })
-  }, project)
-  await win.getByText('Open project…').click()
   // il progetto si apre sulla Panoramica: la scheda del componente porta alle sue carte
-  const tile = win.locator('.home-chip[title="Specimens"]')
-  await tile.waitFor({ timeout: 30000 })
   check((await win.locator('.area-tabs button').count()) === 4, 'the top bar shows the 4 areas')
-  await tile.click()
+  await win.locator('.home-chip[title="Specimens"]').click()
   await win.locator('.card-cell svg').first().waitFor({ timeout: 30000 })
   check((await win.locator('.card-cell').count()) === 10, 'the grid shows the 10 specimens')
 
@@ -66,7 +29,7 @@ try {
   )
 
   step('save and read the data file')
-  await win.keyboard.press(process.platform === 'darwin' ? 'Meta+S' : 'Control+S')
+  await win.keyboard.press(`${MOD}+S`)
   const saved = async () => {
     const wb = new ExcelJS.Workbook()
     await wb.xlsx.readFile(join(project, 'data/cards.xlsx'))
@@ -102,12 +65,4 @@ try {
   }
   check(pdfs.length > 0, 'a PDF is written in export/')
   check(statSync(join(exportDir, pdfs[0])).size > 10000, 'the PDF is not empty')
-  check(errors.length === 0, 'no errors in the page' + (errors.length ? ': ' + errors[0] : ''))
-} catch (e) {
-  failed = true
-  console.error(e.message)
-} finally {
-  await app.close().catch(() => undefined)
-  rmSync(work, { recursive: true, force: true })
-}
-process.exit(failed ? 1 : 0)
+})

@@ -1,6 +1,7 @@
 # Controlli su ogni PR verso main e su ogni push di main: tipi, lint e test (circa un minuto) e,
-# in parallelo, una prova dell'app vera: apre l'esempio, cambia una carta, salva ed esporta un
-# PDF (scripts/e2e/smoke.mjs). Non costruisce i pacchetti: quello lo fa Build.
+# in parallelo, le prove dell'app vera (scripts/e2e/): carte, salvataggio ed esportazione PDF,
+# editor dei template, documenti, tavolo di gioco con i bot. Non costruisce i pacchetti: quello
+# lo fa Build.
 name: Checks
 
 on:
@@ -44,6 +45,12 @@ jobs:
       - run: sudo chown root:root node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
       - name: Prova dell'interfaccia
         run: xvfb-run -a node scripts/e2e/smoke.mjs
+      - name: Prova dell'editor dei template
+        run: xvfb-run -a node scripts/e2e/template.mjs
+      - name: Prova dei documenti
+        run: xvfb-run -a node scripts/e2e/document.mjs
+      - name: Prova del tavolo di gioco
+        run: xvfb-run -a node scripts/e2e/table.mjs
       # la prima carta disegnata dal comando stella, che ha bisogno dell'app compilata
       - name: Prima carta del comando stella
         run: xvfb-run -a npx vitest run src/main/__tests__/renderFirstCard.test.ts

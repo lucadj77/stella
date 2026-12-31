@@ -12,11 +12,19 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Updated libraries.** Electron 44.13, Vite 8.4 and the other libraries Stella is built on are at their latest compatible versions; the ones with known security advisories among those shipped in the app (reading CSV, YAML and Excel files) are replaced with fixed versions.
 
+#### Fixed
+
+- **Save while writing in a document.** ⌘S / Ctrl+S pressed with the cursor still inside a paragraph of a document saved the document without the text being written, which entered the file only after leaving the paragraph. Now the shortcut saves that text too.
+
 ### Italiano
 
 #### Cambiato
 
 - **Librerie aggiornate.** Electron 44.13, Vite 8.4 e le altre librerie su cui Stella è costruita sono all'ultima versione compatibile; quelle con avvisi di sicurezza noti fra le librerie incluse nell'app (lettura di file CSV, YAML ed Excel) sono sostituite con versioni corrette.
+
+#### Corretto
+
+- **Salvare mentre si scrive in un documento.** ⌘S / Ctrl+S premuto con il cursore ancora dentro un paragrafo di un documento salvava il documento senza il testo in scrittura, che entrava nel file solo uscendo dal paragrafo. Ora la scorciatoia salva anche quel testo.
 
 ## 1.22.2-beta.3
 

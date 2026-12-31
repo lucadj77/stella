@@ -3619,6 +3619,17 @@ function App(): React.JSX.Element {
     const k = e.key.toLowerCase()
     if (k === 's') {
       e.preventDefault()
+      // un paragrafo del documento in scrittura passa il testo solo quando si esce dal campo: senza
+      // uscire, ⌘S salvava il documento di prima e il testo nuovo restava fuori dal file
+      const editing = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(
+        '.page-edit'
+      )
+      if (editing && e.isTrusted) {
+        editing.blur()
+        // il salvataggio riparte quando il testo è entrato nel documento
+        setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', e)), 60)
+        return
+      }
       saveAll()
       return
     }
