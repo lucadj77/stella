@@ -14,7 +14,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### Italiano
 
-#### Modificato
+#### Cambiato
 
 - **Librerie aggiornate.** Electron 44.13, Vite 8.4 e le altre librerie su cui Stella è costruita sono all'ultima versione compatibile; quelle con avvisi di sicurezza noti fra le librerie incluse nell'app (lettura di file CSV, YAML ed Excel) sono sostituite con versioni corrette.
 
