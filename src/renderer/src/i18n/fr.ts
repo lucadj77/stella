@@ -7851,5 +7851,14 @@ export const fr: Record<MessageKey, string> = {
   'elsewhere.hostDirty':
     "Ce projet est aussi ouvert sur l'ordinateur {host}{user}, avec des modifications pas encore enregistrées. Si vous enregistrez tous les deux le même fichier, le dernier gagne : mettez-vous d'accord sur qui travaille sur quoi.",
   'elsewhere.window':
-    'Ce projet est aussi ouvert dans une autre fenêtre de Stella sur cet ordinateur. Si les deux enregistrent le même fichier, la dernière gagne.'
+    'Ce projet est aussi ouvert dans une autre fenêtre de Stella sur cet ordinateur. Si les deux enregistrent le même fichier, la dernière gagne.',
+  'changes.list': 'Lister les changements…',
+  'changes.listHint':
+    'Dit en mots ce qui a changé depuis la sauvegarde choisie : composants, modèles, variables, styles, documents et tables de jeu. La liste peut être copiée, par exemple pour dire aux testeurs ce qui est nouveau.',
+  'changes.since': 'Changements depuis {version}',
+  'changes.by': 'Sauvegarde faite par {who}',
+  'changes.none': "Rien n'a changé depuis cette sauvegarde.",
+  'changes.copy': 'Copier comme texte',
+  'changes.copied': 'Copié',
+  'changes.back': 'Retour'
 }

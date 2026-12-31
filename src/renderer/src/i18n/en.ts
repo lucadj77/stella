@@ -7654,7 +7654,16 @@ export const en = {
   'elsewhere.hostDirty':
     'This project is also open on the computer {host}{user}, with changes not saved yet. If you both save the same file, the last one to save wins: agree on who works on what.',
   'elsewhere.window':
-    'This project is also open in another Stella window on this computer. If both save the same file, the last one to save wins.'
+    'This project is also open in another Stella window on this computer. If both save the same file, the last one to save wins.',
+  'changes.list': 'List the changes…',
+  'changes.listHint':
+    'Say in words what changed since the chosen backup: components, templates, variables, styles, documents and game tables. The list can be copied, for example to tell playtesters what is new.',
+  'changes.since': 'Changes since {version}',
+  'changes.by': 'Backup made by {who}',
+  'changes.none': 'Nothing has changed since this backup.',
+  'changes.copy': 'Copy as text',
+  'changes.copied': 'Copied',
+  'changes.back': 'Back'
 }
 
 export type MessageKey = keyof typeof en

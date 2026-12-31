@@ -70,7 +70,11 @@ export async function run(body, prepare) {
     if (win && process.env.E2E_SHOTS)
       await win.screenshot({ path: join(process.env.E2E_SHOTS, 'failure.png') }).catch(() => {})
   } finally {
-    await app.close().catch(() => undefined)
+    // con modifiche non salvate la chiusura chiede conferma e non finisce: non la si aspetta oltre
+    await Promise.race([
+      app.close().catch(() => undefined),
+      new Promise((done) => setTimeout(done, 5000))
+    ])
     rmSync(work, { recursive: true, force: true })
   }
   process.exit(failed ? 1 : 0)

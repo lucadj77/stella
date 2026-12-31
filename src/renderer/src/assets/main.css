@@ -19256,3 +19256,26 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   color: var(--text);
   font: inherit;
 }
+
+/* Elenco dei cambi da un backup */
+.changes-backdrop .dialog {
+  max-width: min(720px, 94vw);
+}
+.changes-list {
+  max-height: 56vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 14px;
+}
+.changes-list h4 {
+  margin: 12px 0 4px;
+}
+.changes-list ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+.changes-list li {
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}

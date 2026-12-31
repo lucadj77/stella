@@ -3,7 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'fs/promises'
 import { dirname, join, resolve, sep } from 'path'
 import { exists } from '../fs'
 import type { PrintedState, ProjectVersion } from '../../shared/project'
-import { isManifest } from './backup'
+import { isManifest, readManifest } from './backup'
 import { loadProject } from './load'
 
 // Versioni del progetto da confrontare con quella di adesso: un backup, o le carte dell'ultima
@@ -29,7 +29,15 @@ export async function readBackupVersion(file: string): Promise<ProjectVersion> {
       await writeFile(out, await entry.async('nodebuffer'))
     }
     const p = await loadProject(root)
-    return { file: p.file, sets: p.sets, templates: p.templates }
+    const by = (await readManifest(zip).catch(() => null))?.by
+    return {
+      file: p.file,
+      sets: p.sets,
+      templates: p.templates,
+      documents: p.documents ?? [],
+      tables: p.tables ?? [],
+      ...(by ? { by } : {})
+    }
   } finally {
     await rm(root, { recursive: true, force: true })
   }

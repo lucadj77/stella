@@ -67,7 +67,7 @@ import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project
 import { startTableHost, type TableHost } from './table/hostServer'
 import { hasCloudflared, openPublicTunnel, type Tunnel } from './table/tunnel'
 import { guestPage, openRelay, relayUrl } from './table/relay'
-import { hostname, networkInterfaces } from 'os'
+import { hostname, networkInterfaces, userInfo } from 'os'
 import type {
   NetAsk,
   NetGame,
@@ -192,7 +192,8 @@ import {
   restoreBackup,
   isBackupZip,
   setBackupOwner,
-  writeBackupSettings
+  writeBackupSettings,
+  setBackupAuthor
 } from './project/backup'
 import { copySystemFont, systemFonts } from './library/systemFonts'
 import {
@@ -450,6 +451,12 @@ async function backupState(): Promise<BackupState> {
 }
 
 function registerIpc(): void {
+  // i backup dicono chi li ha fatti: in una cartella condivisa è la sola traccia dell'autore
+  try {
+    setBackupAuthor({ user: userInfo().username, host: hostname() })
+  } catch {
+    setBackupAuthor({ host: hostname() })
+  }
   // i comandi che scrivono nel progetto: i loro cambi ai file non sono di qualcun altro
   const handle = ipcMain.handle.bind(ipcMain)
   ipcMain.handle = (channel, listener) =>

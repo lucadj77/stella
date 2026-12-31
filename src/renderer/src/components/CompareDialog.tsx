@@ -1,4 +1,10 @@
 import { useEffect, useState } from 'react'
+import {
+  versionChangeSections,
+  versionChangeText,
+  versionChanges,
+  type ChangeSection
+} from '../../../shared/model/versionChanges'
 import type { BackupItem } from '../../../shared/api'
 import { messageFromError, type Message } from '../../../shared/messages'
 import type { LoadedProject, PrintedState } from '../../../shared/project'
@@ -38,6 +44,75 @@ export default function CompareDialog({
 
   const when = (ms: number): string =>
     new Date(ms).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' })
+
+  /** L'elenco dei cambi dal backup scelto: le sezioni, il testo da copiare e chi l'ha fatto */
+  const [list, setList] = useState<{
+    title: string
+    by: string
+    sections: ChangeSection[]
+    text: string
+  } | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  const listChanges = async (): Promise<void> => {
+    const item = backups?.find((b) => b.file === choice)
+    if (!item) return
+    setBusy(true)
+    setError(null)
+    try {
+      const version = await window.api.backupVersion(item.file)
+      const name = `${when(item.date)}${item.label ? ` · ${item.label}` : ''}`
+      const title = t('changes.since', { version: name })
+      const l = lang === 'it' ? 'it' : 'en'
+      const changes = versionChanges(version, project, name)
+      setList({
+        title,
+        by: [version.by?.user, version.by?.host].filter(Boolean).join(' · '),
+        sections: versionChangeSections(changes, l),
+        text: versionChangeText(changes, l, title)
+      })
+      setCopied(false)
+    } catch (e) {
+      setError(messageFromError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (list)
+    return (
+      <Dialog title={list.title} onClose={onClose} className="changes-backdrop">
+        <div className="dialog-form changes-dialog">
+          {list.by && <p className="muted small">{t('changes.by', { who: list.by })}</p>}
+          {!list.sections.length && <p>{t('changes.none')}</p>}
+          <div className="changes-list">
+            {list.sections.map((s) => (
+              <section key={s.title}>
+                <h4>
+                  {s.title} <span className="muted">({s.lines.length})</span>
+                </h4>
+                <ul>
+                  {s.lines.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+          <div className="dialog-buttons">
+            <button onClick={() => setList(null)}>{t('changes.back')}</button>
+            <button
+              className="primary"
+              onClick={() => {
+                void navigator.clipboard.writeText(list.text).then(() => setCopied(true))
+              }}
+            >
+              {copied ? t('changes.copied') : t('changes.copy')}
+            </button>
+          </div>
+        </div>
+      </Dialog>
+    )
 
   const compare = async (): Promise<void> => {
     setBusy(true)
@@ -94,6 +169,13 @@ export default function CompareDialog({
         {error && <p className="field-error">{t(error)}</p>}
         <div className="dialog-buttons">
           <button onClick={onClose}>{t('dialog.cancel')}</button>
+          <button
+            disabled={!choice || choice === 'printed' || busy}
+            title={t('changes.listHint')}
+            onClick={listChanges}
+          >
+            {t('changes.list')}
+          </button>
           <button className="primary" disabled={!choice || busy} onClick={compare}>
             {busy ? t('compare.running') : t('compare.run')}
           </button>

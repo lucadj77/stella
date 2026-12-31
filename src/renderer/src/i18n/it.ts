@@ -7746,5 +7746,14 @@ export const it: Record<MessageKey, string> = {
   'elsewhere.hostDirty':
     "Questo progetto è aperto anche sul computer {host}{user}, con modifiche non ancora salvate. Se salvate tutti e due lo stesso file vince l'ultimo che salva: mettetevi d'accordo su chi lavora a che cosa.",
   'elsewhere.window':
-    "Questo progetto è aperto anche in un'altra finestra di Stella su questo computer. Se tutte e due salvano lo stesso file vince l'ultima che salva."
+    "Questo progetto è aperto anche in un'altra finestra di Stella su questo computer. Se tutte e due salvano lo stesso file vince l'ultima che salva.",
+  'changes.list': 'Elenca i cambi…',
+  'changes.listHint':
+    "Dice a parole che cosa è cambiato dal backup scelto: componenti, template, variabili, stili, documenti e tavoli di gioco. L'elenco si può copiare, per esempio per dire a chi prova il gioco che cosa c'è di nuovo.",
+  'changes.since': 'Cambi dal {version}',
+  'changes.by': 'Backup fatto da {who}',
+  'changes.none': 'Non è cambiato nulla da questo backup.',
+  'changes.copy': 'Copia come testo',
+  'changes.copied': 'Copiato',
+  'changes.back': 'Indietro'
 }

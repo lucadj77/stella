@@ -170,7 +170,18 @@ export interface LoadedProject {
 export type DataFileLoss = 'charts' | 'pivotTables' | 'slicers' | 'macros' | 'externalLinks'
 
 /** Una versione del progetto da confrontare con quella di adesso */
-export type ProjectVersion = Pick<LoadedProject, 'file' | 'sets' | 'templates'>
+export type ProjectVersion = Pick<LoadedProject, 'file' | 'sets' | 'templates'> & {
+  documents?: ProjectNote[]
+  tables?: ProjectNote[]
+  /** Chi ha fatto il backup e su quale computer, se il backup lo dice */
+  by?: BackupAuthor
+}
+
+/** Chi ha fatto un backup: l'utente del computer e il nome del computer */
+export interface BackupAuthor {
+  user?: string
+  host?: string
+}
 
 /** Impronte delle carte esportate, per set (vedi model/compare.ts); date in millisecondi */
 export interface PrintedState {
