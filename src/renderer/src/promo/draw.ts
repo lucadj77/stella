@@ -4,6 +4,8 @@
 import {
   PROMO_FORMATS,
   isFlat,
+  MEEPLE_THICK,
+  STANDEE_THICK,
   sceneBounds,
   type PromoItem,
   type PromoScene
@@ -183,7 +185,7 @@ function shaped(
     ...scene,
     items: scene.items.map((it) => {
       if (!it.as) return it
-      if (it.as === 'stand') return { ...it, upright: true }
+      if (it.as === 'stand') return { ...it, upright: true, thick: STANDEE_THICK, side: undefined }
       if (it.as === 'cube') return { ...it, thick: Math.min(it.w, it.h), side: 'body' as const }
       if (it.as === 'disc') return { ...it, thick: 5, side: 'body' as const }
       const f = face(it)
@@ -198,11 +200,17 @@ function shaped(
         h,
         rotate: 0,
         upright: true,
-        thick: 2,
-        side: undefined
+        thick: it.as === 'meeple' ? MEEPLE_THICK : 0,
+        side: it.as === 'meeple' ? ('body' as const) : undefined
       }
     })
   }
+}
+
+/** Di quanto è girata una sagoma in piedi rispetto a chi guarda: la sua rotazione, ma mai di taglio */
+const yawOf = (rotate: number): number => {
+  const a = ((((rotate + 180) % 360) + 360) % 360) - 180
+  return Math.max(-40, Math.min(40, a))
 }
 
 /** Sta dentro il rettangolo girato di un pezzo? */
@@ -244,9 +252,21 @@ function solidsOf(
     ctx.imageSmoothingQuality = 'high'
     ctx.translate(canvas.width / 2, canvas.height / 2)
     paintItem(ctx, it, f, img, px, up)
+    // lo spessore di una sagoma in piedi: il cartone di una pedina del progetto, il legno di un
+    // meeple; una pedina tonda si mostra solo di fronte
+    const deep = !up
+      ? 0
+      : !generic
+        ? Math.max(thick, STANDEE_THICK)
+        : generic.shape === 'meeple'
+          ? MEEPLE_THICK
+          : 0
     let side: ShotSolid['side'] = 'board'
     let color: [number, number, number] = [184, 173, 154]
-    if (generic) {
+    if (up && !generic) {
+      // i fianchi di una pedina hanno il suo colore
+      color = img ? hexRgb(mainColor(img)) : [226, 220, 206]
+    } else if (generic) {
       side = 'color'
       color = hexRgb(genericColor(it.card))
     } else if (it.side === 'body') {
@@ -275,7 +295,8 @@ function solidsOf(
       z1: z0 + thick,
       side,
       color,
-      ...(up ? { upright: true } : {})
+      ...(up ? { upright: true, depth: deep, yaw: yawOf(it.rotate) } : {}),
+      ...(up && generic?.shape === 'pawn' ? { round: 'pawn' as const } : {})
     })
   }
   return out
@@ -340,12 +361,26 @@ export async function drawScene(
   drawItems(ictx, scene, face, images, mm, rect[0], rect[1], true)
   // si inquadrano i pezzi, con un po' d'aria: il piano attorno c'è comunque
   const air = Math.max(10, Math.min(b.w, b.h) * 0.06)
-  const view = shotView(scene.width, scene.height, ratio, scene.camera, {
-    x: b.x - air,
-    y: b.y - air,
-    w: b.w + 2 * air,
-    h: b.h + 2 * air
-  })
+  const view = shotView(
+    scene.width,
+    scene.height,
+    ratio,
+    scene.camera,
+    {
+      x: b.x - air,
+      y: b.y - air,
+      w: b.w + 2 * air,
+      h: b.h + 2 * air
+    },
+    // i pezzi in piedi e quelli alti: la loro cima deve stare nella foto
+    scene.items
+      .filter((it) => standing(it, scene) || (it.thick ?? 0) > 5)
+      .map((it): [number, number, number] => [
+        it.x,
+        it.y,
+        (standing(it, scene) ? it.h : (it.thick ?? 0)) + air
+      ])
+  )
   const shot = renderShot(
     { canvas: ground, rect: [scene.width / 2 - tile / 2, scene.height / 2 - tile / 2, tile, tile] },
     { canvas: items, rect },

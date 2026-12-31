@@ -25,10 +25,13 @@ export interface ShotView {
 const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
 /** Dove cade sulla foto un punto del piano: x e y fra -1 e 1 (y verso l'alto) */
-export function project(view: ShotView, x: number, y: number): { x: number; y: number } {
-  const q: V3 = [x - view.pos[0], y - view.pos[1], -view.pos[2]]
-  const z = dot(q, view.forward)
-  return { x: dot(q, view.right) / (z * view.tx), y: dot(q, view.up) / (z * view.ty) - view.shift }
+export function project(view: ShotView, x: number, y: number, z = 0): { x: number; y: number } {
+  const q: V3 = [x - view.pos[0], y - view.pos[1], z - view.pos[2]]
+  const far = dot(q, view.forward)
+  return {
+    x: dot(q, view.right) / (far * view.tx),
+    y: dot(q, view.up) / (far * view.ty) - view.shift
+  }
 }
 
 /**
@@ -42,7 +45,9 @@ export function shotView(
   ratio: number,
   camera: PromoCamera,
   /** Il rettangolo da inquadrare, se non è tutta la scena: quello dei pezzi */
-  box: { x: number; y: number; w: number; h: number } = { x: 0, y: 0, w, h }
+  box: { x: number; y: number; w: number; h: number } = { x: 0, y: 0, w, h },
+  /** Le cime dei pezzi alti (x, y, altezza): devono stare anche loro nella foto */
+  tops: [number, number, number][] = []
 ): ShotView {
   const tilt = (Math.min(62, Math.max(0, camera.tilt)) * Math.PI) / 180
   const turn = (camera.turn * Math.PI) / 180
@@ -61,11 +66,12 @@ export function shotView(
   }
   const cx = box.x + box.w / 2
   const cy = box.y + box.h / 2
-  const corners = [
-    [box.x, box.y],
-    [box.x + box.w, box.y],
-    [box.x, box.y + box.h],
-    [box.x + box.w, box.y + box.h]
+  const corners: number[][] = [
+    [box.x, box.y, 0],
+    [box.x + box.w, box.y, 0],
+    [box.x, box.y + box.h, 0],
+    [box.x + box.w, box.y + box.h, 0],
+    ...tops
   ]
   const at = (d: number): ShotView => {
     const view: ShotView = {
@@ -73,14 +79,14 @@ export function shotView(
       pos: [cx + d * sin * vx, cy + d * sin * vy, d * cos],
       shift: 0
     }
-    const ys = corners.map(([x, y]) => project(view, x, y).y)
+    const ys = corners.map(([x, y, z]) => project(view, x, y, z).y)
     view.shift = (Math.max(...ys) + Math.min(...ys)) / 2
     return view
   }
   const fits = (d: number): boolean => {
     const view = at(d)
-    return corners.every(([x, y]) => {
-      const p = project(view, x, y)
+    return corners.every(([x, y, z]) => {
+      const p = project(view, x, y, z)
       return Math.abs(p.x) <= FILL && Math.abs(p.y) <= FILL
     })
   }
@@ -156,6 +162,20 @@ export interface ShotSolid {
   color: [number, number, number]
   /** In piedi: la figura si alza da z0 per `h`, girata verso chi guarda */
   upright?: boolean
+  /** In piedi: quanto è spessa la sagoma, in mm (0 = senza spessore) */
+  depth?: number
+  /** In piedi: di quanti gradi è girata rispetto a chi guarda */
+  yaw?: number
+  /** Un solido tondo attorno al suo asse, alto `h` e largo `w`: una pedina */
+  round?: 'pawn'
+}
+
+/** Il raggio di una pedina larga w e alta h all'altezza z: un cono con una testa a sfera */
+function pawnRadius(w: number, h: number, z: number): number {
+  if (z < 0 || z > h) return 0
+  const body = z <= 0.58 * h ? (0.42 - (0.26 * z) / (0.58 * h)) * w : 0
+  const k = (0.26 * w) ** 2 - (z - 0.74 * h) ** 2
+  return Math.max(body, k > 0 ? Math.sqrt(k) : 0)
 }
 
 /**
@@ -306,9 +326,12 @@ export function renderShot(
       // il riquadro della foto che il pezzo può toccare
       const corners: [number, number][] = []
       if (s.upright) {
+        // il riquadro attorno alla sagoma, comunque sia girata
+        const reach = tw / 2 + (s.depth ?? 0)
         for (const a of [-1, 1])
-          for (const z of [s.z0, s.z0 + s.h + s.m])
-            corners.push(toPixel(s.x + (a * tw * right[0]) / 2, s.y + (a * tw * right[1]) / 2, z))
+          for (const b of [-1, 1])
+            for (const z of [s.z0, s.z0 + s.h + s.m])
+              corners.push(toPixel(s.x + a * reach, s.y + b * reach, z))
       } else {
         for (const a of [-1, 1])
           for (const b of [-1, 1])
@@ -356,6 +379,146 @@ export function renderShot(
               const dz = forward[2] + right[2] * nx + up[2] * ny
               if (dz > -1e-4) continue
               const len = Math.sqrt(dx * dx + dy * dy + dz * dz)
+              if (s.round) {
+                // un solido tondo: si avanza lungo il raggio finché non si entra
+                const tA = (s.z0 + s.h - pos[2]) / dz
+                const tB = (s.z0 - pos[2]) / dz
+                const inside = (t: number): boolean =>
+                  Math.hypot(pos[0] + t * dx - s.x, pos[1] + t * dy - s.y) <=
+                  pawnRadius(s.w, s.h, pos[2] + t * dz - s.z0)
+                const steps = Math.max(8, Math.min(200, Math.ceil((len * (tB - tA)) / 0.3)))
+                let before = tA
+                let hit = -1
+                for (let k = 0; k <= steps; k++) {
+                  const t = tA + ((tB - tA) * k) / steps
+                  if (inside(t)) {
+                    let lo = before
+                    let hi = t
+                    for (let i = 0; i < 6; i++) {
+                      const mid = (lo + hi) / 2
+                      if (inside(mid)) hi = mid
+                      else lo = mid
+                    }
+                    hit = hi
+                    break
+                  }
+                  before = t
+                }
+                if (hit < 0) continue
+                const hx = pos[0] + hit * dx - s.x
+                const hy = pos[1] + hit * dy - s.y
+                const hz = pos[2] + hit * dz - s.z0
+                const hr = Math.hypot(hx, hy) || 1e-6
+                // la normale: verso fuori, piegata secondo il profilo
+                const slope =
+                  (pawnRadius(s.w, s.h, hz + 0.15) - pawnRadius(s.w, s.h, hz - 0.15)) / 0.3
+                let n0 = hx / hr
+                let n1 = hy / hr
+                let n2 = -slope
+                const nl = Math.hypot(n0, n1, n2) || 1
+                n0 /= nl
+                n1 /= nl
+                n2 /= nl
+                // luce dall'alto e dal suo lato, più un riflesso
+                const diffuse = Math.max(0, n0 * lx * 0.62 + n1 * ly * 0.62 + n2 * 0.78)
+                const hxv = lx * 0.62 - dx / len
+                const hyv = ly * 0.62 - dy / len
+                const hzv = 0.78 - dz / len
+                const hl = Math.hypot(hxv, hyv, hzv) || 1
+                const spec = Math.max(0, (n0 * hxv + n1 * hyv + n2 * hzv) / hl) ** 24 * 70
+                const shade = 0.42 + 0.66 * diffuse
+                hits++
+                r += Math.min(255, s.color[0] * shade + spec)
+                gg += Math.min(255, s.color[1] * shade + spec)
+                b += Math.min(255, s.color[2] * shade + spec)
+                if (hit < near) near = hit
+                continue
+              }
+              if (s.upright && (s.depth ?? 0) > 0) {
+                // una sagoma spessa in piedi: di fronte la sua figura, attorno il taglio
+                const yaw = ((s.yaw ?? 0) * Math.PI) / 180
+                const yc = Math.cos(yaw)
+                const ys = Math.sin(yaw)
+                // la normale (via da chi guarda) e l'asse della larghezza, girati
+                const nx2 = fhx * yc - fhy * ys
+                const ny2 = fhx * ys + fhy * yc
+                const ax2 = right[0] * yc - right[1] * ys
+                const ay2 = right[0] * ys + right[1] * yc
+                const dn = dx * nx2 + dy * ny2
+                if (dn < 1e-6) continue
+                const on = (pos[0] - s.x) * nx2 + (pos[1] - s.y) * ny2
+                const half = (s.depth ?? 0) / 2
+                const tIn = (-half - on) / dn
+                const tOut = (half - on) / dn
+                /** Quanto è piena la sagoma nel punto del raggio a distanza t, da 0 a 255 */
+                const fill = (t: number): number => {
+                  const pz = pos[2] + t * dz
+                  if (pz < s.z0) return 0
+                  const along = (pos[0] + t * dx - s.x) * ax2 + (pos[1] + t * dy - s.y) * ay2
+                  const u = (along / tw + 0.5) * L.w - 0.5
+                  const v = ((s.h + s.m - (pz - s.z0)) / th) * L.h - 0.5
+                  const u0 = Math.round(u)
+                  const v0 = Math.round(v)
+                  return u0 < 0 || v0 < 0 || u0 >= L.w || v0 >= L.h
+                    ? 0
+                    : L.data[(v0 * L.w + u0) * 4 + 3]
+                }
+                if (fill(tIn) > 127) {
+                  const pz = pos[2] + tIn * dz
+                  const along = (pos[0] + tIn * dx - s.x) * ax2 + (pos[1] + tIn * dy - s.y) * ay2
+                  read(
+                    tex,
+                    along / tw + 0.5,
+                    (s.h + s.m - (pz - s.z0)) / th,
+                    ((tIn * spread) / tw) * L.w
+                  )
+                  // girata rispetto alla luce prende un po' meno luce
+                  const lit = 0.9 + 0.1 * yc
+                  hits++
+                  r += sample[0] * lit
+                  gg += sample[1] * lit
+                  b += sample[2] * lit
+                  if (tIn < near) near = tIn
+                  continue
+                }
+                const steps = Math.max(2, Math.min(48, Math.ceil((s.depth ?? 0) / 0.2)))
+                let before = tIn
+                let hit = -1
+                for (let k = 1; k <= steps; k++) {
+                  const t = tIn + ((tOut - tIn) * k) / steps
+                  if (fill(t) > 127) {
+                    let lo = before
+                    let hi = t
+                    for (let i = 0; i < 4; i++) {
+                      const mid = (lo + hi) / 2
+                      if (fill(mid) > 127) hi = mid
+                      else lo = mid
+                    }
+                    hit = hi
+                    break
+                  }
+                  before = t
+                }
+                if (hit < 0) continue
+                // il taglio: più chiaro dove guarda in alto, più scuro sui fianchi
+                const pzh = pos[2] + hit * dz
+                const above = (() => {
+                  // sopra questo punto la sagoma è vuota: è un bordo che guarda in alto
+                  const alongH = (pos[0] + hit * dx - s.x) * ax2 + (pos[1] + hit * dy - s.y) * ay2
+                  const u0 = Math.round((alongH / tw + 0.5) * L.w - 0.5)
+                  const v0 = Math.round(((s.h + s.m - (pzh + 0.8 - s.z0)) / th) * L.h - 0.5)
+                  return u0 < 0 || v0 < 0 || u0 >= L.w || v0 >= L.h
+                    ? true
+                    : L.data[(v0 * L.w + u0) * 4 + 3] < 128
+                })()
+                const shade = above ? 0.96 : 0.68
+                hits++
+                r += s.color[0] * shade
+                gg += s.color[1] * shade
+                b += s.color[2] * shade
+                if (hit < near) near = hit
+                continue
+              }
               if (s.upright) {
                 // una figura dritta, girata verso chi guarda
                 const den = dx * fhx + dy * fhy

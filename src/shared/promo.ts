@@ -42,6 +42,9 @@ export const PROMO_AS: PromoAs[] = ['stand', 'pawn', 'meeple', 'cube', 'disc']
 /** Spessore di una carta e di un pezzo di cartone, in mm */
 export const CARD_THICK = 0.3
 export const BOARD_THICK = 2
+/** Lo spessore di una pedina in piedi (un centimetro, come quelle vere) e di un meeple di legno */
+export const STANDEE_THICK = 10
+export const MEEPLE_THICK = 8
 /** Oltre questa altezza una pila non cresce più nella foto */
 const PILE_MAX = 30
 
@@ -57,14 +60,16 @@ export function volumeOf(
 ): Pick<PromoItem, 'thick' | 'upright' | 'side'> {
   const g = genericOf(card)
   if (g) {
-    if (g.shape === 'pawn' || g.shape === 'meeple') return { thick: BOARD_THICK, upright: true }
+    // un meeple è una sagoma di legno spessa; una pedina è tonda, e si mostra di fronte
+    if (g.shape === 'meeple') return { thick: MEEPLE_THICK, upright: true, side: 'body' }
+    if (g.shape === 'pawn') return { thick: 0, upright: true }
     if (g.shape === 'cube') return { thick: w, side: 'body' }
     if (g.shape === 'disc') return { thick: Math.min(PILE_MAX, 4 * count), side: 'body' }
     if (/^d\d+$/.test(g.shape)) return { thick: w * 0.9, side: 'body' }
     return { thick: BOARD_THICK, side: 'body' }
   }
   if (kind === 'die') return { thick: w, side: 'body' }
-  if (kind === 'standee') return { thick: BOARD_THICK, upright: true }
+  if (kind === 'standee') return { thick: STANDEE_THICK, upright: true }
   const paper = kind === 'card' || kind === 'page'
   return {
     thick: Math.min(PILE_MAX, (paper ? CARD_THICK : BOARD_THICK) * Math.max(1, count)),
