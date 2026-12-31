@@ -30,11 +30,11 @@ const NO_NAMES: string[] = []
 const nothing = (): void => undefined
 
 /**
- * Quanto si aspetta, dopo l'ultimo tasto, prima di passare il testo al progetto. Dietro questa
- * finestra ci sono tutte le pagine del documento, che a ogni cambio del testo si reimpaginano:
- * farlo a ogni lettera ferma la scrittura, farlo quando ci si ferma no.
+ * Quanto si aspetta, dopo l'ultimo tasto, prima di passare il testo al progetto: ogni passaggio
+ * riscrive il foglio e rifà i conti di tutta la finestra, e a ogni lettera ferma la scrittura.
+ * Le pagine dietro, nascoste da questa finestra, si aggiornano poi con calma (SetView, Activity).
  */
-const WRITE_PAUSE = 2000
+const WRITE_PAUSE = 1000
 
 export default function LayerDocumentDialog({
   layer,

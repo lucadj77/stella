@@ -12,7 +12,17 @@ import SplitImageDialog from '../components/SplitImageDialog'
 import { type SavedGeneration, type SetGenerator } from '../../../shared/model/generate'
 import { randomSeed, setUsesRandom } from '../../../shared/model/random'
 import LegibilityDialog from '../components/LegibilityDialog'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Activity,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { useWidthClass } from '../shell/useWidthClass'
 import type { LoadedSet, SetDefinition, Sheet } from '../../../shared/project'
 import {
@@ -253,6 +263,30 @@ function thumbTemplate(template: Template): Template {
           : l
     )
   return { ...template, front: short(template.front), back: short(template.back) }
+}
+
+/**
+ * Nascosta dietro la finestra del testo, la griglia perde il punto a cui era scorsa: questo lo
+ * ricorda mentre si vede e lo rimette quando torna.
+ */
+function KeepScroll({ behind }: { behind: 'hidden' | 'visible' }): null {
+  const scrolled = useRef<{ el: Element; top: number } | null>(null)
+  const was = useRef(behind)
+  useEffect(() => {
+    const onScroll = (e: Event): void => {
+      if (was.current === 'visible' && e.target instanceof Element)
+        scrolled.current = { el: e.target, top: e.target.scrollTop }
+    }
+    document.addEventListener('scroll', onScroll, true)
+    return () => document.removeEventListener('scroll', onScroll, true)
+  }, [])
+  useLayoutEffect(() => {
+    const back = was.current === 'hidden' && behind === 'visible'
+    was.current = behind
+    const at = scrolled.current
+    if (back && at && at.el.isConnected) at.el.scrollTop = at.top
+  }, [behind])
+  return null
 }
 
 export default function SetView({
@@ -1148,11 +1182,18 @@ export default function SetView({
     </aside>
   )
 
+  // La finestra per scrivere il testo di una pagina copre tutto: finché è aperta le pagine e
+  // l'anteprima dietro non si vedono, e non si reimpaginano a ogni cambio del testo. Restano
+  // montate (selezione, stato e dati sono quelli) e tornano aggiornate quando la finestra si chiude.
+  const behind = writingPanel && writingDoc ? 'hidden' : 'visible'
+  const behindPreview = <Activity mode={behind}>{preview}</Activity>
+
   return (
     <CopiesColumnContext.Provider value={copiesCol}>
+      <KeepScroll behind={behind} />
       {previewSide === 'left' && !narrow && (
         <>
-          {preview}
+          {behindPreview}
           <Resizer
             width={previewWidth}
             onChange={setPreviewWidth}
@@ -1544,71 +1585,73 @@ export default function SetView({
             )}
           </div>
         )}
-        {sheet.rows.length === 0 ? null : view === 'table' || !template ? (
-          <DataTable
-            sheet={sheet}
-            columns={columns}
-            booleans={booleans}
-            lists={lists}
-            computed={computed}
-            selected={selection}
-            onSelect={select}
-            onChange={onChange}
-            rows={order}
-            sort={{ column: rowView.sort, desc: rowView.desc }}
-            onSort={sortBy}
-            addLabel={words.add}
-            fallback={fallback}
-            cellColor={set.colors && !wholeRow ? colorOf : undefined}
-            rowColor={wholeRow ? (row) => colorOf(row, set.colors!.columns[0].column) : undefined}
-          />
-        ) : (
-          <CardGrid
-            cards={cards}
-            side={side}
-            selected={current}
-            selection={selection}
-            onSelect={(i, e) => {
-              // come nella tabella: Maiuscolo seleziona un intervallo, ⌘ aggiunge o toglie
-              if (e.shiftKey && selection.length) {
-                const pa = order.indexOf(current)
-                const pb = order.indexOf(i)
-                const [a, b] = pa < pb ? [pa, pb] : [pb, pa]
-                setSelection([
-                  current,
-                  ...order.slice(Math.max(0, a), b + 1).filter((r) => r !== current)
-                ])
-              } else if (e.metaKey || e.ctrlKey) {
-                const next = selection.includes(i)
-                  ? selection.filter((r) => r !== i)
-                  : [...selection, i]
-                setSelection(next.length ? next : [i])
-              } else select([i])
-            }}
-            onSelectArea={setSelection}
-            onMenu={(i, e) => {
-              const rows = selection.includes(i) ? selection : [i]
-              if (!selection.includes(i)) setSelection([i])
-              cardContext.open(e, cardMenu(rows))
-            }}
-            onMove={
-              viewActive
-                ? undefined
-                : (rows, before) => {
-                    const moved = moveRows(sheet, rows, before)
-                    if (moved.sheet === sheet) return
-                    onChange(moved.sheet)
-                    // la carta trascinata resta quella mostrata accanto
-                    const first = moved.rows[rows.indexOf(current)] ?? moved.rows[0]
-                    setSelection([first, ...moved.rows.filter((r) => r !== first)])
-                  }
-            }
-            scale={thumb}
-            order={order}
-            marked={compare ? new Set(compare.rows) : undefined}
-            points={gridPoints}
-          />
-        )}
+        <Activity mode={behind}>
+          {sheet.rows.length === 0 ? null : view === 'table' || !template ? (
+            <DataTable
+              sheet={sheet}
+              columns={columns}
+              booleans={booleans}
+              lists={lists}
+              computed={computed}
+              selected={selection}
+              onSelect={select}
+              onChange={onChange}
+              rows={order}
+              sort={{ column: rowView.sort, desc: rowView.desc }}
+              onSort={sortBy}
+              addLabel={words.add}
+              fallback={fallback}
+              cellColor={set.colors && !wholeRow ? colorOf : undefined}
+              rowColor={wholeRow ? (row) => colorOf(row, set.colors!.columns[0].column) : undefined}
+            />
+          ) : (
+            <CardGrid
+              cards={cards}
+              side={side}
+              selected={current}
+              selection={selection}
+              onSelect={(i, e) => {
+                // come nella tabella: Maiuscolo seleziona un intervallo, ⌘ aggiunge o toglie
+                if (e.shiftKey && selection.length) {
+                  const pa = order.indexOf(current)
+                  const pb = order.indexOf(i)
+                  const [a, b] = pa < pb ? [pa, pb] : [pb, pa]
+                  setSelection([
+                    current,
+                    ...order.slice(Math.max(0, a), b + 1).filter((r) => r !== current)
+                  ])
+                } else if (e.metaKey || e.ctrlKey) {
+                  const next = selection.includes(i)
+                    ? selection.filter((r) => r !== i)
+                    : [...selection, i]
+                  setSelection(next.length ? next : [i])
+                } else select([i])
+              }}
+              onSelectArea={setSelection}
+              onMenu={(i, e) => {
+                const rows = selection.includes(i) ? selection : [i]
+                if (!selection.includes(i)) setSelection([i])
+                cardContext.open(e, cardMenu(rows))
+              }}
+              onMove={
+                viewActive
+                  ? undefined
+                  : (rows, before) => {
+                      const moved = moveRows(sheet, rows, before)
+                      if (moved.sheet === sheet) return
+                      onChange(moved.sheet)
+                      // la carta trascinata resta quella mostrata accanto
+                      const first = moved.rows[rows.indexOf(current)] ?? moved.rows[0]
+                      setSelection([first, ...moved.rows.filter((r) => r !== first)])
+                    }
+              }
+              scale={thumb}
+              order={order}
+              marked={compare ? new Set(compare.rows) : undefined}
+              points={gridPoints}
+            />
+          )}
+        </Activity>
         {writingPanel && <div className="set-write">{writingPanel}</div>}
         {cardContext.node}
       </section>
@@ -1651,7 +1694,7 @@ export default function SetView({
           >
             ×
           </button>
-          {preview}
+          {behindPreview}
         </div>
       )}
       {previewSide === 'right' && !narrow && (
@@ -1663,7 +1706,7 @@ export default function SetView({
             min={240}
             max={640}
           />
-          {preview}
+          {behindPreview}
         </>
       )}
       {big && card && (
