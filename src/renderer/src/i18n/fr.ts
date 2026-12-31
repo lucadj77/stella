@@ -8130,5 +8130,45 @@ export const fr: Record<MessageKey, string> = {
   'lexicon.copy': 'Copier comme texte',
   'lexicon.copied': 'Copié',
   'lexicon.count': '{n} {n:chose|choses} à regarder',
-  'lexicon.more': 'et {n} de plus'
+  'lexicon.more': 'et {n} de plus',
+  'tuck.menu': 'Boîte pour le paquet…',
+  'tuck.menuHint': 'Un étui à la mesure des cartes d’un set, à imprimer, découper, plier et coller',
+  'tuck.title': 'Boîte pour le paquet',
+  'tuck.noSets': 'Aucun set avec des composants à mettre dans une boîte.',
+  'tuck.set': 'Cartes de',
+  'tuck.count': 'Combien de cartes',
+  'tuck.countHint': 'Vide = toutes les cartes du set, avec leurs copies',
+  'tuck.thick': 'Épaisseur d’une carte (mm)',
+  'tuck.thickHint':
+    'Mesurez une pile de dix cartes et divisez par dix : environ 0,3 mm pour du carton, environ 0,6 avec des protège-cartes',
+  'tuck.thick.plain': 'Carton',
+  'tuck.thick.sleeved': 'Avec protège-cartes',
+  'tuck.slack': 'Jeu en plus (mm)',
+  'tuck.slackHint':
+    'Ajouté à la largeur, la hauteur et la profondeur, pour que les cartes entrent et sortent bien',
+  'tuck.front': 'Sur le devant',
+  'tuck.back': 'Au dos',
+  'tuck.face.card': 'La première carte',
+  'tuck.face.back': 'Le dos des cartes',
+  'tuck.face.none': 'Rien',
+  'tuck.face.title': 'Seulement le titre',
+  'tuck.titleText': 'Titre',
+  'tuck.note': 'Sur le fond',
+  'tuck.noteHint': 'Un texte court sur le fond de la boîte',
+  'tuck.noteDefault': '{n} {n:carte|cartes}',
+  'tuck.color': 'Couleur',
+  'tuck.ink': 'Texte',
+  'tuck.sheet': 'Feuille',
+  'tuck.sheet.fit': 'À la taille de la boîte',
+  'tuck.folds': 'Dessiner les plis',
+  'tuck.foldsHint':
+    'Lignes pointillées là où le carton se plie : elles restent visibles sur la boîte',
+  'tuck.size': 'Intérieur : {w} × {h} × {d} mm',
+  'tuck.flat': 'à plat : {w} × {h} mm',
+  'tuck.tooLarge':
+    'La boîte ne tient pas sur cette feuille : choisissez-en une plus grande, ou « À la taille de la boîte ».',
+  'tuck.how':
+    'Imprimez à 100 %, sans « ajuster à la page », sur du carton. Découpez le long du trait plein, pliez le long des pointillés, collez la longue languette à l’intérieur du côté opposé.',
+  'tuck.save': 'Enregistrer le PDF',
+  'tuck.saved': 'Enregistrée dans {file}'
 }

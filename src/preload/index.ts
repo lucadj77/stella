@@ -191,6 +191,7 @@ const api: Api = {
   forgetRemoteImages: (urls) => ipcRenderer.invoke('library:forget-remote-images', urls),
   savePoints: (points) => ipcRenderer.invoke('points:save', points),
   savePromoImage: (data) => ipcRenderer.invoke('promo:save', data),
+  saveTuckBox: (html, name) => ipcRenderer.invoke('tuckbox:save', html, name),
   saveCredits: (text) => ipcRenderer.invoke('library:save-credits', text),
   chooseFolder: (current) => ipcRenderer.invoke('folder:choose', current),
   backups: () => ipcRenderer.invoke('backup:list'),

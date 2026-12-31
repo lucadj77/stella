@@ -713,6 +713,8 @@ export interface Api {
   savePoints(points: OpenPoint[]): Promise<OpenPoint[]>
   /** Scrive l'immagine di presentazione (PNG) in export/, con un nome libero, e dà il percorso */
   savePromoImage(data: Uint8Array): Promise<string>
+  /** Stampa in PDF la pagina con la fustella della scatola, in export/, e dà il percorso */
+  saveTuckBox(html: string, name: string): Promise<string>
   /** Scrive i crediti in export/credits.txt e restituisce il percorso */
   saveCredits(text: string): Promise<string>
   /** Sceglie una cartella qualsiasi, partendo da current */

@@ -255,6 +255,7 @@ import PhysicalPlaytestDialog from './components/PhysicalPlaytestDialog'
 import PromoDialog from './promo/PromoDialog'
 import OpenPointsDialog, { type PointsTarget } from './components/OpenPointsDialog'
 import LexiconDialog from './components/LexiconDialog'
+import TuckBoxDialog from './components/TuckBoxDialog'
 import { openByRow, openCount, type OpenPoint } from '../../shared/model/openPoints'
 import PlaytestView from './components/PlaytestView'
 import FeedbackDialog from './table/FeedbackDialog'
@@ -1892,6 +1893,7 @@ function App(): React.JSX.Element {
   /** «Annota una partita al tavolo vero» è aperta */
   const [physicalOpen, setPhysicalOpen] = useState(false)
   const [promoOpen, setPromoOpen] = useState(false)
+  const [tuckOpen, setTuckOpen] = useState(false)
   /** I punti aperti: la finestra, con il set o il componente da cui è stata aperta */
   const [pointsOpen, setPointsOpen] = useState<{ target?: PointsTarget } | null>(null)
   const [lexiconOpen, setLexiconOpen] = useState(false)
@@ -4415,6 +4417,7 @@ function App(): React.JSX.Element {
     // gli altri oggetti che si esportano, ognuno con il suo nome
     'sep',
     { label: t('promo.menu'), title: t('promo.menuHint'), onClick: () => setPromoOpen(true) },
+    { label: t('tuck.menu'), title: t('tuck.menuHint'), onClick: () => setTuckOpen(true) },
     ...(openDocument
       ? [
           {
@@ -5354,6 +5357,17 @@ function App(): React.JSX.Element {
                                   setLexiconOpen(false)
                                 }}
                                 onClose={() => setLexiconOpen(false)}
+                              />
+                            )}
+                            {tuckOpen && project && (
+                              <TuckBoxDialog
+                                project={project}
+                                initialSet={
+                                  selected?.kind === 'set'
+                                    ? project.sets[selected.index]?.name
+                                    : undefined
+                                }
+                                onClose={() => setTuckOpen(false)}
                               />
                             )}
                             {promoOpen && project && (

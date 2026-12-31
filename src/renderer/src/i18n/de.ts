@@ -8129,5 +8129,45 @@ export const de: Record<MessageKey, string> = {
   'lexicon.copy': 'Als Text kopieren',
   'lexicon.copied': 'Kopiert',
   'lexicon.count': '{n} {n:Stelle|Stellen} zum Ansehen',
-  'lexicon.more': 'und {n} weitere'
+  'lexicon.more': 'und {n} weitere',
+  'tuck.menu': 'Schachtel für den Stapel…',
+  'tuck.menuHint':
+    'Eine Faltschachtel nach Maß der Karten eines Sets: drucken, schneiden, falten, kleben',
+  'tuck.title': 'Schachtel für den Stapel',
+  'tuck.noSets': 'Es gibt kein Set mit Komponenten für eine Schachtel.',
+  'tuck.set': 'Karten von',
+  'tuck.count': 'Wie viele Karten',
+  'tuck.countHint': 'Leer = alle Karten des Sets, mit ihren Kopien',
+  'tuck.thick': 'Dicke einer Karte (mm)',
+  'tuck.thickHint':
+    'Einen Stapel von zehn Karten messen und durch zehn teilen: etwa 0,3 mm für Karton, etwa 0,6 mit Hüllen',
+  'tuck.thick.plain': 'Karton',
+  'tuck.thick.sleeved': 'Mit Hüllen',
+  'tuck.slack': 'Zusätzliches Spiel (mm)',
+  'tuck.slackHint':
+    'Zu Breite, Höhe und Tiefe addiert, damit die Karten leicht hinein- und herausgehen',
+  'tuck.front': 'Auf der Vorderseite',
+  'tuck.back': 'Auf der Rückseite',
+  'tuck.face.card': 'Die erste Karte',
+  'tuck.face.back': 'Die Kartenrückseite',
+  'tuck.face.none': 'Nichts',
+  'tuck.face.title': 'Nur der Titel',
+  'tuck.titleText': 'Titel',
+  'tuck.note': 'Auf dem Boden',
+  'tuck.noteHint': 'Ein kurzer Text auf dem Boden der Schachtel',
+  'tuck.noteDefault': '{n} {n:Karte|Karten}',
+  'tuck.color': 'Farbe',
+  'tuck.ink': 'Schrift',
+  'tuck.sheet': 'Blatt',
+  'tuck.sheet.fit': 'So groß wie die Schachtel',
+  'tuck.folds': 'Falzlinien zeichnen',
+  'tuck.foldsHint': 'Gestrichelte Linien an den Falzen: sie bleiben auf der Schachtel sichtbar',
+  'tuck.size': 'Innen: {w} × {h} × {d} mm',
+  'tuck.flat': 'flach: {w} × {h} mm',
+  'tuck.tooLarge':
+    'Die Schachtel passt nicht auf dieses Blatt: ein größeres wählen oder „So groß wie die Schachtel“.',
+  'tuck.how':
+    'Mit 100 % drucken, ohne „an Seite anpassen“, auf Karton. Entlang der durchgezogenen Linie schneiden, an den gestrichelten falzen, die lange Lasche innen an die gegenüberliegende Seite kleben.',
+  'tuck.save': 'PDF speichern',
+  'tuck.saved': 'Gespeichert in {file}'
 }

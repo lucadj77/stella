@@ -442,6 +442,9 @@ export const webApi: Api = {
     await writeFile(file, data)
     return file
   },
+  saveTuckBox: async () => {
+    throw new MessageError(msg('web.desktopOnly'))
+  },
   saveCredits: async (text) => {
     const dir = join(projectFolder(), 'export')
     await mkdir(dir, { recursive: true })

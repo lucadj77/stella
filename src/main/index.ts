@@ -1352,6 +1352,21 @@ function registerIpc(): void {
     await writeFile(file, data)
     return file
   })
+  ipcMain.handle('tuckbox:save', async (_, html: string, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    const dir = join(folder, 'export')
+    await mkdir(dir, { recursive: true })
+    const base = `${
+      String(name)
+        .replace(/[\\/:*?"<>|]/g, ' ')
+        .trim() || 'deck'
+    } box`
+    let file = join(dir, `${base}.pdf`)
+    for (let n = 2; existsSync(file); n++) file = join(dir, `${base} ${n}.pdf`)
+    await writeFile(file, await htmlToPdf(html))
+    return file
+  })
   ipcMain.handle('library:save-credits', async (_, text: string) => {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))

@@ -8024,5 +8024,46 @@ export const it: Record<MessageKey, string> = {
   'lexicon.copy': 'Copia come testo',
   'lexicon.copied': 'Copiato',
   'lexicon.count': '{n} {n:cosa|cose} da guardare',
-  'lexicon.more': 'e {n} in più'
+  'lexicon.more': 'e {n} in più',
+  'tuck.menu': 'Scatola per il mazzo…',
+  'tuck.menuHint':
+    'Una scatola a misura delle carte di un set, da stampare, tagliare, piegare e incollare',
+  'tuck.title': 'Scatola per il mazzo',
+  'tuck.noSets': 'Non c’è nessun set con componenti da mettere in una scatola.',
+  'tuck.set': 'Carte di',
+  'tuck.count': 'Quante carte',
+  'tuck.countHint': 'Vuoto = tutte le carte del set, con le loro copie',
+  'tuck.thick': 'Spessore di una carta (mm)',
+  'tuck.thickHint':
+    'Misura una pila di dieci carte e dividi per dieci: circa 0,3 mm il cartoncino, circa 0,6 con le bustine',
+  'tuck.thick.plain': 'Cartoncino',
+  'tuck.thick.sleeved': 'Con bustine',
+  'tuck.slack': 'Gioco in più (mm)',
+  'tuck.slackHint':
+    'Aggiunto a larghezza, altezza e profondità, perché le carte entrino ed escano bene',
+  'tuck.front': 'Sul davanti',
+  'tuck.back': 'Sul dietro',
+  'tuck.face.card': 'La prima carta',
+  'tuck.face.back': 'Il retro delle carte',
+  'tuck.face.none': 'Niente',
+  'tuck.face.title': 'Solo il titolo',
+  'tuck.titleText': 'Titolo',
+  'tuck.note': 'Sul fondo',
+  'tuck.noteHint': 'Una scritta breve sul fondo della scatola',
+  'tuck.noteDefault': '{n} {n:carta|carte}',
+  'tuck.color': 'Colore',
+  'tuck.ink': 'Scritte',
+  'tuck.sheet': 'Foglio',
+  'tuck.sheet.fit': 'Grande quanto la scatola',
+  'tuck.folds': 'Disegna le pieghe',
+  'tuck.foldsHint':
+    'Linee tratteggiate dove il cartoncino si piega: restano visibili sulla scatola',
+  'tuck.size': 'Dentro: {w} × {h} × {d} mm',
+  'tuck.flat': 'stesa: {w} × {h} mm',
+  'tuck.tooLarge':
+    'La scatola non entra in questo foglio: scegline uno più grande, oppure «Grande quanto la scatola».',
+  'tuck.how':
+    'Stampa al 100%, senza «adatta alla pagina», su cartoncino. Taglia lungo la linea continua, piega lungo quelle tratteggiate, incolla la linguetta lunga dentro il lato opposto.',
+  'tuck.save': 'Salva il PDF',
+  'tuck.saved': 'Salvata in {file}'
 }

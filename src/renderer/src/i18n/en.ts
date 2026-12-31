@@ -7929,7 +7929,45 @@ export const en = {
   'lexicon.copy': 'Copy as text',
   'lexicon.copied': 'Copied',
   'lexicon.count': '{n} {n:thing|things} to look at',
-  'lexicon.more': 'and {n} more'
+  'lexicon.more': 'and {n} more',
+  'tuck.menu': 'Deck box…',
+  'tuck.menuHint': 'A tuck box sized on the cards of a set, to print, cut, fold and glue',
+  'tuck.title': 'Deck box',
+  'tuck.noSets': 'There is no set with components to put in a box.',
+  'tuck.set': 'Cards of',
+  'tuck.count': 'How many cards',
+  'tuck.countHint': 'Empty = all the cards of the set, with their copies',
+  'tuck.thick': 'Thickness of one card (mm)',
+  'tuck.thickHint':
+    'Measure a pile of ten cards and divide by ten: about 0.3 mm for card stock, about 0.6 with sleeves',
+  'tuck.thick.plain': 'Card stock',
+  'tuck.thick.sleeved': 'With sleeves',
+  'tuck.slack': 'Extra room (mm)',
+  'tuck.slackHint': 'Added to width, height and depth, so the cards go in and out easily',
+  'tuck.front': 'On the front',
+  'tuck.back': 'On the back',
+  'tuck.face.card': 'The first card',
+  'tuck.face.back': 'The back of the cards',
+  'tuck.face.none': 'Nothing',
+  'tuck.face.title': 'Only the title',
+  'tuck.titleText': 'Title',
+  'tuck.note': 'On the bottom',
+  'tuck.noteHint': 'A short text on the bottom of the box',
+  'tuck.noteDefault': '{n} {n:card|cards}',
+  'tuck.color': 'Colour',
+  'tuck.ink': 'Text',
+  'tuck.sheet': 'Sheet',
+  'tuck.sheet.fit': 'As large as the box',
+  'tuck.folds': 'Draw the fold lines',
+  'tuck.foldsHint': 'Dashed lines where the card folds: they stay visible on the box',
+  'tuck.size': 'Inside: {w} × {h} × {d} mm',
+  'tuck.flat': 'flat: {w} × {h} mm',
+  'tuck.tooLarge':
+    'The box does not fit on this sheet: choose a larger one, or “As large as the box”.',
+  'tuck.how':
+    'Print at 100%, without “fit to page”, on card stock. Cut along the solid line, fold along the dashed ones, glue the long flap inside the opposite side.',
+  'tuck.save': 'Save the PDF',
+  'tuck.saved': 'Saved in {file}'
 }
 
 export type MessageKey = keyof typeof en
