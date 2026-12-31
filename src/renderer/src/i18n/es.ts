@@ -7774,5 +7774,17 @@ export const es: Record<MessageKey, string> = {
   'docContents.empty': 'Contenido de la caja: todavía no hay componentes que contar',
   'docContents.badLine':
     'Contenido de la caja: no entiendo «{line}». Escribe «Set = texto», «hide: Set» o «sizes: yes»',
-  'docContents.unknownSet': 'Contenido de la caja: no hay ningún set llamado «{name}»'
+  'docContents.unknownSet': 'Contenido de la caja: no hay ningún set llamado «{name}»',
+  'files.changedOutside':
+    '{n} {n:archivo del proyecto ha cambiado|archivos del proyecto han cambiado} fuera de Stella: {files}.',
+  'files.changedClean':
+    'Recarga para ver los cambios: mientras no lo hagas, guardar aquí los sobrescribe.',
+  'files.changedDirty':
+    'Tienes cambios sin guardar: al recargar los pierdes, al guardar sobrescribes lo que cambió fuera. Decide cuáles conservar.',
+  'elsewhere.host':
+    'Este proyecto también está abierto en el ordenador {host}{user}. Si los dos guardáis el mismo archivo, gana el último que guarda: poneos de acuerdo sobre quién trabaja en qué.',
+  'elsewhere.hostDirty':
+    'Este proyecto también está abierto en el ordenador {host}{user}, con cambios aún sin guardar. Si los dos guardáis el mismo archivo, gana el último que guarda: poneos de acuerdo sobre quién trabaja en qué.',
+  'elsewhere.window':
+    'Este proyecto también está abierto en otra ventana de Stella en este ordenador. Si las dos guardan el mismo archivo, gana la última que guarda.'
 }

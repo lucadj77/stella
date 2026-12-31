@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import type { Api } from '../shared/api'
+import type { Api, OpenElsewhere } from '../shared/api'
 
 const api: Api = {
   isWeb: false,
@@ -83,6 +83,16 @@ const api: Api = {
     const listener = (): void => cb()
     ipcRenderer.on('project:data-changed', listener)
     return () => ipcRenderer.removeListener('project:data-changed', listener)
+  },
+  onProjectFilesChanged: (cb) => {
+    const listener = (_: unknown, files: string[]): void => cb(files)
+    ipcRenderer.on('project:files-changed', listener)
+    return () => ipcRenderer.removeListener('project:files-changed', listener)
+  },
+  onOpenElsewhere: (cb) => {
+    const listener = (_: unknown, other: OpenElsewhere | null): void => cb(other)
+    ipcRenderer.on('project:open-elsewhere', listener)
+    return () => ipcRenderer.removeListener('project:open-elsewhere', listener)
   },
   setUiZoom: (factor) => webFrame.setZoomFactor(factor),
   setTheme: (theme) => ipcRenderer.send('theme:set', theme),

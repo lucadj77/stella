@@ -7837,5 +7837,17 @@ export const de: Record<MessageKey, string> = {
   'docContents.empty': 'Inhalt der Schachtel: noch keine Komponente zu zählen',
   'docContents.badLine':
     'Inhalt der Schachtel: „{line}“ verstehe ich nicht. Schreib „Set = Text“, „hide: Set“ oder „sizes: yes“',
-  'docContents.unknownSet': 'Inhalt der Schachtel: Es gibt kein Set mit dem Namen „{name}“'
+  'docContents.unknownSet': 'Inhalt der Schachtel: Es gibt kein Set mit dem Namen „{name}“',
+  'files.changedOutside':
+    '{n} {n:Datei des Projekts wurde|Dateien des Projekts wurden} außerhalb von Stella geändert: {files}.',
+  'files.changedClean':
+    'Lade neu, um die Änderungen zu sehen: Solange du es nicht tust, überschreibt Speichern hier sie.',
+  'files.changedDirty':
+    'Du hast ungespeicherte Änderungen: Neuladen verwirft sie, Speichern überschreibt, was außerhalb geändert wurde. Entscheide, welche du behältst.',
+  'elsewhere.host':
+    'Dieses Projekt ist auch auf dem Computer {host}{user} geöffnet. Wenn ihr beide dieselbe Datei speichert, gewinnt, wer zuletzt speichert: Sprecht ab, wer woran arbeitet.',
+  'elsewhere.hostDirty':
+    'Dieses Projekt ist auch auf dem Computer {host}{user} geöffnet, mit noch nicht gespeicherten Änderungen. Wenn ihr beide dieselbe Datei speichert, gewinnt, wer zuletzt speichert: Sprecht ab, wer woran arbeitet.',
+  'elsewhere.window':
+    'Dieses Projekt ist auch in einem anderen Stella-Fenster auf diesem Computer geöffnet. Wenn beide dieselbe Datei speichern, gewinnt das zuletzt speichernde.'
 }

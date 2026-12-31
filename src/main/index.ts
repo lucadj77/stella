@@ -67,7 +67,7 @@ import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project
 import { startTableHost, type TableHost } from './table/hostServer'
 import { hasCloudflared, openPublicTunnel, type Tunnel } from './table/tunnel'
 import { guestPage, openRelay, relayUrl } from './table/relay'
-import { networkInterfaces } from 'os'
+import { hostname, networkInterfaces } from 'os'
 import type {
   NetAsk,
   NetGame,
@@ -97,6 +97,12 @@ import { prepareExample } from './project/example'
 import type { ExampleKind } from '../shared/example'
 import { saveData, type DataChanges } from './project/save'
 import { markDataWritten, stopWatchingData, watchDataFile } from './project/watchData'
+import {
+  ownWrite,
+  stopWatchingProject,
+  watchProjectFiles,
+  writesProject
+} from './project/watchProject'
 import { copyProject, moveProject } from './project/relocate'
 import { inspectDataFile } from './project/inspect'
 import { closeGuideWindow, isGuideWindow, openGuideWindow } from './guideWindow'
@@ -126,7 +132,8 @@ import type {
   Theme,
   TtcImportOptions,
   NandeckImportOptions,
-  DextrousImportOptions
+  DextrousImportOptions,
+  OpenElsewhere
 } from '../shared/api'
 import type { PrintedState } from '../shared/project'
 import { defaultTarget, importTtc } from './import/ttc'
@@ -192,6 +199,7 @@ import {
   APP_STATE_HEARTBEAT,
   clearAppState,
   endAgent,
+  otherApp,
   readAgentLock,
   writeAppState
 } from './project/agentLock'
@@ -216,7 +224,34 @@ let stateDirty = false
  * condiviso) il processo non si può controllare e conta solo quanto è recente il file
  */
 async function touchAppState(): Promise<void> {
-  if (stateFolder) await writeAppState(stateFolder, stateDirty)
+  if (!stateFolder) return
+  // prima di riscrivere il proprio stato: se il file è di un'altra Stella, il progetto è aperto
+  // anche lì (le due si alternano nello scriverlo, quindi ognuna vede l'altra)
+  await tellOpenElsewhere(stateFolder)
+  await writeAppState(stateFolder, stateDirty)
+}
+
+/** Ultimo avviso «aperto anche altrove» mandato alla finestra, per mandare solo i cambiamenti */
+let elsewhereJson = 'null'
+/** Quando si è vista l'ultima volta l'altra Stella: sparisce se non riscrive il file per un po' */
+let elsewhereSeen = 0
+
+async function tellOpenElsewhere(folder: string): Promise<void> {
+  const other = await otherApp(folder).catch(() => null)
+  if (other) elsewhereSeen = Date.now()
+  // l'altra può aver scritto subito prima di noi o subito dopo: vale per due giri
+  else if (Date.now() - elsewhereSeen < APP_STATE_HEARTBEAT * 2.5) return
+  const told: OpenElsewhere | null = other
+    ? {
+        host: other.host && other.host !== hostname() ? other.host : '',
+        ...(other.user ? { user: other.user } : {}),
+        dirty: other.dirty
+      }
+    : null
+  const json = JSON.stringify(told)
+  if (json === elsewhereJson) return
+  elsewhereJson = json
+  for (const w of BrowserWindow.getAllWindows()) w.webContents.send('project:open-elsewhere', told)
 }
 
 async function pollAgentLock(): Promise<void> {
@@ -415,6 +450,13 @@ async function backupState(): Promise<BackupState> {
 }
 
 function registerIpc(): void {
+  // i comandi che scrivono nel progetto: i loro cambi ai file non sono di qualcun altro
+  const handle = ipcMain.handle.bind(ipcMain)
+  ipcMain.handle = (channel, listener) =>
+    handle(
+      channel,
+      writesProject(channel) ? (...args) => ownWrite(() => listener(...args)) : listener
+    )
   ipcMain.handle('project:choose-folder', async () => {
     // si parte dalla cartella dei progetti nuovi (Documenti/Stella), se c'è
     const projects = join(app.getPath('documents'), 'Stella')
@@ -440,6 +482,14 @@ function registerIpc(): void {
     await watchDataFile(join(folder, project.file.dataFile), () => {
       if (!sender.isDestroyed()) sender.send('project:data-changed')
     })
+    // lo stesso per template, documenti, note, tavoli e file del progetto
+    await watchProjectFiles(folder, (files) => {
+      if (!sender.isDestroyed()) sender.send('project:files-changed', files)
+    })
+    // qualcun altro ha già questo progetto aperto? (prima che lo stato di questa app copra il suo)
+    elsewhereJson = ''
+    elsewhereSeen = 0
+    await tellOpenElsewhere(folder)
     // il backup automatico non ritarda l'apertura, e un errore non la impedisce
     readBackupSettings(backupSettingsFile())
       .then(async (settings) => {
@@ -457,6 +507,7 @@ function registerIpc(): void {
   const moveOpenProject = async (from: string, to: string, sameFolder = false): Promise<void> => {
     // la cartella si libera: niente sorveglianza del file dati e niente file di stato
     stopWatchingData()
+    stopWatchingProject()
     if (stateFolder === from) clearAppState(from)
     if (sameFolder) {
       // cambiano solo maiuscole e minuscole: un passaggio per un nome provvisorio

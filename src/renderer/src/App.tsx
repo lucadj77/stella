@@ -289,7 +289,7 @@ import { menuEntries, type CommandEntry } from './shell/searchEntries'
 import CommandSearch from './components/CommandSearch'
 import type { EditorChange } from './editor/TemplateEditor'
 import { LENGTH_UNITS, type LengthUnit } from '../../shared/model/units'
-import type { AgentLock, Theme } from '../../shared/api'
+import type { AgentLock, OpenElsewhere, Theme } from '../../shared/api'
 import SetView from './set/SetView'
 
 // finestre usate di rado: si caricano la prima volta che si aprono (la versione web parte prima)
@@ -788,6 +788,26 @@ function App(): React.JSX.Element {
   const [fileDirty, setFileDirty] = useState(false)
   /** Il file dati è cambiato fuori da Stella e non si è ancora riletto */
   const [dataChanged, setDataChanged] = useState(false)
+  /** File del progetto cambiati fuori da Stella (un'altra persona sulla cartella condivisa) */
+  const [filesChanged, setFilesChanged] = useState<string[]>([])
+  /** Un'altra Stella ha lo stesso progetto aperto */
+  const [elsewhere, setElsewhere] = useState<OpenElsewhere | null>(null)
+  const [elsewhereClosed, setElsewhereClosed] = useState(false)
+  useEffect(
+    () =>
+      window.api.onProjectFilesChanged((files) =>
+        setFilesChanged((old) => [...new Set([...old, ...files])].sort())
+      ),
+    []
+  )
+  useEffect(
+    () =>
+      window.api.onOpenElsewhere((other) => {
+        setElsewhere(other)
+        if (!other) setElsewhereClosed(false)
+      }),
+    []
+  )
   // avvisi del caricamento chiusi con ×: valgono finché il progetto non si ricarica, che dà
   // un elenco di avvisi nuovo
   const [closedWarnings, setClosedWarnings] = useState<{ of: unknown; idx: number[] }>({
@@ -5328,6 +5348,56 @@ function App(): React.JSX.Element {
                                 </button>
                                 <button onClick={() => setDataChanged(false)}>
                                   {t('data.ignore')}
+                                </button>
+                              </div>
+                            )}
+                            {project && filesChanged.length > 0 && (
+                              <div className="banner warning data-changed">
+                                <span>
+                                  {t('files.changedOutside', {
+                                    n: filesChanged.length,
+                                    files:
+                                      filesChanged.slice(0, 4).join(', ') +
+                                      (filesChanged.length > 4 ? '…' : '')
+                                  })}{' '}
+                                  {t(anyDirty ? 'files.changedDirty' : 'files.changedClean')}
+                                </span>
+                                <button
+                                  onClick={async () => {
+                                    if (!(await discardOk())) return
+                                    setFilesChanged([])
+                                    void load(project.folder)
+                                  }}
+                                >
+                                  {t('app.reload')}
+                                </button>
+                                <button onClick={() => setFilesChanged([])}>
+                                  {t('data.ignore')}
+                                </button>
+                              </div>
+                            )}
+                            {project && elsewhere && !elsewhereClosed && (
+                              <div className="banner warning closable open-elsewhere">
+                                <span>
+                                  {t(
+                                    elsewhere.host
+                                      ? elsewhere.dirty
+                                        ? 'elsewhere.hostDirty'
+                                        : 'elsewhere.host'
+                                      : 'elsewhere.window',
+                                    {
+                                      host: elsewhere.host,
+                                      user: elsewhere.user ? ` (${elsewhere.user})` : ''
+                                    }
+                                  )}
+                                </span>
+                                <button
+                                  className="banner-close"
+                                  title={t('dialog.close')}
+                                  aria-label={t('dialog.close')}
+                                  onClick={() => setElsewhereClosed(true)}
+                                >
+                                  ✕
                                 </button>
                               </div>
                             )}

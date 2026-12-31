@@ -1,6 +1,6 @@
 import { readFileSync, rmSync } from 'fs'
 import { readFile, rm, writeFile } from 'fs/promises'
-import { hostname } from 'os'
+import { hostname, userInfo } from 'os'
 import { join } from 'path'
 import type { AgentLock } from '../../shared/api'
 
@@ -19,6 +19,16 @@ export interface AppState {
   host?: string
   /** Quando lo stato è stato scritto l'ultima volta (ms); l'app lo riscrive a intervalli */
   at?: number
+  /** Chi usa quel computer, per dirlo a chi apre lo stesso progetto da un altro */
+  user?: string
+}
+
+const userName = (): string => {
+  try {
+    return userInfo().username
+  } catch {
+    return ''
+  }
 }
 
 /** Ogni quanto l'app riscrive il suo stato */
@@ -59,8 +69,26 @@ export async function readAppState(folder: string): Promise<AppState | null> {
 }
 
 export async function writeAppState(folder: string, dirty: boolean): Promise<void> {
-  const state: AppState = { pid: process.pid, dirty, host: hostname(), at: Date.now() }
+  const user = userName()
+  const state: AppState = {
+    pid: process.pid,
+    dirty,
+    host: hostname(),
+    at: Date.now(),
+    ...(user ? { user } : {})
+  }
   await writeFile(join(folder, APP_STATE_FILE), JSON.stringify(state) + '\n')
+}
+
+/**
+ * Un'altra Stella che ha lo stesso progetto aperto adesso, su questo computer o su un altro (la
+ * cartella è condivisa): null se il file di stato è di questa app, vecchio o di un'app chiusa
+ */
+export async function otherApp(folder: string): Promise<AppState | null> {
+  const state = await readAppState(folder)
+  if (!state) return null
+  const mine = state.pid === process.pid && (!state.host || state.host === hostname())
+  return mine ? null : state
 }
 
 /** Toglie lo stato solo se è di questa app: un'altra finestra potrebbe avere lo stesso progetto */

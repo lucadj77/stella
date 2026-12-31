@@ -329,6 +329,8 @@ export const webApi: Api = {
     return inspectDataFile(join(projectFolder(), project.file.dataFile))
   },
   onDataFileChanged: () => () => undefined,
+  onProjectFilesChanged: () => () => undefined,
+  onOpenElsewhere: () => () => undefined,
   // l'ingrandimento è quello del browser (Ctrl + e Ctrl −)
   setUiZoom: () => undefined,
   setTheme: () => undefined,

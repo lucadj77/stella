@@ -12,6 +12,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **A game at a real table.** In the **Playtest** area, **Note a game at a real table…** records a game played with the printed prototype: date, length, players and points, who went first, the goal of the session and your notes on what worked, what did not and the changes to try. It becomes a playtest like the others, with the data changes since the previous game, and joins **Compare games** when you choose its Stella game table.
 - **Contents of the box in documents.** **+ Add › Contents of the box** inserts the list of the components counted from the sets of the project, one line per set with the sum of its copies. It updates by itself when rows or copies change; in the code (` ```components `) you can change the words of a line, hide a set or add the sizes.
+- **Working with others on a shared folder.** With the project in a shared folder (Google Drive, Dropbox, a network disk), Stella now tells you when another Stella has the same project open, on which computer, and when templates, documents, notes, game tables or the project file change on the disk while you work, with **Reload** to take the changes. Before, only the data file was watched and the last one to save silently won.
 
 #### Changed
 
@@ -27,6 +28,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Una partita al tavolo vero.** Nell'area **Playtest**, **Annota una partita al tavolo vero…** registra una partita giocata col prototipo stampato: data, durata, giocatori e punti, chi ha cominciato, l'obiettivo della sessione e i tuoi appunti su che cosa ha funzionato, che cosa no e le modifiche da provare. Diventa un playtest come gli altri, con i cambi ai dati dalla partita precedente, ed entra in **Confronta le partite** quando scegli il suo tavolo di Stella.
 - **Contenuto della scatola nei documenti.** **+ Aggiungi › Contenuto della scatola** inserisce l'elenco dei componenti contato dai set del progetto, una riga per set con la somma delle sue copie. Si aggiorna da solo quando cambiano righe o copie; nel codice (` ```components `) puoi cambiare le parole di una riga, nascondere un set o aggiungere le misure.
+- **Lavorare in più persone su una cartella condivisa.** Con il progetto in una cartella condivisa (Google Drive, Dropbox, un disco di rete), Stella ora avvisa quando un'altra Stella ha lo stesso progetto aperto, e su quale computer, e quando template, documenti, note, tavoli di gioco o il file del progetto cambiano sul disco mentre lavori, con **Ricarica** per prendere le modifiche. Prima era sorvegliato solo il file dati e vinceva in silenzio l'ultimo che salvava.
 
 #### Cambiato
 

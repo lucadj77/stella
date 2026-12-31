@@ -7734,5 +7734,17 @@ export const it: Record<MessageKey, string> = {
   'docContents.empty': 'Contenuto della scatola: ancora nessun componente da contare',
   'docContents.badLine':
     'Contenuto della scatola: non capisco «{line}». Scrivi «Set = testo», «hide: Set» o «sizes: yes»',
-  'docContents.unknownSet': "Contenuto della scatola: non c'è un set che si chiama «{name}»"
+  'docContents.unknownSet': "Contenuto della scatola: non c'è un set che si chiama «{name}»",
+  'files.changedOutside':
+    '{n} {n:file del progetto è cambiato|file del progetto sono cambiati} fuori da Stella: {files}.',
+  'files.changedClean':
+    'Ricarica per vedere le modifiche: finché non lo fai, salvare qui le copre.',
+  'files.changedDirty':
+    'Hai modifiche non salvate: ricaricando le perdi, salvando copri quello che è cambiato fuori. Decidi quali tenere.',
+  'elsewhere.host':
+    "Questo progetto è aperto anche sul computer {host}{user}. Se salvate tutti e due lo stesso file vince l'ultimo che salva: mettetevi d'accordo su chi lavora a che cosa.",
+  'elsewhere.hostDirty':
+    "Questo progetto è aperto anche sul computer {host}{user}, con modifiche non ancora salvate. Se salvate tutti e due lo stesso file vince l'ultimo che salva: mettetevi d'accordo su chi lavora a che cosa.",
+  'elsewhere.window':
+    "Questo progetto è aperto anche in un'altra finestra di Stella su questo computer. Se tutte e due salvano lo stesso file vince l'ultima che salva."
 }

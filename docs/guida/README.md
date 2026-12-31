@@ -1845,6 +1845,15 @@ Esempio/
 
 Il progetto è autonomo: copiando la cartella su un altro computer si vede uguale, a parte i font installati solo sul primo. I dettagli del formato sono in [docs/formato.md](../formato.md).
 
+### 18.1 Lavorare in più persone su una cartella condivisa
+
+Un progetto è una cartella: tenuto in una cartella condivisa (Google Drive, Dropbox, un disco di rete) lo possono aprire più persone. Stella non unisce il lavoro di due persone sullo stesso file, quindi lavorate a turno, o mettetevi d'accordo su chi lavora a che cosa. Due avvisi aiutano:
+
+- **Il progetto è aperto altrove.** Quando un'altra Stella ha lo stesso progetto aperto, su un altro computer o in un'altra finestra, un avviso dice su quale computer e se ha modifiche non salvate. Sparisce un minuto o due dopo che l'altra ha chiuso il progetto.
+- **File cambiati fuori da Stella.** Quando un template, un documento, una nota, un tavolo di gioco o il file del progetto cambiano sul disco mentre hai il progetto aperto (l'altra persona ha salvato, e la cartella condivisa ti ha portato il file), un avviso elenca i file e propone **Ricarica**. Finché non ricarichi, salvare qui copre quelle modifiche. Il file dati ha il suo avviso, descritto nel [capitolo 5](#5-dati-e-set).
+
+Tutti e due gli avvisi dipendono da quanto in fretta la cartella condivisa copia i file fra i computer: con una connessione lenta arrivano in ritardo.
+
 ## 19. Scorciatoie da tastiera
 
 Ogni scorciatoia è scritta prima con il tasto ⌘ del Mac e poi, dopo la barra, con Ctrl per Windows e Linux.

@@ -7839,5 +7839,17 @@ export const fr: Record<MessageKey, string> = {
   'docContents.empty': "Contenu de la boîte : aucun composant à compter pour l'instant",
   'docContents.badLine':
     'Contenu de la boîte : je ne comprends pas « {line} ». Écrivez « Set = texte », « hide: Set » ou « sizes: yes »',
-  'docContents.unknownSet': "Contenu de la boîte : il n'y a pas de set appelé « {name} »"
+  'docContents.unknownSet': "Contenu de la boîte : il n'y a pas de set appelé « {name} »",
+  'files.changedOutside':
+    '{n} {n:fichier du projet a changé|fichiers du projet ont changé} en dehors de Stella : {files}.',
+  'files.changedClean':
+    'Rechargez pour voir les modifications : tant que vous ne le faites pas, enregistrer ici les écrase.',
+  'files.changedDirty':
+    'Vous avez des modifications non enregistrées : recharger les perd, enregistrer écrase ce qui a changé ailleurs. Décidez lesquelles garder.',
+  'elsewhere.host':
+    "Ce projet est aussi ouvert sur l'ordinateur {host}{user}. Si vous enregistrez tous les deux le même fichier, le dernier gagne : mettez-vous d'accord sur qui travaille sur quoi.",
+  'elsewhere.hostDirty':
+    "Ce projet est aussi ouvert sur l'ordinateur {host}{user}, avec des modifications pas encore enregistrées. Si vous enregistrez tous les deux le même fichier, le dernier gagne : mettez-vous d'accord sur qui travaille sur quoi.",
+  'elsewhere.window':
+    'Ce projet est aussi ouvert dans une autre fenêtre de Stella sur cet ordinateur. Si les deux enregistrent le même fichier, la dernière gagne.'
 }

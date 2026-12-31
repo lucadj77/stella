@@ -1845,6 +1845,15 @@ Example/
 
 A project is self-contained: copying the folder to another computer gives the same result, except for fonts installed only on the first one. The format is described in [docs/format.md](../format.md).
 
+### 18.1 Working with others on a shared folder
+
+A project is a folder: kept in a shared folder (Google Drive, Dropbox, a network disk) it can be opened by more than one person. Stella does not merge the work of two people on the same file, so take turns, or agree on who works on what. Two notices help:
+
+- **The project is open elsewhere.** When another Stella has the same project open, on another computer or in another window, a notice says on which computer and whether it has unsaved changes. It disappears a minute or two after the other one closes the project.
+- **Files changed outside Stella.** When a template, a document, a note, a game table or the project file changes on the disk while you have the project open (the other person saved, and the shared folder brought the file to you), a notice lists the files and offers **Reload**. Until you reload, saving here writes over those changes. The data file has its own notice, described in [Chapter 5](#5-data-and-sets).
+
+Both notices depend on how quickly the shared folder copies the files between the computers: with a slow connection they arrive late.
+
 ## 19. Keyboard shortcuts
 
 Every shortcut is written first with the Mac ⌘ key and then, after the slash, with Ctrl for Windows and Linux.

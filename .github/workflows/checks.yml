@@ -51,6 +51,8 @@ jobs:
         run: xvfb-run -a node scripts/e2e/document.mjs
       - name: Prova del playtest al tavolo vero
         run: xvfb-run -a node scripts/e2e/playtest.mjs
+      - name: Prova del lavoro su una cartella condivisa
+        run: xvfb-run -a node scripts/e2e/shared.mjs
       - name: Prova del tavolo di gioco
         run: xvfb-run -a node scripts/e2e/table.mjs
       # la prima carta disegnata dal comando stella, che ha bisogno dell'app compilata

@@ -56,6 +56,14 @@ export interface AgentLock {
   since: string
   note?: string
 }
+/** Un'altra Stella che ha aperto lo stesso progetto */
+export interface OpenElsewhere {
+  /** Il nome del computer; vuoto se è un'altra finestra su questo */
+  host: string
+  user?: string
+  /** Ha modifiche non salvate */
+  dirty: boolean
+}
 import type {
   ExportContext,
   ExportJob,
@@ -484,6 +492,14 @@ export interface Api {
   chooseImportFile(): Promise<{ file: string; sheets: Sheet[] } | null>
   /** Chiamato quando il file dati cambia fuori da Stella; nel browser non arriva mai */
   onDataFileChanged(cb: () => void): () => void
+  /**
+   * Chiamato quando template, documenti, note, tavoli o il file del progetto cambiano fuori da
+   * Stella (un'altra persona sulla stessa cartella condivisa): i percorsi cambiati, dalla cartella
+   * del progetto. Nel browser non arriva mai
+   */
+  onProjectFilesChanged(cb: (files: string[]) => void): () => void
+  /** Chiamato quando un'altra Stella ha lo stesso progetto aperto, o quando non lo ha più (null) */
+  onOpenElsewhere(cb: (other: OpenElsewhere | null) => void): () => void
   /** Ingrandimento di tutta l'interfaccia, 1 = 100% */
   setUiZoom(factor: number): void
   /** Tema chiaro, scuro o quello del sistema: vale anche per menu e controlli nativi */

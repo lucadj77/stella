@@ -7644,7 +7644,17 @@ export const en = {
   'docContents.empty': 'Contents of the box: no component to count yet',
   'docContents.badLine':
     'Contents of the box: I do not understand “{line}”. Write “Set = text”, “hide: Set” or “sizes: yes”',
-  'docContents.unknownSet': 'Contents of the box: there is no set called “{name}”'
+  'docContents.unknownSet': 'Contents of the box: there is no set called “{name}”',
+  'files.changedOutside': '{n} {n:file|files} of the project changed outside Stella: {files}.',
+  'files.changedClean': 'Reload to see the changes: until you do, saving here writes over them.',
+  'files.changedDirty':
+    'You have unsaved changes: reloading loses them, saving writes over what changed outside. Decide which ones to keep.',
+  'elsewhere.host':
+    'This project is also open on the computer {host}{user}. If you both save the same file, the last one to save wins: agree on who works on what.',
+  'elsewhere.hostDirty':
+    'This project is also open on the computer {host}{user}, with changes not saved yet. If you both save the same file, the last one to save wins: agree on who works on what.',
+  'elsewhere.window':
+    'This project is also open in another Stella window on this computer. If both save the same file, the last one to save wins.'
 }
 
 export type MessageKey = keyof typeof en
