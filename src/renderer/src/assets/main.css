@@ -19405,13 +19405,18 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
   gap: 18px;
-  width: min(1120px, 90vw);
+  /* quasi tutto lo schermo: l'immagine è ciò che conta */
+  width: min(2200px, 95vw);
   align-items: start;
 }
 .promo-side {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  /* le scelte scorrono da sole: l'immagine e i pulsanti restano in vista */
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding-right: 4px;
 }
 .promo-side label {
   display: flex;
@@ -19440,7 +19445,7 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .promo-preview {
   display: block;
   width: 100%;
-  max-height: 62vh;
+  max-height: calc(100vh - 235px);
   margin: 0 auto;
   border-radius: 6px;
   background: #222;
@@ -19592,7 +19597,7 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .promo-shot {
   display: block;
   width: 100%;
-  max-height: 62vh;
+  max-height: calc(100vh - 235px);
   margin: 0 auto;
   border-radius: 6px;
   background: #222;
