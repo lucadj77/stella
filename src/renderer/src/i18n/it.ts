@@ -8254,5 +8254,22 @@ export const it: Record<MessageKey, string> = {
   'tuck.side.wallRight': 'bordo destro',
   'tuck.kind.hinged': 'Scatola automontante (coperchio unito, senza colla)',
   'tuck.howHinged':
-    "Taglia lungo il contorno e taglia le sei fessure corte nel fondo. Piega sulle linee tratteggiate. Alza le pareti davanti e dietro e piega le loro quattro orecchie lungo i fianchi. Ribalta ogni fianco sopra le orecchie e infila le sue due linguette nelle fessure: la scatola tiene senza colla. Per chiuderla, piega in giù le tre alette del coperchio e infilale dentro le pareti; piega all'indietro le due linguette ai lati dell'aletta davanti e infilale nelle fessure agli angoli davanti dei fianchi."
+    "Taglia lungo il contorno e taglia le sei fessure corte nel fondo. Piega sulle linee tratteggiate. Alza le pareti davanti e dietro e piega le loro quattro orecchie lungo i fianchi. Ribalta ogni fianco sopra le orecchie e infila le sue due linguette nelle fessure: la scatola tiene senza colla. Per chiuderla, piega in giù le tre alette del coperchio e infilale dentro le pareti; piega all'indietro le due linguette ai lati dell'aletta davanti e infilale nelle fessure agli angoli davanti dei fianchi.",
+  'tuck.books': 'Regolamenti nella scatola',
+  'tuck.booksHint':
+    'I documenti avanzati del progetto. Ognuno prende la misura della sua pagina, piegata come dici, e la metà di fogli rispetto alle pagine; la scatola cresce per farlo stare con le carte.',
+  'tuck.book.fold': 'Come è piegato',
+  'tuck.book.fold.0': 'Disteso',
+  'tuck.book.fold.1': 'Piegato a metà',
+  'tuck.book.fold.2': 'Piegato in quattro',
+  'tuck.book.size': '{w} × {h} mm, spesso {t} mm',
+  'tuck.paper': 'Spessore di un foglio (mm)',
+  'tuck.bg': 'Immagine di sfondo',
+  'tuck.bgHint':
+    "Un'immagine sotto i lati, stesa su più di uno: su tutto il pezzo, linguette comprese, oppure sui lati che scegli, presi insieme. Figure e scritte dei lati restano sopra.",
+  'tuck.bg.choose': 'Scegli…',
+  'tuck.bg.remove': 'Togli',
+  'tuck.bg.over': 'Si estende su',
+  'tuck.bg.all': 'Tutto il pezzo, linguette comprese',
+  'tuck.bg.sides': 'I lati che scelgo'
 }

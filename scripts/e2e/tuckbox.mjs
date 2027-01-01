@@ -7,6 +7,18 @@ import { join } from 'node:path'
 import { check, run, step, until } from './lib.mjs'
 
 await run(async ({ win, project }) => {
+  step('an advanced document, to put in the box as the rulebook')
+  await win.locator('.area-tabs button', { hasText: 'Documents' }).click()
+  await win.locator('[data-path=new-advanced-document]').first().click()
+  const adv = win.locator('.dialog').last()
+  await adv.locator('input').first().fill('Rulebook')
+  await adv.locator('button.primary').click()
+  check(
+    await until(() => win.getByText('Rulebook', { exact: false }).first().isVisible(), 15000),
+    'the document is in the project'
+  )
+  await win.locator('.area-tabs button', { hasText: 'Overview' }).click()
+
   step('open it from the Export menu')
   await win.locator('button', { hasText: /^▾$/ }).first().click()
   await win.getByText('Box or band…', { exact: true }).click()
@@ -154,6 +166,30 @@ await run(async ({ win, project }) => {
   await dialog.locator('[data-tuck=turn]').selectOption('0')
   await dialog.locator('[data-tuck=side-subtitle]').fill('')
   await dialog.locator('[data-tuck=side-title]').fill('')
+  // senza scritte: girare il lato deve girare anche la sola figura
+  await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000)
+  const alone = (await turnOf()).filter((x) => /rotate\(180 /.test(x)).length
+  await dialog.locator('[data-tuck=turn]').selectOption('180')
+  check(
+    await until(
+      async () => (await turnOf()).filter((x) => /rotate\(180 /.test(x)).length === alone + 1,
+      20000
+    ),
+    'a picture alone turns upside down'
+  )
+  await dialog.locator('[data-tuck=side]').selectOption('back')
+  const backTurned = (await turnOf()).filter((x) => /rotate\(90 /.test(x)).length
+  await dialog.locator('[data-tuck=turn]').selectOption('90')
+  check(
+    await until(
+      async () => (await turnOf()).filter((x) => /rotate\(90 /.test(x)).length === backTurned + 1,
+      20000
+    ),
+    'and an image of the project that fills the side turns too'
+  )
+  await dialog.locator('[data-tuck=turn]').selectOption('0')
+  await dialog.locator('[data-tuck=side]').selectOption('front')
+  await dialog.locator('[data-tuck=turn]').selectOption('0')
 
   step('the cards in piles side by side')
   const sizeNow = async () =>
@@ -172,6 +208,82 @@ await run(async ({ win, project }) => {
   const [pw2] = await sizeNow()
   check(pw2 > pw1, 'three piles: wider still')
   await dialog.locator('[data-tuck=arrange]').selectOption('stack')
+
+  step('its own font for the texts of a side')
+  await dialog.locator('[data-tuck=side]').selectOption('left')
+  const leftBefore = await preview
+    .locator('image')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('href')).join('|'))
+  await dialog.locator('[data-tuck=size-sideTitle]').fill('6')
+  await dialog.locator('[data-tuck=bold-sideTitle]').click()
+  check(
+    await until(
+      async () =>
+        (await preview.getAttribute('data-ready')) === 'yes' &&
+        (await preview
+          .locator('image')
+          .evaluateAll((els) => els.map((e) => e.getAttribute('href')).join('|'))) !== leftBefore,
+      20000
+    ),
+    'the side is drawn again with its own size and weight'
+  )
+
+  step('a background image over the whole piece, then over two sides')
+  await dialog.locator('[data-tuck=bg-choose]').click()
+  const bgTile = win.locator('.asset-tile:has(img)').first()
+  await bgTile.waitFor()
+  await bgTile.click()
+  check(
+    await until(
+      async () => (await preview.locator('[data-box=background] image').count()) === 1,
+      20000
+    ),
+    'the background is under the sides'
+  )
+  const clipOf = () => preview.locator('clipPath[id^=box-bg] path').first().getAttribute('d')
+  const whole = await clipOf()
+  check((whole ?? '').length > 200, 'cut on the outline of the box, flaps included')
+  await dialog.locator('[data-tuck=bg-over]').selectOption('sides')
+  await dialog.locator('[data-tuck-bg-side=front]').check()
+  await dialog.locator('[data-tuck-bg-side=left]').check()
+  check(
+    await until(async () => ((await clipOf()) ?? '').split('M').length - 1 === 2, 20000),
+    'then only on the two sides chosen, taken together'
+  )
+  await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000)
+  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-background.png') })
+  await dialog.locator('[data-tuck=bg-remove]').click()
+  check(
+    await until(async () => (await preview.locator('[data-box=background]').count()) === 0),
+    'and it can be removed'
+  )
+
+  step('the rulebook in the box')
+  const insideOf = async () =>
+    /Inside: ([\d.]+) × ([\d.]+) × ([\d.]+) mm/
+      .exec(await dialog.locator('[data-tuck=size]').innerText())
+      .slice(1)
+      .map(Number)
+  const [bw0, bh0, bd0] = await insideOf()
+  await dialog.locator('[data-tuck-book=Rulebook]').check()
+  const [bw1, bh1, bd1] = await insideOf()
+  check(
+    bw1 > bw0 && bh1 > bh0 && bd1 > bd0,
+    `flat, the box grows to its page: ${bw1}×${bh1}×${bd1}`
+  )
+  await dialog.locator('[data-tuck-fold=Rulebook]').selectOption('2')
+  const [bw2, bh2, bd2] = await insideOf()
+  check(
+    bw2 < bw1 && bh2 < bh1 && bd2 > bd1,
+    `folded in four it is smaller and thicker: ${bw2}×${bh2}×${bd2}`
+  )
+  check(
+    /mm thick/.test(await dialog.locator('[data-tuck-book-size=Rulebook]').innerText()),
+    'and the window says how much room it takes'
+  )
+  await dialog.locator('[data-tuck-book=Rulebook]').uncheck()
+  const [bw3, , bd3] = await insideOf()
+  check(bw3 === bw0 && bd3 === bd0, 'without it the box is as before')
 
   step('two sets in the same box')
   const one = await dialog.locator('[data-tuck=count]').getAttribute('placeholder')

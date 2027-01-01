@@ -24,7 +24,11 @@ import {
   type BoxNet
 } from '../../../shared/model/boxNets'
 import {
+  bookSize,
   boxContent,
+  DEFAULT_PAPER,
+  withBooks,
+  type BookSpec,
   newBoxSpec,
   type BoxArrange,
   type BoxSpec,
@@ -41,13 +45,16 @@ import {
 } from '../../../shared/model/boxSides'
 import { tileGrid, tileSvg, type Tiling } from '../../../shared/model/boxTiles'
 import {
+  backgroundArea,
   boxLayout,
   innerSize,
   tuckBox,
   tuckBoxSvg,
   BOX_SHEETS,
   NOTE_ROOM,
+  type BoxBackground,
   type BoxPicture,
+  type BoxRect,
   type BoxSheet
 } from '../../../shared/model/tuckBox'
 import { imageFace, textsFace, type BoxText } from '../../../shared/model/tuckBoxFaces'
@@ -217,7 +224,22 @@ export default function TuckBoxDialog({
     n: s.data ? countCards(s.data, copiesColumn(s)) : 0
   }))
   const content = boxContent(sizes, arrange, spec.piles ?? 2, spec.count)
-  const { cardW, cardH } = content
+  // i regolamenti: i documenti avanzati del progetto, una riga per pagina
+  const bookSets = useMemo(
+    () => withRows.filter((s) => isPageSet(s, templates)),
+    [withRows, templates]
+  )
+  const paper = spec.paper || DEFAULT_PAPER
+  const bookOf = (b: BookSpec): ReturnType<typeof bookSize> | null => {
+    const s = bookSets.find((x) => x.name === b.name)
+    const tpl = tplOf(s?.template)
+    return s?.data && tpl
+      ? bookSize(tpl.width, tpl.height, s.data.rows.length, b.fold, paper)
+      : null
+  }
+  const books = (spec.books ?? []).flatMap((b) => bookOf(b) ?? [])
+  const booked = withBooks(content.cardW, content.cardH, books)
+  const { cardW, cardH } = booked
   const oneW = Math.max(0, ...sizes.map((x) => x.w))
   const mixed = arrange !== 'sets' && sizes.some((x) => x.w !== oneW || x.h !== cardH)
   const [picking, setPicking] = useState<string | null>(null)
@@ -252,7 +274,8 @@ export default function TuckBoxDialog({
           slack: 0,
           slackW: spec.slackW,
           slackH: spec.slackH,
-          slackD: spec.slackD
+          // lo spessore dei regolamenti si aggiunge a quello delle carte
+          slackD: spec.slackD + booked.depth
         }
       : null
   const inner = input ? innerSize(input) : null
@@ -294,6 +317,42 @@ export default function TuckBoxDialog({
   const setSide = (patch: SideSpec): void => {
     setSpec((s) => withSide(s, sideId, patch))
     setSaved('')
+  }
+
+  // dove si stende lo sfondo, pezzo per pezzo
+  const bgTurn = spec.background?.turn ?? 0
+  const bgAreas: { piece: string; rect: BoxRect; clip: string }[] = []
+  if (spec.background?.src) {
+    const over = spec.background.over
+    const pieces = box
+      ? [
+          {
+            piece: 'tuck',
+            outline: box.cut,
+            w: box.width,
+            h: box.height,
+            panels: (Object.keys(box.panels) as (keyof typeof box.panels)[]).map((id) => ({
+              id: id as string,
+              rect: box.panels[id]
+            }))
+          }
+        ]
+      : nets.map((net) => ({
+          piece: net.name as string,
+          outline: net.cut,
+          w: net.width,
+          h: net.height,
+          panels: net.panels.map((q) => ({ id: `${net.name}.${q.key}`, rect: q.rect }))
+        }))
+    for (const q of pieces) {
+      const area = backgroundArea(over, q.outline, q.w, q.h, q.panels)
+      if (area) bgAreas.push({ piece: q.piece, ...area })
+    }
+  }
+  const bgOf = (piece: string): BoxBackground | undefined => {
+    const a = bgAreas.find((x) => x.piece === piece)
+    const pic = faces[`@bg-${piece}`]?.[0]
+    return a && pic ? { pic, rect: a.rect, clip: a.clip } : undefined
   }
 
   // ogni lato è uno o due piccoli template: la figura, e le scritte sopra o sulla figura
@@ -346,8 +405,9 @@ export default function TuckBoxDialog({
       if (hasText) {
         const words = (text: string, f: TextFormat): BoxText | null =>
           text ? { ...f, text, color: ink } : null
-        const a = words(title, isNoted(p.id) ? noteFormat : titleFormat)
-        const b = words(sub, noteFormat)
+        const own = spec.sides?.[p.id]
+        const a = words(title, own?.titleFormat ?? (isNoted(p.id) ? noteFormat : titleFormat))
+        const b = words(sub, own?.subtitleFormat ?? noteFormat)
         const th = above ? h * band : h
         out.push({
           ...where,
@@ -360,11 +420,30 @@ export default function TuckBoxDialog({
         })
       }
     }
+    // lo sfondo: un'immagine per pezzo, grande quanto la parte che copre
+    for (const a of bgAreas) {
+      const q = Math.abs(bgTurn) % 180 !== 0
+      const w = q ? a.rect.h : a.rect.w
+      const h = q ? a.rect.w : a.rect.h
+      out.push({
+        on: `@bg-${a.piece}`,
+        turn: bgTurn,
+        panel: `@bg-${a.piece}`,
+        key: `bg|${w}|${h}|${spec.background?.src}`,
+        template: imageFace(w, h, spec.background?.src ?? '', true),
+        side: 'front',
+        cover: true
+      })
+    }
     return out
   }
   // i template dei lati restano gli stessi finché non cambia ciò che mostrano
   const built = build()
-  const jobsKey = built.map((j) => `${j.panel}:${j.key}`).join('\n')
+  // il verso e la fascia fanno parte della chiave: girare un lato senza cambiare che cosa mostra
+  // deve comunque rifare il suo posto sul disegno
+  const jobsKey = built
+    .map((j) => `${j.panel}:${j.key}:${j.turn}:${j.from ?? ''}:${j.to ?? ''}`)
+    .join('\n')
   const [held, setHeld] = useState<{ key: string; jobs: Job[] }>({ key: '', jobs: [] })
   if (held.key !== jobsKey) setHeld({ key: jobsKey, jobs: built })
   const jobs = held.key === jobsKey ? held.jobs : built
@@ -487,6 +566,7 @@ export default function TuckBoxDialog({
       note: '',
       folds,
       faces,
+      background: bgOf('tuck'),
       notes: {
         glue: t('tuck.mark.glue'),
         glueEdge: t('tuck.mark.glueEdge'),
@@ -538,6 +618,7 @@ export default function TuckBoxDialog({
             ink,
             folds,
             faces,
+            background: bgOf(nets[net].name),
             glueNote: t('tuck.mark.glue'),
             pieceNote: nets.length > 1 ? t(`tuck.piece.${nets[net].name}` as 'tuck.piece.lid') : ''
           }),
@@ -558,6 +639,7 @@ export default function TuckBoxDialog({
             ink,
             folds,
             faces,
+            background: bgOf(net.name),
             glueNote: t('tuck.mark.glue'),
             pieceNote: many ? t(`tuck.piece.${net.name}` as 'tuck.piece.lid') : ''
           }),
@@ -725,6 +807,14 @@ export default function TuckBoxDialog({
             data-tuck="side-title"
             onChange={(e) => setSide({ title: e.target.value })}
           />
+          <FormatRow
+            value={
+              spec.sides?.[sideId]?.titleFormat ?? (isNoted(sideId) ? noteFormat : titleFormat)
+            }
+            fonts={fonts}
+            name="sideTitle"
+            onChange={(v) => setSide({ titleFormat: v })}
+          />
         </label>
         <label>
           {t('tuck.sideSubtitle')}
@@ -732,6 +822,12 @@ export default function TuckBoxDialog({
             value={side.subtitle}
             data-tuck="side-subtitle"
             onChange={(e) => setSide({ subtitle: e.target.value })}
+          />
+          <FormatRow
+            value={spec.sides?.[sideId]?.subtitleFormat ?? noteFormat}
+            fonts={fonts}
+            name="sideSubtitle"
+            onChange={(v) => setSide({ subtitleFormat: v })}
           />
         </label>
         {value.kind !== 'none' && hasText && (
@@ -825,10 +921,84 @@ export default function TuckBoxDialog({
               ))}
               {mixed && (
                 <span className="muted tuck-mixed" data-tuck="mixed">
-                  {t('tuck.mixed', { w: mm(oneW), h: mm(cardH) })}
+                  {t('tuck.mixed', { w: mm(oneW), h: mm(content.cardH) })}
                 </span>
               )}
             </div>
+            {bookSets.length > 0 && (
+              <div className="tuck-sets" data-tuck="books" title={t('tuck.booksHint')}>
+                <span>{t('tuck.books')}</span>
+                {bookSets.map((s) => {
+                  const own = spec.books?.find((b) => b.name === s.name)
+                  const size = own ? bookOf(own) : null
+                  const others = (spec.books ?? []).filter((b) => b.name !== s.name)
+                  return (
+                    <div key={s.name} className="tuck-book">
+                      <label className="tuck-check">
+                        <input
+                          type="checkbox"
+                          checked={!!own}
+                          data-tuck-book={s.name}
+                          onChange={(e) =>
+                            change({
+                              books: e.target.checked
+                                ? [...others, { name: s.name, fold: 0 }]
+                                : others
+                            })
+                          }
+                        />
+                        {s.name}
+                        <span className="muted">{s.data?.rows.length ?? 0}</span>
+                      </label>
+                      {own && (
+                        <>
+                          <select
+                            value={own.fold}
+                            data-tuck-fold={s.name}
+                            aria-label={t('tuck.book.fold')}
+                            onChange={(e) =>
+                              change({
+                                books: (spec.books ?? []).map((b) =>
+                                  b.name === s.name
+                                    ? { ...b, fold: Number(e.target.value) as BookSpec['fold'] }
+                                    : b
+                                )
+                              })
+                            }
+                          >
+                            <option value={0}>{t('tuck.book.fold.0')}</option>
+                            <option value={1}>{t('tuck.book.fold.1')}</option>
+                            <option value={2}>{t('tuck.book.fold.2')}</option>
+                          </select>
+                          {size && (
+                            <span className="muted tuck-mixed" data-tuck-book-size={s.name}>
+                              {t('tuck.book.size', {
+                                w: mm(size.short),
+                                h: mm(size.long),
+                                t: mm(size.thick)
+                              })}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )
+                })}
+                {books.length > 0 && (
+                  <label>
+                    {t('tuck.paper')}
+                    <input
+                      type="number"
+                      min={0.03}
+                      step={0.01}
+                      value={paper}
+                      data-tuck="paper"
+                      onChange={(e) => change({ paper: Number(e.target.value) || DEFAULT_PAPER })}
+                    />
+                  </label>
+                )}
+              </div>
+            )}
             <label title={t('tuck.countHint')}>
               {t('tuck.count')}
               <input
@@ -947,6 +1117,92 @@ export default function TuckBoxDialog({
               />
             </label>
             {sideFields()}
+            <div className="tuck-face" data-tuck="background" title={t('tuck.bgHint')}>
+              <span className="tuck-bg-head">
+                {t('tuck.bg')}
+                <button type="button" data-tuck="bg-choose" onClick={() => setPicking('@bg')}>
+                  {t('tuck.bg.choose')}
+                </button>
+                {spec.background && (
+                  <button
+                    type="button"
+                    data-tuck="bg-remove"
+                    onClick={() => change({ background: undefined })}
+                  >
+                    {t('tuck.bg.remove')}
+                  </button>
+                )}
+              </span>
+              {spec.background && (
+                <>
+                  <span className="tuck-image-name" title={spec.background.src}>
+                    {spec.background.src.split('/').pop()}
+                  </span>
+                  <label>
+                    {t('tuck.bg.over')}
+                    <select
+                      value={spec.background.over === 'all' ? 'all' : 'sides'}
+                      data-tuck="bg-over"
+                      onChange={(e) =>
+                        change({
+                          background: {
+                            ...spec.background!,
+                            over: e.target.value === 'all' ? 'all' : [sideId]
+                          }
+                        })
+                      }
+                    >
+                      <option value="all">{t('tuck.bg.all')}</option>
+                      <option value="sides">{t('tuck.bg.sides')}</option>
+                    </select>
+                  </label>
+                  {spec.background.over !== 'all' && (
+                    <div className="tuck-sets" data-tuck="bg-sides">
+                      {SIDE_IDS[kind].map((id) => {
+                        const list = spec.background!.over as string[]
+                        return (
+                          <label key={id} className="tuck-check">
+                            <input
+                              type="checkbox"
+                              checked={list.includes(id)}
+                              data-tuck-bg-side={id}
+                              onChange={(e) =>
+                                change({
+                                  background: {
+                                    ...spec.background!,
+                                    over: e.target.checked
+                                      ? [...list, id]
+                                      : list.filter((x) => x !== id)
+                                  }
+                                })
+                              }
+                            />
+                            {sideName(id)}
+                          </label>
+                        )
+                      })}
+                    </div>
+                  )}
+                  <label>
+                    {t('tuck.turn')}
+                    <select
+                      value={spec.background.turn ?? 0}
+                      data-tuck="bg-turn"
+                      onChange={(e) =>
+                        change({
+                          background: { ...spec.background!, turn: Number(e.target.value) }
+                        })
+                      }
+                    >
+                      <option value={0}>{t('tuck.turn.0')}</option>
+                      <option value={90}>{t('tuck.turn.90')}</option>
+                      <option value={180}>{t('tuck.turn.180')}</option>
+                      <option value={270}>{t('tuck.turn.270')}</option>
+                    </select>
+                  </label>
+                </>
+              )}
+            </div>
             <span className="tuck-inline">
               <label className="tuck-color">
                 {t('tuck.color')}
@@ -1100,11 +1356,16 @@ export default function TuckBoxDialog({
           {picking && (
             <AssetPicker
               value={(() => {
+                if (picking === '@bg') return spec.background?.src ?? ''
                 const c = resolveSide(spec, picking, sideCtx).picture
                 return c.kind === 'image' ? c.src : ''
               })()}
               onPick={(src) => {
-                setSpec((x) => withSide(x, picking, { picture: { kind: 'image', src } }))
+                setSpec((x) =>
+                  picking === '@bg'
+                    ? { ...x, background: { over: 'all', ...x.background, src } }
+                    : withSide(x, picking, { picture: { kind: 'image', src } })
+                )
                 setSaved('')
                 setPicking(null)
               }}

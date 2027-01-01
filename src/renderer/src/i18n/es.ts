@@ -8295,5 +8295,22 @@ export const es: Record<MessageKey, string> = {
   'tuck.side.wallRight': 'borde derecho',
   'tuck.kind.hinged': 'Caja automontable (tapa unida, sin pegamento)',
   'tuck.howHinged':
-    'Recorta por el contorno y corta las seis ranuras cortas del fondo. Dobla por las líneas discontinuas. Levanta las paredes delantera y trasera y dobla sus cuatro orejas a lo largo de los lados. Vuelca cada pared lateral sobre las orejas y mete sus dos pestañas en las ranuras: la caja se sostiene sin pegamento. Para cerrarla, dobla hacia abajo las tres solapas de la tapa, mételas dentro de las paredes y empuja las dos pestañas de la solapa delantera en sus ranuras.'
+    'Recorta por el contorno y corta las seis ranuras cortas del fondo. Dobla por las líneas discontinuas. Levanta las paredes delantera y trasera y dobla sus cuatro orejas a lo largo de los lados. Vuelca cada pared lateral sobre las orejas y mete sus dos pestañas en las ranuras: la caja se sostiene sin pegamento. Para cerrarla, dobla hacia abajo las tres solapas de la tapa, mételas dentro de las paredes y empuja las dos pestañas de la solapa delantera en sus ranuras.',
+  'tuck.books': 'Reglamentos en la caja',
+  'tuck.booksHint':
+    'Los documentos avanzados del proyecto. Cada uno ocupa el tamaño de su página, doblada como indiques, y la mitad de hojas que de páginas; la caja crece para que quepa con las cartas.',
+  'tuck.book.fold': 'Cómo está doblado',
+  'tuck.book.fold.0': 'Sin doblar',
+  'tuck.book.fold.1': 'Doblado por la mitad',
+  'tuck.book.fold.2': 'Doblado en cuatro',
+  'tuck.book.size': '{w} × {h} mm, {t} mm de grosor',
+  'tuck.paper': 'Grosor de una hoja (mm)',
+  'tuck.bg': 'Imagen de fondo',
+  'tuck.bgHint':
+    'Una imagen bajo los lados, extendida sobre varios: sobre toda la pieza, pestañas incluidas, o sobre los lados que elijas, tomados juntos. Las figuras y los textos de los lados quedan encima.',
+  'tuck.bg.choose': 'Elegir…',
+  'tuck.bg.remove': 'Quitar',
+  'tuck.bg.over': 'Se extiende sobre',
+  'tuck.bg.all': 'Toda la pieza, pestañas incluidas',
+  'tuck.bg.sides': 'Los lados que elijo'
 }

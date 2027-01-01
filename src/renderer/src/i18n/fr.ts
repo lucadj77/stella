@@ -8366,5 +8366,22 @@ export const fr: Record<MessageKey, string> = {
   'tuck.side.wallRight': 'bord droit',
   'tuck.kind.hinged': "Boîte d'expédition (couvercle attaché, sans colle)",
   'tuck.howHinged':
-    "Découpez le long du contour et découpez les six fentes courtes dans le fond. Pliez sur les lignes en tirets. Relevez les parois avant et arrière et pliez leurs quatre oreilles le long des côtés. Rabattez chaque paroi latérale par-dessus les oreilles et glissez ses deux languettes dans les fentes : la boîte tient sans colle. Pour la fermer, rabattez les trois rabats du couvercle, glissez-les à l'intérieur des parois et poussez les deux languettes du rabat avant dans leurs fentes."
+    "Découpez le long du contour et découpez les six fentes courtes dans le fond. Pliez sur les lignes en tirets. Relevez les parois avant et arrière et pliez leurs quatre oreilles le long des côtés. Rabattez chaque paroi latérale par-dessus les oreilles et glissez ses deux languettes dans les fentes : la boîte tient sans colle. Pour la fermer, rabattez les trois rabats du couvercle, glissez-les à l'intérieur des parois et poussez les deux languettes du rabat avant dans leurs fentes.",
+  'tuck.books': 'Livrets de règles dans la boîte',
+  'tuck.booksHint':
+    'Les documents avancés du projet. Chacun prend la taille de sa page, pliée comme vous le dites, et moitié moins de feuilles que de pages ; la boîte grandit pour le contenir avec les cartes.',
+  'tuck.book.fold': 'Comment il est plié',
+  'tuck.book.fold.0': 'À plat',
+  'tuck.book.fold.1': 'Plié en deux',
+  'tuck.book.fold.2': 'Plié en quatre',
+  'tuck.book.size': '{w} × {h} mm, épaisseur {t} mm',
+  'tuck.paper': 'Épaisseur d’une feuille (mm)',
+  'tuck.bg': 'Image de fond',
+  'tuck.bgHint':
+    'Une image sous les côtés, étendue sur plusieurs : sur toute la pièce, languettes comprises, ou sur les côtés que vous choisissez, pris ensemble. Les images et les textes des côtés restent au-dessus.',
+  'tuck.bg.choose': 'Choisir…',
+  'tuck.bg.remove': 'Retirer',
+  'tuck.bg.over': 'Elle s’étend sur',
+  'tuck.bg.all': 'Toute la pièce, languettes comprises',
+  'tuck.bg.sides': 'Les côtés que je choisis'
 }

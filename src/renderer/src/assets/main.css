@@ -20139,3 +20139,20 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   width: 100%;
   box-sizing: border-box;
 }
+
+/* un regolamento nella scatola: la spunta, come è piegato e quanto spazio prende */
+.tuck-book {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.tuck-book .tuck-check {
+  flex: 1 1 100%;
+}
+
+.tuck-bg-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

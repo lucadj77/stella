@@ -310,6 +310,8 @@ export interface BoxArt {
   back?: string
   /** Disegna le pieghe tratteggiate: senza, restano solo i segni fuori dal contorno */
   folds: boolean
+  /** Un'immagine sotto i lati, stesa su più lati o su tutto il pezzo */
+  background?: BoxBackground
   /**
    * Un'immagine già pronta per un lato: prende il posto della scritta o dell'immagine di quel
    * lato. `w` e `h` sono la misura in mm di ciò che mostra, letto dritto
@@ -344,6 +346,47 @@ export function slice(r: BoxRect, turn: number, from: number, to: number): BoxRe
   // girato di 90° l'alto di chi legge è a destra, di 270° a sinistra
   if (q === 90) return { x: r.x + (1 - to) * r.w, y: r.y, w: part * r.w, h: r.h }
   return { x: r.x + from * r.w, y: r.y, w: part * r.w, h: r.h }
+}
+
+/** L'immagine di sfondo di un pezzo: dove sta e la sagoma che la ritaglia */
+export interface BoxBackground {
+  pic: BoxPicture
+  rect: BoxRect
+  /** Il ritaglio, come tracciato: il contorno del pezzo, o i riquadri dei lati scelti */
+  clip: string
+}
+
+/**
+ * Dove si stende lo sfondo di un pezzo: su tutto, linguette comprese ('all'), oppure sui lati
+ * scelti, presi insieme. Ritorna il riquadro che li contiene e la sagoma, o null se nessuno dei
+ * lati scelti è di questo pezzo.
+ */
+export function backgroundArea(
+  over: 'all' | string[],
+  outline: string,
+  width: number,
+  height: number,
+  panels: { id: string; rect: BoxRect }[]
+): { rect: BoxRect; clip: string } | null {
+  if (over === 'all') return { rect: { x: 0, y: 0, w: width, h: height }, clip: outline }
+  const mine = panels.filter((p) => over.includes(p.id)).map((p) => p.rect)
+  if (mine.length === 0) return null
+  const x0 = Math.min(...mine.map((r) => r.x))
+  const y0 = Math.min(...mine.map((r) => r.y))
+  const x1 = Math.max(...mine.map((r) => r.x + r.w))
+  const y1 = Math.max(...mine.map((r) => r.y + r.h))
+  return {
+    rect: { x: r2(x0), y: r2(y0), w: r2(x1 - x0), h: r2(y1 - y0) },
+    clip: mine.map((r) => `M${r2(r.x)} ${r2(r.y)} h${r2(r.w)} v${r2(r.h)} h${r2(-r.w)} Z`).join(' ')
+  }
+}
+
+/** Lo sfondo disegnato: l'immagine riempie il suo riquadro ed è ritagliata sulla sagoma */
+export function backgroundSvg(bg: BoxBackground, id: string): string {
+  return (
+    `<defs><clipPath id="${id}"><path d="${bg.clip}"/></clipPath></defs>` +
+    `<g clip-path="url(#${id})" data-box="background">${face({ ...bg.pic, cover: true }, bg.rect, 0)}</g>`
+  )
 }
 
 /** Tutte le immagini di un lato, una sull'altra */
@@ -458,6 +501,8 @@ export function tuckBoxSvg(
   parts.push(
     `<path d="${box.cut}" fill="${esc(art.color || '#ffffff')}" stroke="none" data-box="fill"/>`
   )
+  if (art.background)
+    parts.push(backgroundSvg(art.background, `box-bg-${Math.round(part.x0 * 100)}`))
   const shown = (p: BoxPanel): boolean =>
     panels[p].x + panels[p].w / 2 >= part.x0 && panels[p].x + panels[p].w / 2 <= part.x1
   const f = art.faces ?? {}

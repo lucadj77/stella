@@ -8159,7 +8159,24 @@ export const en = {
   'tuck.side.wallRight': 'right edge',
   'tuck.kind.hinged': 'Mailer box (lid joined, no glue)',
   'tuck.howHinged':
-    'Cut along the outline and cut the six short slots in the bottom. Fold on the dashed lines. Raise the front and back walls and fold their four ears along the sides. Roll each side wall over the ears and push its two tabs into the slots: the box holds without glue. To close it, fold the three flaps of the lid down and slide them inside the walls; fold back the two tabs at the ends of the front flap and slide them into the slots at the front corners of the side walls.'
+    'Cut along the outline and cut the six short slots in the bottom. Fold on the dashed lines. Raise the front and back walls and fold their four ears along the sides. Roll each side wall over the ears and push its two tabs into the slots: the box holds without glue. To close it, fold the three flaps of the lid down and slide them inside the walls; fold back the two tabs at the ends of the front flap and slide them into the slots at the front corners of the side walls.',
+  'tuck.books': 'Rulebooks in the box',
+  'tuck.booksHint':
+    'The advanced documents of the project. Each one takes the size of its page, folded as you say, and half as many sheets as its pages; the box grows to take it with the cards.',
+  'tuck.book.fold': 'How it is folded',
+  'tuck.book.fold.0': 'Flat',
+  'tuck.book.fold.1': 'Folded in half',
+  'tuck.book.fold.2': 'Folded in four',
+  'tuck.book.size': '{w} × {h} mm, {t} mm thick',
+  'tuck.paper': 'Thickness of one sheet (mm)',
+  'tuck.bg': 'Background image',
+  'tuck.bgHint':
+    'An image under the sides, spread over several of them: over the whole piece, flaps included, or over the sides you choose, taken together. Pictures and texts of the sides stay above it.',
+  'tuck.bg.choose': 'Choose…',
+  'tuck.bg.remove': 'Remove',
+  'tuck.bg.over': 'It extends over',
+  'tuck.bg.all': 'The whole piece, flaps included',
+  'tuck.bg.sides': 'The sides I choose'
 }
 
 export type MessageKey = keyof typeof en

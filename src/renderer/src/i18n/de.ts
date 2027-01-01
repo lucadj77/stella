@@ -8362,5 +8362,22 @@ export const de: Record<MessageKey, string> = {
   'tuck.side.wallRight': 'rechter Rand',
   'tuck.kind.hinged': 'Versandschachtel (Deckel angesetzt, ohne Kleber)',
   'tuck.howHinged':
-    'Schneide entlang der Kontur und schneide die sechs kurzen Schlitze im Boden. Falte an den gestrichelten Linien. Stelle Vorder- und Rückwand auf und falte ihre vier Ohren an die Seiten. Schlage jede Seitenwand über die Ohren und stecke ihre zwei Laschen in die Schlitze: die Schachtel hält ohne Kleber. Zum Schließen die drei Laschen des Deckels nach unten falten, in die Wände stecken und die zwei Laschen der vorderen Lasche in ihre Schlitze drücken.'
+    'Schneide entlang der Kontur und schneide die sechs kurzen Schlitze im Boden. Falte an den gestrichelten Linien. Stelle Vorder- und Rückwand auf und falte ihre vier Ohren an die Seiten. Schlage jede Seitenwand über die Ohren und stecke ihre zwei Laschen in die Schlitze: die Schachtel hält ohne Kleber. Zum Schließen die drei Laschen des Deckels nach unten falten, in die Wände stecken und die zwei Laschen der vorderen Lasche in ihre Schlitze drücken.',
+  'tuck.books': 'Regelhefte in der Schachtel',
+  'tuck.booksHint':
+    'Die erweiterten Dokumente des Projekts. Jedes nimmt die Größe seiner Seite, gefaltet wie angegeben, und halb so viele Blätter wie Seiten; die Schachtel wächst, damit es mit den Karten hineinpasst.',
+  'tuck.book.fold': 'Wie es gefaltet ist',
+  'tuck.book.fold.0': 'Flach',
+  'tuck.book.fold.1': 'Einmal gefaltet',
+  'tuck.book.fold.2': 'Zweimal gefaltet',
+  'tuck.book.size': '{w} × {h} mm, {t} mm dick',
+  'tuck.paper': 'Dicke eines Blatts (mm)',
+  'tuck.bg': 'Hintergrundbild',
+  'tuck.bgHint':
+    'Ein Bild unter den Seiten, über mehrere ausgebreitet: über das ganze Teil samt Laschen oder über die gewählten Seiten zusammen. Bilder und Texte der Seiten bleiben darüber.',
+  'tuck.bg.choose': 'Wählen…',
+  'tuck.bg.remove': 'Entfernen',
+  'tuck.bg.over': 'Es reicht über',
+  'tuck.bg.all': 'Das ganze Teil samt Laschen',
+  'tuck.bg.sides': 'Die Seiten, die ich wähle'
 }

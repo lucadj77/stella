@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { hingedNet, lidBoxNets } from '../boxNets'
 import { resolveSide, SIDE_IDS, withSide } from '../boxSides'
-import { boxContent, newBoxSpec } from '../boxSpec'
+import { bookSize, boxContent, newBoxSpec, withBooks } from '../boxSpec'
 import { joinLetter, tileGrid, tilesFor, tileSvg } from '../boxTiles'
-import { slice } from '../tuckBox'
+import { backgroundArea, backgroundSvg, slice } from '../tuckBox'
 
 const ctx = { firstSet: 'Cards', firstHasBack: true, title: 'My game', note: '54 cards' }
 
@@ -186,5 +186,52 @@ describe('the mailer box', () => {
     const net = hingedNet(60, 20, 30)
     expect(net.width).toBeGreaterThanOrEqual(60 + 2 * 9)
     expect(net.cut).not.toContain('NaN')
+  })
+})
+
+describe('a rulebook in the box', () => {
+  it('takes half as many sheets as pages, and every fold halves the longer side', () => {
+    expect(bookSize(210, 297, 8, 0, 0.1)).toEqual({ long: 297, short: 210, thick: 0.4 })
+    expect(bookSize(210, 297, 8, 1, 0.1)).toEqual({ long: 210, short: 148.5, thick: 0.8 })
+    expect(bookSize(210, 297, 8, 2, 0.1)).toEqual({ long: 148.5, short: 105, thick: 1.6 })
+    expect(bookSize(210, 297, 7, 0, 0.1).thick).toBe(0.4)
+  })
+  it('makes the box as large as the largest thing in it, turned like the cards', () => {
+    const book = bookSize(210, 297, 8, 2, 0.1)
+    expect(withBooks(63, 88, [book])).toEqual({ cardW: 105, cardH: 148.5, depth: 1.6 })
+    expect(withBooks(88, 63, [book])).toEqual({ cardW: 148.5, cardH: 105, depth: 1.6 })
+    expect(withBooks(63, 88, [])).toEqual({ cardW: 63, cardH: 88, depth: 0 })
+  })
+})
+
+describe('a background image', () => {
+  const panels = [
+    { id: 'front', rect: { x: 10, y: 20, w: 60, h: 90 } },
+    { id: 'left', rect: { x: 70, y: 20, w: 15, h: 90 } },
+    { id: 'top', rect: { x: 10, y: 0, w: 60, h: 15 } }
+  ]
+  it('over the whole piece is cut on its outline', () => {
+    expect(backgroundArea('all', 'M0 0H100V120H0Z', 100, 120, panels)).toEqual({
+      rect: { x: 0, y: 0, w: 100, h: 120 },
+      clip: 'M0 0H100V120H0Z'
+    })
+  })
+  it('over chosen sides takes them together, and nothing outside them', () => {
+    const a = backgroundArea(['front', 'left'], 'M0 0H100V120H0Z', 100, 120, panels)!
+    expect(a.rect).toEqual({ x: 10, y: 20, w: 75, h: 90 })
+    expect(a.clip.match(/M/g)).toHaveLength(2)
+    expect(backgroundArea(['lid.center'], '', 100, 120, panels)).toBeNull()
+  })
+  it('is drawn under a clip of its own', () => {
+    const svg = backgroundSvg(
+      {
+        pic: { href: 'data:x', w: 75, h: 90 },
+        rect: { x: 10, y: 20, w: 75, h: 90 },
+        clip: 'M0 0h1v1z'
+      },
+      'bg'
+    )
+    expect(svg).toContain('clipPath id="bg"')
+    expect(svg).toContain('data-box="background"')
   })
 })

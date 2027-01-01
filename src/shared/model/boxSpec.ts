@@ -23,6 +23,16 @@ export interface SideSpec {
   subtitle?: string
   /** Le scritte stanno sopra la figura ('above', di partenza) oppure sulla figura ('over') */
   place?: 'above' | 'over'
+  /** Carattere, corpo, grassetto e corsivo delle scritte di questo lato: senza, quelli della scatola */
+  titleFormat?: TextFormat
+  subtitleFormat?: TextFormat
+}
+
+/** Un'immagine di sfondo: su tutto il pezzo, linguette comprese, o sui lati scelti presi insieme */
+export interface BoxBackgroundSpec {
+  src: string
+  over: 'all' | string[]
+  turn?: number
 }
 
 /** Come stanno le carte: tutte in una pila, una pila per set, o in N pile uguali, affiancate */
@@ -89,6 +99,11 @@ export interface BoxSpec {
   arrange?: BoxArrange
   /** Quante pile affiancate, con `arrange: 'piles'` */
   piles?: number
+  background?: BoxBackgroundSpec
+  /** I regolamenti (documenti avanzati) nella scatola, ognuno piegato zero, una o due volte */
+  books?: BookSpec[]
+  /** Lo spessore di un foglio dei regolamenti, in millimetri (di base 0,1) */
+  paper?: number
 }
 
 export function newBoxSpec(sets: string[]): BoxSpec {
@@ -112,5 +127,58 @@ export function newBoxSpec(sets: string[]): BoxSpec {
     back: null,
     fill: { front: false, back: false },
     folds: true
+  }
+}
+
+/** Un regolamento nella scatola: il nome del documento e quante volte è piegato a metà */
+export interface BookSpec {
+  name: string
+  fold: 0 | 1 | 2
+}
+
+export const DEFAULT_PAPER = 0.1
+
+/**
+ * Lo spazio che prende un regolamento: `pages` pagine stampate fronte e retro sono la metà di
+ * fogli; ogni piega dimezza il lato più lungo e raddoppia lo spessore. Ritorna lato lungo, lato
+ * corto e spessore, in millimetri.
+ */
+export function bookSize(
+  w: number,
+  h: number,
+  pages: number,
+  fold: number,
+  paper: number
+): { long: number; short: number; thick: number } {
+  let long = Math.max(w, h)
+  let short = Math.min(w, h)
+  let layers = Math.ceil(Math.max(1, pages) / 2)
+  for (let i = 0; i < fold; i++) {
+    const half = long / 2
+    long = Math.max(half, short)
+    short = Math.min(half, short)
+    layers *= 2
+  }
+  const r = (n: number): number => Math.round(n * 100) / 100
+  return { long: r(long), short: r(short), thick: r(layers * Math.max(0.03, paper)) }
+}
+
+/**
+ * La scatola con dentro anche i regolamenti: stanno sopra le carte (o accanto, se stanno in
+ * piedi), girati come loro, quindi la scatola prende la misura più grande e la profondità la somma
+ * dei loro spessori.
+ */
+export function withBooks(
+  cardW: number,
+  cardH: number,
+  books: { long: number; short: number; thick: number }[]
+): { cardW: number; cardH: number; depth: number } {
+  const long = Math.max(0, ...books.map((b) => b.long))
+  const short = Math.max(0, ...books.map((b) => b.short))
+  const tall = cardH >= cardW
+  return {
+    cardW: Math.max(cardW, tall ? short : long),
+    cardH: Math.max(cardH, tall ? long : short),
+    depth: Math.round(books.reduce((sum, b) => sum + b.thick, 0) * 100) / 100
   }
 }

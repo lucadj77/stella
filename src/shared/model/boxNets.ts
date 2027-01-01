@@ -10,7 +10,9 @@ import {
   SHEET_MARGIN,
   type BoxFaces,
   type BoxRect,
-  type BoxSheet
+  type BoxSheet,
+  backgroundSvg,
+  type BoxBackground
 } from './tuckBox'
 
 export type BoxKind = 'tuck' | 'lid' | 'band' | 'hinged'
@@ -257,6 +259,8 @@ export interface NetArt {
   folds: boolean
   /** Un'immagine già pronta per lato, con la chiave `<fustella>.<lato>` */
   faces: Record<string, BoxFaces>
+  /** Un'immagine sotto i lati, stesa su più lati o su tutto il pezzo */
+  background?: BoxBackground
   /** Scritte per i lati senza immagine, finché le immagini non sono pronte */
   texts?: Record<string, string>
   /** La parola «colla» sulle linguette, e il nome del pezzo scritto accanto */
@@ -276,6 +280,7 @@ export function netSvg(net: BoxNet, art: NetArt): string {
   out.push(
     `<path d="${net.cut}" fill="${esc(art.color || '#ffffff')}" stroke="none" data-box="fill"/>`
   )
+  if (art.background) out.push(backgroundSvg(art.background, `net-bg-${net.name}`))
   for (const panel of net.panels) {
     const id = `${net.name}.${panel.key}`
     const pic = art.faces[id]
