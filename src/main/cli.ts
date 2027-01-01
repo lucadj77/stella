@@ -180,7 +180,7 @@ Commands:
   render <project> [--set S] [--card N[,M,A-B]] [--side front|back|both]
          [--dpi 150] [--out folder] [--lang L]
                                        Draw cards as PNG files (default folder: export/stella-render)
-  promo <project> [--mode components|spread|table] [--sets A,B] [--table NAME]
+  promo <project> [NAME | --list] [--mode components|spread|table] [--sets A,B] [--table NAME]
         [--players 2] [--per-set 4] [--seed 1] [--format wide|square|tall]
         [--surface wood|felt|slate|marble|concrete|linen|cork|paper|plain] [--color #rrggbb]
         [--light day|warm|cool|spot|flat] [--light-from -45] [--shadow 0.6]
@@ -192,10 +192,14 @@ Commands:
                                        gives a perspective shot (default: export/promo.png, then
                                        promo-2.png…); --as shows the pieces of a set, in a
                                        tilted shot, as pawns, meeples, cubes or thick discs of
-                                       their color, or standing upright
+                                       their color, or standing upright. NAME draws again an
+                                       image saved in Materials, as posed there (export/NAME.png,
+                                       written over); with it only surface, light, shot and
+                                       width options apply. --list shows the saved ones
   box <project> [NAME] [--sets A,B] [--kind tuck|lid|hinged|band] [--count N]
       [--arrange stack|sets|piles] [--piles 2] [--thick 0.3] [--room W,H,D]
-      [--books DOC[=flat|half|quarter],…] [--sheet a4|letter|a3|fit] [--color #rrggbb]
+      [--books DOC[=flat|half|quarter][:PAGES],…] [--fold SET=half|quarter,…]
+      [--sheet a4|letter|a3|fit] [--color #rrggbb]
       [--no-pdf] [--dry-run] [--out file.pdf] [--json]
                                        Boxes: without NAME lists the boxes of the project. With
                                        NAME creates the box, or updates it with the flags given:
@@ -944,6 +948,36 @@ function choiceFlag<T extends string>(p: Parsed, name: string, base: T, all: rea
  */
 async function promo(p: Parsed): Promise<number> {
   const project = await open(p.positional[0])
+  // un'immagine tenuta in Materiali, per nome: si ridisegna com'è, e le opzioni date la ritoccano
+  const kept = project.file.promos ?? []
+  const keptName = p.positional[1]?.trim()
+  if (p.flags.list) {
+    if (p.flags.json)
+      print(
+        JSON.stringify(
+          kept.map((x) => ({ name: x.name, mode: x.scene.mode, pieces: x.scene.items.length })),
+          null,
+          2
+        )
+      )
+    else if (!kept.length) print('no saved promotional images')
+    else for (const x of kept) print(`${x.name}: ${x.scene.mode}, ${x.scene.items.length} pieces`)
+    return 0
+  }
+  const saved = keptName ? kept.find((x) => x.name === keptName) : undefined
+  if (keptName && !saved)
+    throw new CliError(
+      `no saved promotional image named "${keptName}" (saved: ${kept.map((x) => x.name).join(', ') || 'none'})`
+    )
+  if (saved)
+    for (const f of ['mode', 'sets', 'table', 'players', 'per-set', 'seed', 'format', 'as'])
+      if (p.flags[f] !== undefined)
+        throw new CliError(
+          `--${f} composes a new image: with a saved one only the surface, the light, the shot and the width can change`
+        )
+  // di una tenuta valgono le sue scelte, dove l'opzione non è data
+  const base: PromoOptions = saved ? { ...DEFAULT_PROMO, ...saved.scene } : DEFAULT_PROMO
+  const given = (f: string): boolean => p.flags[f] !== undefined
   const tables = (project.tables ?? []).map((t) => t.name)
   const wantTable = typeof p.flags.table === 'string' ? p.flags.table : ''
   if (wantTable && !tables.includes(wantTable))
@@ -962,11 +996,16 @@ async function promo(p: Parsed): Promise<number> {
           .filter(Boolean)
       : []
   for (const s of sets) findSet(project, s)
-  const surface = choiceFlag<PromoSurface>(p, 'surface', DEFAULT_PROMO.surface, PROMO_SURFACES)
-  const color = typeof p.flags.color === 'string' ? p.flags.color : SURFACE_COLOR[surface]
+  const surface = choiceFlag<PromoSurface>(p, 'surface', base.surface, PROMO_SURFACES)
+  const color =
+    typeof p.flags.color === 'string'
+      ? p.flags.color
+      : saved && !given('surface')
+        ? base.color
+        : SURFACE_COLOR[surface]
   if (!/^#[0-9a-f]{6}$/i.test(color)) throw new CliError('--color: a color like #8a5a33')
-  let panX = 0
-  let panY = 0
+  let panX = saved ? base.panX : 0
+  let panY = saved ? base.panY : 0
   if (p.flags.pan !== undefined) {
     const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(String(p.flags.pan))
     if (!m) throw new CliError('--pan: two numbers in mm, like 40,-20')
@@ -974,30 +1013,30 @@ async function promo(p: Parsed): Promise<number> {
     panY = Number(m[2])
   }
   const options: PromoOptions = {
-    ...DEFAULT_PROMO,
-    mode,
-    table: wantTable || tables[0] || '',
-    sets,
-    players: numberFlag(p, 'players', DEFAULT_PROMO.players, 1, 12),
-    perSet: numberFlag(p, 'per-set', DEFAULT_PROMO.perSet, 1, 9),
-    seed: numberFlag(p, 'seed', DEFAULT_PROMO.seed, 0, 1e9),
+    ...base,
+    mode: saved ? base.mode : mode,
+    table: saved ? base.table : wantTable || tables[0] || '',
+    sets: saved ? base.sets : sets,
+    players: numberFlag(p, 'players', base.players, 1, 12),
+    perSet: numberFlag(p, 'per-set', base.perSet, 1, 9),
+    seed: numberFlag(p, 'seed', base.seed, 0, 1e9),
     format: choiceFlag<PromoFormat>(
       p,
       'format',
-      DEFAULT_PROMO.format,
+      base.format,
       Object.keys(PROMO_FORMATS) as PromoFormat[]
     ),
     surface,
     color,
-    light: choiceFlag<PromoLight>(p, 'light', DEFAULT_PROMO.light, PROMO_LIGHTS),
-    lightFrom: numberFlag(p, 'light-from', DEFAULT_PROMO.lightFrom, -180, 180),
-    shadow: numberFlag(p, 'shadow', DEFAULT_PROMO.shadow, 0, 1),
-    tilt: numberFlag(p, 'tilt', 0, 0, 60),
-    turn: numberFlag(p, 'turn', 0, -180, 180),
-    zoom: numberFlag(p, 'zoom', 1, 0.6, 2),
+    light: choiceFlag<PromoLight>(p, 'light', base.light, PROMO_LIGHTS),
+    lightFrom: numberFlag(p, 'light-from', base.lightFrom, -180, 180),
+    shadow: numberFlag(p, 'shadow', base.shadow, 0, 1),
+    tilt: numberFlag(p, 'tilt', saved ? base.tilt : 0, 0, 60),
+    turn: numberFlag(p, 'turn', saved ? base.turn : 0, -180, 180),
+    zoom: numberFlag(p, 'zoom', saved ? base.zoom : 1, 0.6, 2),
     panX,
     panY,
-    width: numberFlag(p, 'width', DEFAULT_PROMO.width, 400, 6000)
+    width: numberFlag(p, 'width', base.width, 400, 6000)
   }
   if (typeof p.flags.as === 'string') {
     const shapes: Record<string, PromoAs> = {}
@@ -1045,10 +1084,22 @@ async function promo(p: Parsed): Promise<number> {
       }
       return out
     }
-    const { png, pieces } = await renderPromo(project, options, faces)
+    const { png, pieces } = await renderPromo(
+      project,
+      options,
+      faces,
+      saved && { size: saved.scene.size, items: saved.scene.items }
+    )
     if (!pieces) throw new CliError('nothing to show: no components with data for these choices')
     let file: string
     if (typeof p.flags.out === 'string') file = resolve(p.flags.out)
+    else if (saved)
+      // di un'immagine tenuta, sempre lo stesso file: chi la rifà vuole quella aggiornata
+      file = join(
+        project.folder,
+        'export',
+        `${saved.name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'promo'}.png`
+      )
     else {
       // un nome libero, come dall'app: le immagini fatte prima restano
       file = join(project.folder, 'export', 'promo.png')
@@ -1120,14 +1171,33 @@ async function boxCommand(p: Parsed): Promise<number> {
   const books = list('books')
   if (books) {
     spec.books = books.map((b) => {
-      const m = /^(.+?)(?:=(flat|half|quarter))?$/.exec(b)!
-      const set = findSet(project, m[1].trim())
-      if (!isPageSet(set, project.templates))
-        throw new CliError(`--books: "${set.name}" is not an advanced document`)
-      return { name: set.name, fold: m[2] === 'quarter' ? 2 : m[2] === 'half' ? 1 : 0 }
+      const m = /^(.+?)(?:=(flat|half|quarter))?(?::(\d+))?$/.exec(b)!
+      const name = m[1].trim()
+      const fold = m[2] === 'quarter' ? 2 : m[2] === 'half' ? 1 : 0
+      // un documento semplice (docs/*.md): le pagine si possono dire dopo i due punti
+      const doc = (project.documents ?? []).find((d) => d.name === name)
+      const paged = project.sets.find((s) => s.name === name && isPageSet(s, project.templates))
+      if (!paged && doc) return { name, fold, ...(m[3] ? { pages: Number(m[3]) } : {}) }
+      if (!paged)
+        throw new CliError(
+          `--books: "${name}" is neither an advanced document nor a document in docs/`
+        )
+      return { name: paged.name, fold }
     })
   }
-  const shape = boxShape(spec, project.sets, project.templates)
+  const setFolds = list('fold')
+  if (setFolds) {
+    const folds: Record<string, 1 | 2> = {}
+    for (const part of setFolds) {
+      const m = /^(.+)=(flat|half|quarter)$/.exec(part)
+      if (!m) throw new CliError('--fold: SET=flat|half|quarter, separated by commas')
+      const set = findSet(project, m[1].trim())
+      if (m[2] !== 'flat') folds[set.name] = m[2] === 'quarter' ? 2 : 1
+    }
+    if (Object.keys(folds).length) spec.setFolds = folds
+    else delete spec.setFolds
+  }
+  const shape = boxShape(spec, project.sets, project.templates, project.documents ?? [])
   if (!shape.inner)
     throw new CliError(
       `nothing to size the box on: the sets need rows and a template (sets: ${spec.sets.join(', ') || 'none'})`

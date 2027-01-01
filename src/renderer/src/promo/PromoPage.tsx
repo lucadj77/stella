@@ -9,7 +9,7 @@ import {
   type PromoScene
 } from '../../../shared/promo'
 import type { BakedFace } from '../table/faceBitmaps'
-import { composePromo } from './compose'
+import { composePromo, withDice } from './compose'
 import { drawScene } from './draw'
 
 // Pagina della finestra nascosta che compone un'immagine di presentazione senza l'app (stella
@@ -25,12 +25,22 @@ export interface PromoFaceRef {
 /** Le immagini delle facce, per chiave (si veda `faceKey`): un indirizzo `data:` ciascuna */
 export type PromoFaces = Record<string, string>
 
+/** Una scena già posata (un'immagine tenuta in Materiali): la misura e i pezzi dove stanno */
+export interface PromoPosed {
+  size: { width: number; height: number }
+  items: PromoItem[]
+}
+
 const faceKey = (f: PromoFaceRef): string => `${f.set}\n${f.row}\n${f.faceUp ? 'f' : 'b'}`
 
 declare global {
   interface Window {
     stellaPromo?: {
-      plan(project: LoadedProject, options: PromoOptions): { faces: PromoFaceRef[]; pieces: number }
+      plan(
+        project: LoadedProject,
+        options: PromoOptions,
+        saved?: PromoPosed
+      ): { faces: PromoFaceRef[]; pieces: number }
       draw(faces: PromoFaces): Promise<string>
     }
   }
@@ -40,8 +50,21 @@ export default function PromoPage(): null {
   useEffect(() => {
     let planned: { scene: PromoScene; options: PromoOptions } | null = null
     window.stellaPromo = {
-      plan(project, options) {
-        const { size, items } = composePromo(project, options, (n) => `Player ${n + 1}`)
+      plan(project, options, saved) {
+        // una scena tenuta nel progetto si ridisegna com'è, senza i pezzi di set che non ci sono più
+        const { size, items } = saved
+          ? {
+              size: saved.size,
+              items: withDice(
+                project,
+                saved.items.filter((it) => {
+                  if (genericOf(it.card)) return true
+                  const rows = project.sets.find((s) => s.name === it.card.set)?.data?.rows.length
+                  return !!rows && it.card.row >= 1 && it.card.row <= rows
+                })
+              )
+            }
+          : composePromo(project, options, (n) => `Player ${n + 1}`)
         planned = { scene: sceneOf(options, size, items), options }
         const seen = new Map<string, PromoFaceRef>()
         for (const it of items) {

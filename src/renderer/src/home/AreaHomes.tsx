@@ -764,6 +764,31 @@ export function PlaytestHome({
   )
 }
 
+/** La grafica di una scatola, o niente finché non è stata disegnata */
+function BoxThumb({
+  project,
+  art,
+  height
+}: {
+  project: LoadedProject
+  art: string | undefined
+  height: number
+}): React.JSX.Element {
+  const cards = useCards(project)
+  const tpl = project.templates.find((x) => x.name === art && x.net)
+  return (
+    <div className="home-thumbs" style={{ minHeight: height + 24 }}>
+      {tpl && (
+        <Thumb
+          card={cards(tpl, undefined, 1)[0]}
+          height={height}
+          width={Math.round(height * 1.9)}
+        />
+      )}
+    </div>
+  )
+}
+
 /** Materiali: le scatole e le immagini promozionali tenute nel progetto */
 export function MaterialsHome({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element {
   const { t } = useI18n()
@@ -781,6 +806,7 @@ export function MaterialsHome({ project, actions }: Omit<Props, 'unit'>): React.
           detail: [t(`tuck.kind.${b.spec.kind}`), b.spec.sets.join(', ')]
             .filter(Boolean)
             .join(' · '),
+          thumbs: <BoxThumb project={project} art={b.spec.art} height={168} />,
           primary: [t('home.open'), () => actions.openBox(b.name)],
           menu: () => actions.boxMenu(b.name)
         }))}
@@ -795,6 +821,11 @@ export function MaterialsHome({ project, actions }: Omit<Props, 'unit'>): React.
           key: p.name,
           title: p.name,
           detail: `${t(`promo.mode.${p.scene.mode}`)} · ${p.scene.width} px`,
+          thumbs: (
+            <div className="home-thumbs" style={{ minHeight: 192 }}>
+              {p.scene.thumb && <img className="home-promo-thumb" src={p.scene.thumb} alt="" />}
+            </div>
+          ),
           primary: [t('home.open'), () => actions.openPromo(p.name)],
           menu: () => actions.promoMenu(p.name)
         }))}

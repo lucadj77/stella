@@ -4,6 +4,28 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+- **Sums in number fields.** Write `60*3` or `210/2 - 5` in a number field and leave it or press Enter: the result takes its place. Four operations and brackets, comma or point for decimals. In the template editor and in the windows with sizes (box, component from images, box contents and others).
+- **Boxes: folded components and simple rulebooks.** Every set that goes in a box has a menu to fold it (flat, in half, in four), for boards and other large pieces. Rulebooks can be simple documents too: the pages are estimated from the text and you can write the real number. From the command line: `--fold SET=half` and `--books DOC=half:8`.
+- **Boxes: one PDF, and the artwork goes with the box.** The window now writes over `export/NAME box.pdf` instead of numbering copies, like the command. Deleting a box also deletes the template of its artwork, unless something else uses it.
+- **Materials: pictures on the cards.** A box shows its artwork, a promotional image a small picture of itself.
+- **Promotional image: properties in groups.** Pieces, Picture, Surface and light.
+- **`stella promo` reads the saved images.** `--list` lists them; with a name it redraws one with the pieces where you put them, and only surface, light and shot may change.
+- **Fixed:** while drawing a box, the bar at the top marked Components instead of Materials.
+
+### Italiano
+
+- **Conti nei campi numerici.** Scrivi `60*3` oppure `210/2 - 5` in un campo numerico ed esci o premi Invio: al suo posto resta il risultato. Quattro operazioni e parentesi, virgola o punto per i decimali. Nell'editor dei template e nelle finestre con le misure (scatola, componente da immagini, contenuto della scatola e altre).
+- **Scatole: componenti piegati e regolamenti semplici.** Ogni set che entra in una scatola ha un menu per piegarlo (disteso, a metà, in quattro), per plance e altri pezzi grandi. I regolamenti possono essere anche documenti semplici: le pagine sono stimate dal testo e puoi scrivere il numero vero. Da riga di comando: `--fold SET=half` e `--books DOC=half:8`.
+- **Scatole: un solo PDF, e la grafica segue la scatola.** La finestra ora riscrive `export/NOME box.pdf` invece di numerare le copie, come il comando. Cancellando una scatola si cancella anche il template della sua grafica, se non lo usa altro.
+- **Materiali: figure sulle schede.** Una scatola mostra la sua grafica, un'immagine promozionale una piccola figura di sé.
+- **Immagine promozionale: proprietà in gruppi.** Pezzi, Immagine, Piano e luce.
+- **`stella promo` legge le immagini salvate.** `--list` le elenca; con un nome ne ridisegna una con i pezzi dove li hai messi, e si possono cambiare solo piano, luce e inquadratura.
+- **Corretto:** mentre si disegna una scatola, la barra in alto evidenziava Componenti invece di Materiali.
+
 ## 1.23.0-beta.3
 
 ### English

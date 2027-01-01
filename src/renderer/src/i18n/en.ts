@@ -8117,7 +8117,8 @@ export const en = {
   'materials.name': 'Name',
   'materials.nameHint': 'The name under which it stays in the project, in Materials',
   'materials.deleteConfirm.title': 'Delete «{name}»?',
-  'materials.deleteConfirm': 'Files already exported stay where they are. Undo brings it back.',
+  'materials.deleteConfirm':
+    'Files already exported stay where they are; the artwork of a box goes with it. Undo brings it back.',
   'materials.deleteConfirm.ok': 'Delete',
   'tuck.side': 'Side',
   'tuck.sideHint': 'Each side has its own picture, title, subtitle and direction',
@@ -8162,7 +8163,7 @@ export const en = {
     'Cut along the outline and cut the six short slots in the bottom. Fold on the dashed lines. Raise the front and back walls and fold their four ears along the sides. Roll each side wall over the ears and push its two tabs into the slots: the box holds without glue. To close it, fold the three flaps of the lid down and slide them inside the walls; fold back the two tabs at the ends of the front flap and slide them into the slots at the front corners of the side walls.',
   'tuck.books': 'Rulebooks in the box',
   'tuck.booksHint':
-    'The advanced documents of the project. Each one takes the size of its page, folded as you say, and half as many sheets as its pages; the box grows to take it with the cards.',
+    'The documents of the project, advanced and simple. Each one takes the size of its page, folded as you say, and half as many sheets as its pages; the box grows to take it with the cards.',
   'tuck.book.fold': 'How it is folded',
   'tuck.book.fold.0': 'Flat',
   'tuck.book.fold.1': 'Folded in half',
@@ -8232,7 +8233,15 @@ export const en = {
     'Adds a text or an image already placed and turned the way that side is read',
   'tuck.art.newText': 'Text',
   'tuck.art.addText': 'Text',
-  'tuck.art.addImage': 'Image…'
+  'tuck.art.addImage': 'Image…',
+  'promo.group.pieces': 'Pieces',
+  'promo.group.picture': 'Picture',
+  'promo.group.ground': 'Surface and light',
+  'tuck.setFoldHint':
+    'A board or a sheet can go in folded: each fold halves its longer side and doubles its thickness.',
+  'tuck.book.pages': 'Pages',
+  'tuck.book.pagesHint':
+    'How many pages this document has. Stella estimates it from the text: write the real number once you have printed it.'
 }
 
 export type MessageKey = keyof typeof en

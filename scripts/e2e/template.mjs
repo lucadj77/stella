@@ -29,6 +29,20 @@ await run(async ({ win, project }) => {
   await win.keyboard.press(`${MOD}+Shift+Z`)
   check(await until(async () => (await rows.count()) === shown + 1), 'redo brings it back')
 
+  step('a sum written in a number field')
+  await rows.first().click()
+  const num = win
+    .locator('.field:not(.disabled) input.num:not([disabled]):not(.bound):visible')
+    .first()
+  await num.click()
+  await num.fill('12*3')
+  await num.press('Enter')
+  check(await until(async () => (await num.inputValue()) === '36'), 'becomes its result')
+  await num.click()
+  await num.fill('36/2 + 0,5')
+  await num.press('Tab')
+  check(await until(async () => (await num.inputValue()) === '18.5'), 'with the comma too')
+
   step('save and read the template file')
   await win.keyboard.press(`${MOD}+S`)
   check(await until(() => onDisk() === start + 1), 'the file has one more layer')

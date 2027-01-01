@@ -2,6 +2,7 @@
 // le fustelle sulle loro carte e le salva in un PDF a misura vera, da stampare, tagliare, piegare
 // e incollare. La grafica è un template del progetto grande quanto la fustella stesa, disegnato
 // nell'editor dei template; qui si decide solo la scatola (tipo, contenuto, misure, foglio).
+import NumInput from './NumInput'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { bindRow } from '../../../shared/model/bind'
 import { copiesColumn } from '../../../shared/model/copies'
@@ -10,7 +11,6 @@ import { isPageSet } from '../../../shared/model/template'
 import type { Template } from '../../../shared/model/template'
 import { bandHeight, sheetsHtml, type BoxKind } from '../../../shared/model/boxNets'
 import {
-  bookSize,
   DEFAULT_PAPER,
   type BookSpec,
   newBoxSpec,
@@ -128,20 +128,15 @@ export default function TuckBoxDialog({
     setSpec((s) => ({ ...s, ...patch }))
     setSaved('')
   }
-  const shape = useMemo(() => boxShape(spec, sets, templates), [spec, sets, templates])
-  const { inBox, cards, mixed, content, inner, box, nets, pieces, bookSets } = shape
+  const documents = project.documents
+  const shape = useMemo(
+    () => boxShape(spec, sets, templates, documents),
+    [spec, sets, templates, documents]
+  )
+  const { inBox, cards, mixed, content, inner, box, nets, pieces, bookList, bookOf } = shape
   const arrange: BoxArrange = spec.arrange ?? 'stack'
   const first = inBox[0]
-  const tplOf = (name: string | undefined): Template | undefined =>
-    templates.find((x) => x.name === name)
   const paper = spec.paper || DEFAULT_PAPER
-  const bookOf = (b: BookSpec): ReturnType<typeof bookSize> | null => {
-    const s = bookSets.find((x) => x.name === b.name)
-    const tpl = tplOf(s?.template)
-    return s?.data && tpl
-      ? bookSize(tpl.width, tpl.height, s.data.rows.length, b.fold, paper)
-      : null
-  }
   const books = (spec.books ?? []).flatMap((b) => bookOf(b) ?? [])
   const [pictures, setPictures] = useState<Record<string, BoxPicture>>({})
   const [busy, setBusy] = useState(false)
@@ -313,8 +308,7 @@ export default function TuckBoxDialog({
   const slackField = (key: 'slackW' | 'slackH' | 'slackD', label: string): React.JSX.Element => (
     <label>
       {label}
-      <input
-        type="number"
+      <NumInput
         min={0}
         step={0.5}
         data-tuck={key}
@@ -415,6 +409,29 @@ export default function TuckBoxDialog({
                     <span className="muted">
                       {s.data ? countCards(s.data, copiesColumn(s)) : 0}
                     </span>
+                    {spec.sets.includes(s.name) && (
+                      <select
+                        className="tuck-set-fold"
+                        value={spec.setFolds?.[s.name] ?? 0}
+                        data-tuck-set-fold={s.name}
+                        title={t('tuck.setFoldHint')}
+                        aria-label={t('tuck.book.fold')}
+                        onChange={(e) => {
+                          const folds = { ...spec.setFolds }
+                          const n = Number(e.target.value)
+                          if (n === 1 || n === 2) folds[s.name] = n
+                          else delete folds[s.name]
+                          change({
+                            setFolds: Object.keys(folds).length ? folds : undefined,
+                            count: null
+                          })
+                        }}
+                      >
+                        <option value={0}>{t('tuck.book.fold.0')}</option>
+                        <option value={1}>{t('tuck.book.fold.1')}</option>
+                        <option value={2}>{t('tuck.book.fold.2')}</option>
+                      </select>
+                    )}
                   </label>
                 ))}
                 {mixed && (
@@ -423,10 +440,10 @@ export default function TuckBoxDialog({
                   </span>
                 )}
               </div>
-              {bookSets.length > 0 && (
+              {bookList.length > 0 && (
                 <div className="tuck-sets" data-tuck="books" title={t('tuck.booksHint')}>
                   <span>{t('tuck.books')}</span>
-                  {bookSets.map((s) => {
+                  {bookList.map((s) => {
                     const own = spec.books?.find((b) => b.name === s.name)
                     const size = own ? bookOf(own) : null
                     const others = (spec.books ?? []).filter((b) => b.name !== s.name)
@@ -446,10 +463,29 @@ export default function TuckBoxDialog({
                             }
                           />
                           {s.name}
-                          <span className="muted">{s.data?.rows.length ?? 0}</span>
+                          {!(s.simple && own) && <span className="muted">{s.pages}</span>}
                         </label>
                         {own && (
                           <>
+                            {s.simple && (
+                              <NumInput
+                                min={1}
+                                className="tuck-pages"
+                                value={own.pages ?? s.pages}
+                                data-tuck-pages={s.name}
+                                title={t('tuck.book.pagesHint')}
+                                aria-label={t('tuck.book.pages')}
+                                onChange={(e) =>
+                                  change({
+                                    books: (spec.books ?? []).map((b) =>
+                                      b.name === s.name
+                                        ? { ...b, pages: Math.max(1, Number(e.target.value) || 1) }
+                                        : b
+                                    )
+                                  })
+                                }
+                              />
+                            )}
                             <select
                               value={own.fold}
                               data-tuck-fold={s.name}
@@ -485,8 +521,7 @@ export default function TuckBoxDialog({
                   {books.length > 0 && (
                     <label>
                       {t('tuck.paper')}
-                      <input
-                        type="number"
+                      <NumInput
                         min={0.03}
                         step={0.01}
                         value={paper}
@@ -499,8 +534,8 @@ export default function TuckBoxDialog({
               )}
               <label title={t('tuck.countHint')}>
                 {t('tuck.count')}
-                <input
-                  type="number"
+                <NumInput
+                  allowEmpty
                   min={1}
                   data-tuck="count"
                   value={spec.count ?? ''}
@@ -528,8 +563,7 @@ export default function TuckBoxDialog({
                     <option value="piles">{t('tuck.arrange.piles')}</option>
                   </select>
                   {arrange === 'piles' && (
-                    <input
-                      type="number"
+                    <NumInput
                       min={2}
                       step={1}
                       title={t('tuck.piles')}
@@ -545,8 +579,7 @@ export default function TuckBoxDialog({
               <label title={t('tuck.thickHint')}>
                 {t('tuck.thick')}
                 <span className="tuck-inline">
-                  <input
-                    type="number"
+                  <NumInput
                     min={0.05}
                     step={0.05}
                     data-tuck="thick"
@@ -572,8 +605,8 @@ export default function TuckBoxDialog({
               {kind === 'band' && inner && (
                 <label title={t('tuck.bandHint')}>
                   {t('tuck.band')}
-                  <input
-                    type="number"
+                  <NumInput
+                    allowEmpty
                     min={8}
                     step={1}
                     data-tuck="band"

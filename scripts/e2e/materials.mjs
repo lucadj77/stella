@@ -2,9 +2,13 @@
 // loro nome e le loro scelte, si riaprono come erano, si duplicano e si eliminano, e il progetto
 // salvato le tiene in stella.json.
 //   npx electron-vite build && xvfb-run -a node scripts/e2e/materials.mjs
-import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { check, run, step, until } from './lib.mjs'
+import { check, REPO, run, step, until } from './lib.mjs'
+
+const electron = createRequire(import.meta.url)('electron')
 
 await run(async ({ win, project }) => {
   const tab = win.locator('.area-tab', { hasText: 'Materials' })
@@ -106,4 +110,29 @@ await run(async ({ win, project }) => {
     'and the image with its scene'
   )
   check(file.promos[0].scene.items.length > 0, 'pieces included')
+  check(
+    String(file.promos[0].scene.thumb ?? '').startsWith('data:image/jpeg'),
+    'and a small picture for its tile'
+  )
+  check((await tile('Cover shot').locator('img.home-promo-thumb').count()) === 1, 'shown on it')
+
+  step('the saved image drawn again from the command line')
+  const stella = (...args) =>
+    spawnSync(electron, [REPO, '--no-sandbox', '--cli', 'promo', project, ...args], {
+      encoding: 'utf8',
+      timeout: 150000
+    })
+  let r = stella('--list')
+  check(r.status === 0 && /Cover shot: /.test(r.stdout), 'the command lists it: ' + r.stdout.trim())
+  r = stella('Cover shot', '--width', '800')
+  const png = join(project, 'export', 'Cover shot.png')
+  check(r.status === 0 && existsSync(png), 'and draws it in export/Cover shot.png')
+  if (existsSync(png)) {
+    const data = readFileSync(png)
+    check(data.readUInt32BE(16) === 800, 'as wide as asked: ' + data.readUInt32BE(16))
+  }
+  r = stella('Cover shot', '--mode', 'spread')
+  check(r.status !== 0 && /composes a new image/.test(r.stderr), 'a new composition is refused')
+  r = stella('Nothing')
+  check(r.status !== 0 && /Cover shot/.test(r.stderr), 'a wrong name lists the saved ones')
 })

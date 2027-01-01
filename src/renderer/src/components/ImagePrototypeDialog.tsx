@@ -1,6 +1,7 @@
 // Un componente da immagini già pronte: una cartella di immagini del progetto (o scelte dal
 // computer, o le pagine di un PDF) diventa un set, una carta per immagine o per casella di un
 // foglio tagliato in griglia.
+import NumInput from './NumInput'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   heightFor,
@@ -355,8 +356,7 @@ export default function ImagePrototypeDialog({
                 <span className="proto-inline">
                   <label>
                     {t('proto.cols')}
-                    <input
-                      type="number"
+                    <NumInput
                       min={1}
                       value={cols}
                       data-proto="cols"
@@ -365,8 +365,7 @@ export default function ImagePrototypeDialog({
                   </label>
                   <label>
                     {t('proto.rows')}
-                    <input
-                      type="number"
+                    <NumInput
                       min={1}
                       value={rows}
                       data-proto="rows"
@@ -376,8 +375,8 @@ export default function ImagePrototypeDialog({
                 </span>
                 <label title={t('proto.sheetWHint')}>
                   {t('proto.sheetW')}
-                  <input
-                    type="number"
+                  <NumInput
+                    allowEmpty
                     min={10}
                     step={0.5}
                     value={sheetW}
@@ -393,8 +392,7 @@ export default function ImagePrototypeDialog({
                   {(['top', 'right', 'bottom', 'left'] as const).map((edge) => (
                     <label key={edge}>
                       {t(`proto.edge.${edge}`)}
-                      <input
-                        type="number"
+                      <NumInput
                         min={0}
                         step={0.5}
                         value={edges[edge]}
@@ -410,8 +408,7 @@ export default function ImagePrototypeDialog({
                 <span className="proto-inline">
                   <label>
                     {t('proto.gapX')}
-                    <input
-                      type="number"
+                    <NumInput
                       min={0}
                       step={0.5}
                       value={gapX}
@@ -421,8 +418,7 @@ export default function ImagePrototypeDialog({
                   </label>
                   <label>
                     {t('proto.gapY')}
-                    <input
-                      type="number"
+                    <NumInput
                       min={0}
                       step={0.5}
                       value={gapY}
@@ -453,8 +449,7 @@ export default function ImagePrototypeDialog({
             )}
             <label title={t('proto.widthHint')}>
               {t('proto.width')}
-              <input
-                type="number"
+              <NumInput
                 min={5}
                 step={0.5}
                 value={width}

@@ -16,7 +16,17 @@ import {
   type BoxNet
 } from './boxNets'
 import type { SideContext } from './boxSides'
-import { bookSize, boxContent, DEFAULT_PAPER, withBooks, type BoxSpec } from './boxSpec'
+import {
+  bookSize,
+  boxContent,
+  DEFAULT_PAPER,
+  foldedPiece,
+  simplePages,
+  withBooks,
+  type BookSpec,
+  type BoxSpec
+} from './boxSpec'
+import { DOC_PAGES, documentSettings } from './document'
 import { tileGrid, tileSvg, type Tiling } from './boxTiles'
 import {
   BOX_SHEETS,
@@ -53,6 +63,9 @@ export interface BoxShape {
   /** I set con carte che si possono mettere in una scatola, e i documenti avanzati */
   shown: SetWithData[]
   bookSets: SetWithData[]
+  /** Tutti i regolamenti che possono entrare, e la misura di uno piegato come dice la scelta */
+  bookList: BoxBook[]
+  bookOf(b: BookSpec): { long: number; short: number; thick: number } | null
   /** I set scelti, nell'ordine del progetto */
   inBox: SetWithData[]
   /** Le carte dei set scelti, con le copie */
@@ -73,7 +86,21 @@ export interface BoxShape {
   side(title: string, note: string): SideContext
 }
 
-export function boxShape(spec: BoxSpec, sets: SetWithData[], templates: Template[]): BoxShape {
+/** Un regolamento che può entrare nella scatola: la pagina, quante ne ha, e se è un documento semplice */
+export interface BoxBook {
+  name: string
+  simple: boolean
+  w: number
+  h: number
+  pages: number
+}
+
+export function boxShape(
+  spec: BoxSpec,
+  sets: SetWithData[],
+  templates: Template[],
+  documents: { name: string; text: string }[] = []
+): BoxShape {
   const tplOf = (name: string | undefined): Template | undefined =>
     templates.find((x) => x.name === name)
   const withRows = sets.filter((s) => s.data && s.data.rows.length > 0)
@@ -81,23 +108,51 @@ export function boxShape(spec: BoxSpec, sets: SetWithData[], templates: Template
   const bookSets = withRows.filter((s) => isPageSet(s, templates))
   const inBox = shown.filter((s) => spec.sets.includes(s.name))
   const first = inBox[0]
-  const sizes = inBox.map((s) => ({
+  const whole = inBox.map((s) => ({
+    name: s.name,
     w: tplOf(s.template)?.width ?? 0,
     h: tplOf(s.template)?.height ?? 0,
     n: s.data ? countCards(s.data, copiesColumn(s)) : 0
   }))
-  const cards = sizes.reduce((sum, x) => sum + x.n, 0)
+  const cards = whole.reduce((sum, x) => sum + x.n, 0)
+  // un set piegato prende la misura piegata, e ogni pezzo conta per i suoi strati
+  const sizes = whole.map((x) => {
+    const f = foldedPiece(x.w, x.h, spec.setFolds?.[x.name] ?? 0)
+    return { w: f.w, h: f.h, n: x.n * f.layers }
+  })
   // la carta più larga e la più alta fra i set scelti; affiancate, le pile si sommano in larghezza
   const arrange = spec.arrange ?? 'stack'
   const content = boxContent(sizes, arrange, spec.piles ?? 2, spec.count)
   const paper = spec.paper || DEFAULT_PAPER
-  const books = (spec.books ?? []).flatMap((b) => {
-    const s = bookSets.find((x) => x.name === b.name)
-    const tpl = tplOf(s?.template)
-    return s?.data && tpl
-      ? [bookSize(tpl.width, tpl.height, s.data.rows.length, b.fold, paper)]
-      : []
-  })
+  // i regolamenti che possono entrare: i documenti avanzati con la loro pagina, poi quelli semplici
+  const bookList: BoxBook[] = [
+    ...bookSets.flatMap((s) => {
+      const tpl = tplOf(s.template)
+      return tpl && s.data
+        ? [{ name: s.name, simple: false, w: tpl.width, h: tpl.height, pages: s.data.rows.length }]
+        : []
+    }),
+    ...documents
+      .filter((d) => !bookSets.some((s) => s.name === d.name))
+      .map((d) => {
+        const { settings } = documentSettings(d.text)
+        const [w, h] = DOC_PAGES[settings.page]
+        return {
+          name: d.name,
+          simple: true,
+          w,
+          h,
+          pages: simplePages(d.text, w, h, settings.margin, settings.size, settings.lineHeight)
+        }
+      })
+  ]
+  const bookOf = (b: BookSpec): ReturnType<typeof bookSize> | null => {
+    const it = bookList.find((x) => x.name === b.name)
+    return it
+      ? bookSize(it.w, it.h, it.simple && b.pages ? b.pages : it.pages, b.fold, paper)
+      : null
+  }
+  const books = (spec.books ?? []).flatMap((b) => bookOf(b) ?? [])
   const booked = withBooks(content.cardW, content.cardH, books)
   const { cardW, cardH } = booked
   const oneW = Math.max(0, ...sizes.map((x) => x.w))
@@ -157,6 +212,8 @@ export function boxShape(spec: BoxSpec, sets: SetWithData[], templates: Template
   return {
     shown,
     bookSets,
+    bookList,
+    bookOf,
     inBox,
     cards,
     cardW,

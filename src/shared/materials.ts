@@ -7,6 +7,8 @@ import type { PromoItem, PromoOptions } from './promo'
 export interface PromoSaved extends PromoOptions {
   size: { width: number; height: number }
   items: PromoItem[]
+  /** Una figura piccola (JPEG in data:) per la scheda in Materiali; si rifà a ogni chiusura */
+  thumb?: string
 }
 
 export interface SavedBox {

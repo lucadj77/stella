@@ -97,6 +97,24 @@ function shownWidth(el: HTMLCanvasElement): number {
   return Math.max(1, Math.min(el.clientWidth, el.clientHeight * ratio))
 }
 
+/** Un gruppo di proprietà che si apre e si chiude, come nella finestra della scatola */
+function Group({
+  name,
+  title,
+  children
+}: {
+  name: string
+  title: string
+  children: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <details className="tuck-group" data-promo-group={name} open>
+      <summary>{title}</summary>
+      <div className="tuck-group-body">{children}</div>
+    </details>
+  )
+}
+
 export default function PromoDialog({
   project,
   position,
@@ -600,13 +618,20 @@ export default function PromoDialog({
   const height = Math.round((opt.width * size.height) / size.width)
 
   const onClose = (): void => {
-    if (materials && items.length > 0 && (kept || touched.current))
-      materials.keepPromo(kept?.name ?? null, name.trim() || t('promo.title'), {
-        ...opt,
-        size,
-        items
+    if (!(materials && items.length > 0 && (kept || touched.current))) return shut()
+    // la figura per la scheda in Materiali: piccola, e se non riesce la scheda resta senza
+    void drawScene(scene, faceOf, 360, opt.seed, opt.format)
+      .then((c) => c.toDataURL('image/jpeg', 0.72))
+      .catch(() => undefined)
+      .then((thumb) => {
+        materials.keepPromo(kept?.name ?? null, name.trim() || t('promo.title'), {
+          ...opt,
+          size,
+          items,
+          ...(thumb ? { thumb } : {})
+        })
+        shut()
       })
-    shut()
   }
 
   return (
@@ -631,202 +656,214 @@ export default function PromoDialog({
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          {position ? (
-            <p className="small">{t('promo.mode.position')}</p>
-          ) : (
-            <label>
-              {t('promo.mode')}
-              <select
-                data-promo="mode"
-                value={opt.mode}
-                onChange={(e) => change({ mode: e.target.value as Mode }, true)}
-              >
-                <option value="components">{t('promo.mode.components')}</option>
-                <option value="spread">{t('promo.mode.spread')}</option>
-                <option value="table" disabled={!tables.length}>
-                  {t('promo.mode.table')}
-                </option>
-              </select>
-            </label>
-          )}
-          {opt.mode === 'table' && tables.length > 0 && (
-            <>
+          <Group name="pieces" title={t('promo.group.pieces')}>
+            {position ? (
+              <p className="small">{t('promo.mode.position')}</p>
+            ) : (
               <label>
-                {t('promo.table')}
+                {t('promo.mode')}
                 <select
-                  data-promo="table"
-                  value={tableSource?.doc ?? ''}
-                  onChange={(e) => change({ table: e.target.value }, true)}
+                  data-promo="mode"
+                  value={opt.mode}
+                  onChange={(e) => change({ mode: e.target.value as Mode }, true)}
                 >
-                  {tables.map((s) => (
-                    <option key={s.doc} value={s.doc}>
-                      {s.doc}
-                    </option>
-                  ))}
+                  <option value="components">{t('promo.mode.components')}</option>
+                  <option value="spread">{t('promo.mode.spread')}</option>
+                  <option value="table" disabled={!tables.length}>
+                    {t('promo.mode.table')}
+                  </option>
                 </select>
               </label>
-              {seats.max > seats.min && (
+            )}
+            {opt.mode === 'table' && tables.length > 0 && (
+              <>
                 <label>
-                  {t('promo.players')}
+                  {t('promo.table')}
                   <select
-                    value={Math.max(seats.min, Math.min(seats.max, opt.players))}
-                    onChange={(e) => change({ players: Number(e.target.value) }, true)}
+                    data-promo="table"
+                    value={tableSource?.doc ?? ''}
+                    onChange={(e) => change({ table: e.target.value }, true)}
                   >
-                    {Array.from({ length: seats.max - seats.min + 1 }, (_, i) => seats.min + i).map(
-                      (n) => (
+                    {tables.map((s) => (
+                      <option key={s.doc} value={s.doc}>
+                        {s.doc}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {seats.max > seats.min && (
+                  <label>
+                    {t('promo.players')}
+                    <select
+                      value={Math.max(seats.min, Math.min(seats.max, opt.players))}
+                      onChange={(e) => change({ players: Number(e.target.value) }, true)}
+                    >
+                      {Array.from(
+                        { length: seats.max - seats.min + 1 },
+                        (_, i) => seats.min + i
+                      ).map((n) => (
                         <option key={n} value={n}>
                           {n}
                         </option>
-                      )
-                    )}
-                  </select>
-                </label>
-              )}
-            </>
-          )}
-          {(opt.mode === 'components' || opt.mode === 'spread') && shown.length > 1 && (
-            <fieldset className="promo-sets" data-promo="sets">
-              <legend>{t('promo.sets')}</legend>
-              {shown.map((s) => {
-                const on = !opt.sets.length || opt.sets.includes(s.name)
-                return (
-                  <label key={s.name} className="promo-check">
-                    <input
-                      type="checkbox"
-                      checked={on}
-                      onChange={() => {
-                        const all = shown.map((x) => x.name)
-                        const now = opt.sets.length ? opt.sets : all
-                        const next = on ? now.filter((n) => n !== s.name) : [...now, s.name]
-                        // nessuno o tutti: si torna a «tutti»
-                        change({ sets: next.length && next.length < all.length ? next : [] }, true)
-                      }}
-                    />
-                    {s.name}
+                      ))}
+                    </select>
                   </label>
-                )
-              })}
-            </fieldset>
-          )}
-          {opt.mode === 'components' && (
+                )}
+              </>
+            )}
+            {(opt.mode === 'components' || opt.mode === 'spread') && shown.length > 1 && (
+              <fieldset className="promo-sets" data-promo="sets">
+                <legend>{t('promo.sets')}</legend>
+                {shown.map((s) => {
+                  const on = !opt.sets.length || opt.sets.includes(s.name)
+                  return (
+                    <label key={s.name} className="promo-check">
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={() => {
+                          const all = shown.map((x) => x.name)
+                          const now = opt.sets.length ? opt.sets : all
+                          const next = on ? now.filter((n) => n !== s.name) : [...now, s.name]
+                          // nessuno o tutti: si torna a «tutti»
+                          change(
+                            { sets: next.length && next.length < all.length ? next : [] },
+                            true
+                          )
+                        }}
+                      />
+                      {s.name}
+                    </label>
+                  )
+                })}
+              </fieldset>
+            )}
+            {opt.mode === 'components' && (
+              <label>
+                {t('promo.perSet')}
+                <input
+                  type="number"
+                  min={1}
+                  max={9}
+                  value={opt.perSet}
+                  onChange={(e) =>
+                    change({ perSet: Math.max(1, Math.min(9, Number(e.target.value) || 1)) }, true)
+                  }
+                />
+              </label>
+            )}
+            <button data-promo="shuffle" onClick={() => change({ seed: opt.seed + 1 }, true)}>
+              {t('promo.shuffle')}
+            </button>
+            {shown.length > 0 && (
+              <label>
+                {t('promo.add')}
+                <span className="promo-add">
+                  <select
+                    value={addFrom || shown[0].name}
+                    onChange={(e) => setAddFrom(e.target.value)}
+                  >
+                    {shown.map((s) => (
+                      <option key={s.name} value={s.name}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button data-promo="add" onClick={add}>
+                    {t('promo.addButton')}
+                  </button>
+                </span>
+              </label>
+            )}
+          </Group>
+          <Group name="picture" title={t('promo.group.picture')}>
             <label>
-              {t('promo.perSet')}
+              {t('promo.format')}
+              <select
+                data-promo="format"
+                value={opt.format}
+                onChange={(e) => {
+                  const format = e.target.value as PromoFormat
+                  change({ format })
+                  reframe(format)
+                }}
+              >
+                <option value="wide">{t('promo.format.wide')}</option>
+                <option value="square">{t('promo.format.square')}</option>
+                <option value="tall">{t('promo.format.tall')}</option>
+              </select>
+            </label>
+            <button title={t('promo.reframeHint')} onClick={() => reframe()}>
+              {t('promo.reframe')}
+            </button>
+          </Group>
+          <Group name="ground" title={t('promo.group.ground')}>
+            <label>
+              {t('promo.surface')}
+              <select
+                data-promo="surface"
+                value={opt.surface}
+                onChange={(e) => {
+                  const surface = e.target.value as PromoSurface
+                  change({ surface, color: SURFACE_COLOR[surface] })
+                }}
+              >
+                {SURFACES.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`promo.surface.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="promo-inline">
+              {t('promo.color')}
               <input
-                type="number"
-                min={1}
-                max={9}
-                value={opt.perSet}
-                onChange={(e) =>
-                  change({ perSet: Math.max(1, Math.min(9, Number(e.target.value) || 1)) }, true)
-                }
+                type="color"
+                value={opt.color}
+                onChange={(e) => change({ color: e.target.value })}
               />
             </label>
-          )}
-          <button data-promo="shuffle" onClick={() => change({ seed: opt.seed + 1 }, true)}>
-            {t('promo.shuffle')}
-          </button>
-          <label>
-            {t('promo.format')}
-            <select
-              data-promo="format"
-              value={opt.format}
-              onChange={(e) => {
-                const format = e.target.value as PromoFormat
-                change({ format })
-                reframe(format)
-              }}
-            >
-              <option value="wide">{t('promo.format.wide')}</option>
-              <option value="square">{t('promo.format.square')}</option>
-              <option value="tall">{t('promo.format.tall')}</option>
-            </select>
-          </label>
-          <label>
-            {t('promo.surface')}
-            <select
-              data-promo="surface"
-              value={opt.surface}
-              onChange={(e) => {
-                const surface = e.target.value as PromoSurface
-                change({ surface, color: SURFACE_COLOR[surface] })
-              }}
-            >
-              {SURFACES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`promo.surface.${s}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="promo-inline">
-            {t('promo.color')}
-            <input
-              type="color"
-              value={opt.color}
-              onChange={(e) => change({ color: e.target.value })}
-            />
-          </label>
-          <label>
-            {t('promo.shadow')}
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={opt.shadow}
-              onChange={(e) => change({ shadow: Number(e.target.value) })}
-            />
-          </label>
-          <label>
-            {t('promo.light')}
-            <select
-              data-promo="light"
-              value={opt.light}
-              onChange={(e) => change({ light: e.target.value as PromoLight })}
-            >
-              {LIGHTS.map((l) => (
-                <option key={l} value={l}>
-                  {t(`promo.light.${l}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t('promo.lightFrom')}
-            <select
-              value={opt.lightFrom}
-              onChange={(e) => change({ lightFrom: Number(e.target.value) })}
-            >
-              {LIGHT_FROM.map((a) => (
-                <option key={a} value={a}>
-                  {t(`promo.lightFrom.${a < 0 ? 'm' : 'p'}${Math.abs(a)}` as 'promo.lightFrom.p0')}
-                </option>
-              ))}
-            </select>
-          </label>
-          {shown.length > 0 && (
             <label>
-              {t('promo.add')}
-              <span className="promo-add">
-                <select
-                  value={addFrom || shown[0].name}
-                  onChange={(e) => setAddFrom(e.target.value)}
-                >
-                  {shown.map((s) => (
-                    <option key={s.name} value={s.name}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-                <button data-promo="add" onClick={add}>
-                  {t('promo.addButton')}
-                </button>
-              </span>
+              {t('promo.shadow')}
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={opt.shadow}
+                onChange={(e) => change({ shadow: Number(e.target.value) })}
+              />
             </label>
-          )}
-          <button title={t('promo.reframeHint')} onClick={() => reframe()}>
-            {t('promo.reframe')}
-          </button>
+            <label>
+              {t('promo.light')}
+              <select
+                data-promo="light"
+                value={opt.light}
+                onChange={(e) => change({ light: e.target.value as PromoLight })}
+              >
+                {LIGHTS.map((l) => (
+                  <option key={l} value={l}>
+                    {t(`promo.light.${l}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t('promo.lightFrom')}
+              <select
+                value={opt.lightFrom}
+                onChange={(e) => change({ lightFrom: Number(e.target.value) })}
+              >
+                {LIGHT_FROM.map((a) => (
+                  <option key={a} value={a}>
+                    {t(
+                      `promo.lightFrom.${a < 0 ? 'm' : 'p'}${Math.abs(a)}` as 'promo.lightFrom.p0'
+                    )}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </Group>
         </div>
         <div className="promo-main">
           <div className="promo-tabs">

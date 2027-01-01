@@ -1,5 +1,6 @@
 // Le scelte del blocco «Contenuto della scatola»: quali set, in che ordine e con che parole,
 // elenco o figure, quanto è largo e se il testo gli scorre accanto.
+import NumInput from './NumInput'
 import { useMemo, useState } from 'react'
 import type { LoadedSet } from '../../../shared/project'
 import {
@@ -160,8 +161,7 @@ export default function ContentsDialog({
                   {pictures && l.rows > 1 && (
                     <label className="contents-row" title={t('docContents.rowHint')}>
                       {t('docContents.row')}
-                      <input
-                        type="number"
+                      <NumInput
                         min={1}
                         max={l.rows}
                         value={l.picture}
@@ -198,8 +198,8 @@ export default function ContentsDialog({
             <>
               <label title={t(same ? 'docContents.sizeSameHint' : 'docContents.sizeHint')}>
                 {t(same ? 'docContents.sizeSame' : 'docContents.size')}
-                <input
-                  type="number"
+                <NumInput
+                  allowEmpty
                   min={8}
                   max={180}
                   value={size}
@@ -221,8 +221,8 @@ export default function ContentsDialog({
         <div className="contents-options">
           <label title={t('docContents.widthHint')}>
             {t('docContents.width')}
-            <input
-              type="number"
+            <NumInput
+              allowEmpty
               data-contents="width"
               min={10}
               max={100}

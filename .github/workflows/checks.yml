@@ -71,6 +71,8 @@ jobs:
         run: xvfb-run -a node scripts/e2e/boxFields.mjs
       - name: Prova dell'area Materiali
         run: xvfb-run -a node scripts/e2e/materials.mjs
+      - name: Prova di miniature, pieghe e cancellazione in Materiali
+        run: xvfb-run -a node scripts/e2e/materialsMore.mjs
       - name: Prova del componente da immagini già pronte
         run: xvfb-run -a node scripts/e2e/prototype.mjs
       - name: Prova della partita seguita da un altro computer
