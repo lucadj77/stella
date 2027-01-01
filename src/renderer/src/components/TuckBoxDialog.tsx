@@ -8,50 +8,18 @@ import { copiesColumn } from '../../../shared/model/copies'
 import { countCards } from '../../../shared/model/overview'
 import { isPageSet } from '../../../shared/model/template'
 import type { Template } from '../../../shared/model/template'
-import {
-  bandHeight,
-  bandNet,
-  hingedNet,
-  lidBoxNets,
-  netsLayout,
-  netSvg,
-  sheetsHtml,
-  type BoxKind,
-  type BoxNet
-} from '../../../shared/model/boxNets'
+import { bandHeight, sheetsHtml, type BoxKind } from '../../../shared/model/boxNets'
 import {
   bookSize,
-  boxContent,
   DEFAULT_PAPER,
-  withBooks,
   type BookSpec,
   newBoxSpec,
   type BoxArrange,
   type BoxSpec
 } from '../../../shared/model/boxSpec'
-import type { SideContext } from '../../../shared/model/boxSides'
-import {
-  artName,
-  artTemplate,
-  fitArt,
-  netOf,
-  seedLayers,
-  STOCK_LAYER,
-  type ArtPiece
-} from '../../../shared/model/boxArt'
-import { tileGrid, tileSvg, type Tiling } from '../../../shared/model/boxTiles'
-import {
-  boxLayout,
-  innerSize,
-  tuckBox,
-  tuckBoxSvg,
-  TURN as BOX_TURN,
-  BOX_SHEETS,
-  NOTE_ROOM,
-  type BoxBackground,
-  type BoxPicture,
-  type BoxSheet
-} from '../../../shared/model/tuckBox'
+import { artName, netOf } from '../../../shared/model/boxArt'
+import { boxArtwork, boxSheets, boxShape } from '../../../shared/model/boxBuild'
+import { type BoxPicture, type BoxSheet } from '../../../shared/model/tuckBox'
 import { messageFromError, type Message } from '../../../shared/messages'
 import type { LoadedProject } from '../../../shared/project'
 import { Dialog } from '../editor/dialogs'
@@ -88,18 +56,6 @@ interface Job {
   spin?: number
   from?: number
   to?: number
-}
-
-/** Un disegno su un foglio dell'anteprima e del PDF, in mm */
-interface Placed {
-  id: string
-  svg: string
-  x: number
-  y: number
-  w: number
-  h: number
-  /** Per la scatola divisa: 'tab' o 'edge' */
-  join?: string
 }
 
 /** Carattere, corpo, grassetto e corsivo di una scritta della scatola */
@@ -171,27 +127,12 @@ export default function TuckBoxDialog({
     setSpec((s) => ({ ...s, ...patch }))
     setSaved('')
   }
-  const inBox = shown.filter((s) => spec.sets.includes(s.name))
+  const shape = useMemo(() => boxShape(spec, sets, templates), [spec, sets, templates])
+  const { inBox, cards, mixed, content, inner, box, nets, pieces, bookSets } = shape
+  const arrange: BoxArrange = spec.arrange ?? 'stack'
   const first = inBox[0]
   const tplOf = (name: string | undefined): Template | undefined =>
     templates.find((x) => x.name === name)
-  const cards = inBox.reduce(
-    (sum, s) => sum + (s.data ? countCards(s.data, copiesColumn(s)) : 0),
-    0
-  )
-  // la carta più larga e la più alta fra i set scelti; affiancate, le pile si sommano in larghezza
-  const arrange: BoxArrange = spec.arrange ?? 'stack'
-  const sizes = inBox.map((s) => ({
-    w: tplOf(s.template)?.width ?? 0,
-    h: tplOf(s.template)?.height ?? 0,
-    n: s.data ? countCards(s.data, copiesColumn(s)) : 0
-  }))
-  const content = boxContent(sizes, arrange, spec.piles ?? 2, spec.count)
-  // i regolamenti: i documenti avanzati del progetto, una riga per pagina
-  const bookSets = useMemo(
-    () => withRows.filter((s) => isPageSet(s, templates)),
-    [withRows, templates]
-  )
   const paper = spec.paper || DEFAULT_PAPER
   const bookOf = (b: BookSpec): ReturnType<typeof bookSize> | null => {
     const s = bookSets.find((x) => x.name === b.name)
@@ -201,10 +142,6 @@ export default function TuckBoxDialog({
       : null
   }
   const books = (spec.books ?? []).flatMap((b) => bookOf(b) ?? [])
-  const booked = withBooks(content.cardW, content.cardH, books)
-  const { cardW, cardH } = booked
-  const oneW = Math.max(0, ...sizes.map((x) => x.w))
-  const mixed = arrange !== 'sets' && sizes.some((x) => x.w !== oneW || x.h !== cardH)
   const [pictures, setPictures] = useState<Record<string, BoxPicture>>({})
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState('')
@@ -212,73 +149,9 @@ export default function TuckBoxDialog({
   const stage = useRef<HTMLDivElement>(null)
   const { kind, ink, color, folds, sheet, titleFormat, noteFormat } = spec
 
-  const hasBack = (name: string | undefined): boolean => {
-    const x = tplOf(withRows.find((s) => s.name === name)?.template)
-    return !!x && (x.back.length > 0 || !!x.backFromFront)
-  }
   const n = spec.count ?? (cards || 1)
   const shownTitle = spec.title ?? project.file.name ?? first?.name ?? ''
   const shownNote = spec.note ?? t('tuck.noteDefault', { n })
-  // conti leggeri: si rifanno a ogni disegno
-  const input =
-    cardW > 0 && cardH > 0
-      ? {
-          cardW,
-          cardH,
-          count: content.count,
-          cardThick: spec.cardThick || 0.3,
-          slack: 0,
-          slackW: spec.slackW,
-          slackH: spec.slackH,
-          // lo spessore dei regolamenti si aggiunge a quello delle carte
-          slackD: spec.slackD + booked.depth
-        }
-      : null
-  const inner = input ? innerSize(input) : null
-  const box = input && kind === 'tuck' ? tuckBox(input) : null
-  const band = inner ? (spec.band ?? bandHeight(inner.H)) : 0
-  const nets: BoxNet[] = !inner
-    ? []
-    : kind === 'lid'
-      ? lidBoxNets(inner.W, inner.H, inner.D)
-      : kind === 'band'
-        ? [bandNet(inner.W, inner.D, band)]
-        : kind === 'hinged'
-          ? [hingedNet(Math.max(inner.W, inner.H), Math.min(inner.W, inner.H), inner.D)]
-          : []
-
-  const sideCtx: SideContext = {
-    firstSet: first?.name,
-    firstHasBack: hasBack(first?.name),
-    title: shownTitle,
-    note: shownNote,
-    // la scatola automontante ha il coperchio unito lungo il lato lungo
-    quarter: kind === 'hinged' && !!inner && inner.H > inner.W
-  }
-  // i pezzi della fustella con i loro lati: dove stanno e in che verso si leggono
-  const pieces: ArtPiece[] = box
-    ? [
-        {
-          piece: 'tuck',
-          cut: box.cut,
-          width: box.width,
-          height: box.height,
-          folds: box.folds,
-          panels: (Object.keys(box.panels) as (keyof typeof box.panels)[]).map((id) => ({
-            id: id as string,
-            rect: box.panels[id],
-            base: BOX_TURN[id]
-          }))
-        }
-      ]
-    : nets.map((net) => ({
-        piece: net.name as string,
-        cut: net.cut,
-        width: net.width,
-        height: net.height,
-        folds: net.folds,
-        panels: net.panels.map((q) => ({ id: `${net.name}.${q.key}`, rect: q.rect, base: q.turn }))
-      }))
   // la grafica: il template disegnato nell'editor, adattato alla fustella di adesso; finché non
   // c'è, i livelli di partenza (la prima carta davanti, il titolo sui fianchi)
   const boxName = name.trim() || shownTitle.trim() || t('tuck.title')
@@ -289,7 +162,17 @@ export default function TuckBoxDialog({
         color,
         stored
           ? null
-          : [spec.sides, spec.front, spec.back, spec.fill, ink, titleFormat, noteFormat, sideCtx]
+          : [
+              spec.sides,
+              spec.front,
+              spec.back,
+              spec.fill,
+              ink,
+              titleFormat,
+              noteFormat,
+              shownTitle,
+              shownNote
+            ]
       ])
     : ''
   const [artHeld, setArtHeld] = useState<{
@@ -299,28 +182,7 @@ export default function TuckBoxDialog({
   }>({ key: '', art: null })
   let art = artHeld.art
   if (artHeld.key !== artKey || artHeld.stored !== stored) {
-    if (!inner) art = null
-    else if (stored) {
-      const fitted = fitArt(stored, pieces, boxName)
-      // il colore del cartoncino è il livello in fondo
-      const stock = fitted.front.find((l) => l.name === STOCK_LAYER)
-      art =
-        stock && stock.type === 'shape' && stock.fill !== (color || '#ffffff')
-          ? {
-              ...fitted,
-              front: fitted.front.map((l) =>
-                l === stock ? { ...stock, fill: color || '#ffffff' } : l
-              )
-            }
-          : fitted
-    } else
-      art = artTemplate(
-        spec.art ?? boxName,
-        pieces,
-        boxName,
-        color,
-        seedLayers(spec, netOf(pieces, boxName), sideCtx)
-      )
+    art = boxArtwork(spec, shape, templates, boxName, shownTitle, shownNote)
     setArtHeld({ key: artKey, stored, art })
   }
   // legata come una carta senza dati: così i componenti richiamati (card:Set/3) si disegnano
@@ -348,18 +210,6 @@ export default function TuckBoxDialog({
           }
         ]
       : []
-  /** La grafica sotto un pezzo: l'immagine del template, spostata al posto del pezzo e ritagliata */
-  const artOf = (piece: string): BoxBackground | undefined => {
-    const pic = faces['@art']?.[0]
-    const q = art?.net?.pieces.find((x) => x.piece === piece)
-    return pic && art && q
-      ? {
-          pic: { ...pic, cover: true },
-          rect: { x: -q.x, y: -q.y, w: art.width, h: art.height },
-          clip: q.cut
-        }
-      : undefined
-  }
   // il verso e la fascia fanno parte della chiave: girare un lato senza cambiare che cosa mostra
   // deve comunque rifare il suo posto sul disegno
   const jobsKey = built
@@ -424,168 +274,16 @@ export default function TuckBoxDialog({
       (faces[j.on] ??= []).push({ ...pic, turn: j.turn, spin: j.spin, from: j.from, to: j.to })
   }
 
-  /**
-   * I pezzi che non entrano in un foglio, divisi in fette su più fogli: per tutti lo stesso
-   * verso del foglio, quello che ne chiede meno
-   */
-  const tiled = (
-    pieces: { id: string; svg: string; outline: string; w: number; h: number }[]
-  ): { w: number; h: number; pages: Placed[][]; perRow: number; rows: number } | null => {
-    if (sheet === 'fit') return null
-    const [a, b] = BOX_SHEETS[sheet]
-    let best: { w: number; h: number; all: Tiling[] } | null = null
-    for (const [sw, sh] of [
-      [a, b],
-      [b, a]
-    ]) {
-      const all = pieces.map((p) => tileGrid(p.w, p.h, sw, sh))
-      if (all.some((x) => !x)) continue
-      const count = (x: Tiling[]): number => x.reduce((sum, g) => sum + g.tiles.length, 0)
-      if (!best || count(all as Tiling[]) < count(best.all))
-        best = { w: sw, h: sh, all: all as Tiling[] }
-    }
-    if (!best) return null
-    const { w, h } = best
-    const notes = {
-      tab: (id: string) => t('tuck.mark.tab', { id }),
-      edge: (id: string) => t('tuck.mark.edge', { id })
-    }
-    return {
-      w,
-      h,
-      // nell'anteprima i fogli stanno come vanno rimontati: tante colonne quante le fette
-      perRow: Math.max(...best.all.map((g) => g.cols)),
-      rows: best.all.reduce((sum, g) => sum + g.rows, 0),
-      pages: best.all.flatMap((g, i) =>
-        g.tiles.map((tile) => [
-          {
-            id: `${pieces[i].id}-${tile.col}-${tile.row}`,
-            svg: tileSvg(
-              pieces[i].svg,
-              pieces[i].outline,
-              tile,
-              `tile-${i}-${tile.col}-${tile.row}`,
-              notes
-            ),
-            // i disegni interi hanno mezzo millimetro in più per lato, le fette no
-            x: (w - tile.width) / 2 + 0.5,
-            y: (h - tile.height) / 2 + 0.5,
-            w: tile.width,
-            h: tile.height,
-            join: 'tile'
-          }
-        ])
-      )
-    }
-  }
-
   // i fogli: che cosa c'è su ognuno e dove, uguale per l'anteprima e per il PDF
-  let sheets: {
-    w: number
-    h: number
-    pages: Placed[][]
-    fits: boolean
-    split: boolean
-    /** Diviso in fette su più fogli, con le strisce da incollare */
-    tiles?: boolean
-    perRow?: number
-    rows?: number
-  } | null = null
-  if (box) {
-    const layout = boxLayout(box, sheet)
-    const art = {
-      color,
-      ink,
-      // le scritte arrivano come immagini dei lati: queste valgono solo finché non sono pronte
-      title: '',
-      note: '',
-      folds,
-      faces: {},
-      background: artOf('tuck'),
-      notes: {
-        glue: t('tuck.mark.glue'),
-        glueEdge: t('tuck.mark.glueEdge'),
-        join: t('tuck.mark.join'),
-        joinEdge: t('tuck.mark.joinEdge')
-      }
-    }
-    sheets = {
-      w: layout.w,
-      h: layout.h,
-      fits: layout.fits,
-      split: layout.parts.length > 1,
-      pages: layout.pages.map((page) =>
-        page.map(({ part, x, y }) => ({
-          id: `part-${part.x0}`,
-          // il riquadro del disegno ha mezzo millimetro in più per lato
-          svg: tuckBoxSvg(box, art, { w: cardW, h: cardH }, part)
-            .replace(/ width="([\d.]+)mm"/, (_, v) => ` width="${Number(v) + 1}mm"`)
-            .replace(/ height="([\d.]+)mm"/, (_, v) => ` height="${Number(v) + 1}mm"`),
-          x,
-          y,
-          w: part.width + 1,
-          h: part.height + 1,
-          join: part.join
-        }))
-      )
-    }
-    if (!layout.fits) {
-      const whole = tuckBoxSvg(box, art, { w: cardW, h: cardH })
-        .replace(/ width="([\d.]+)mm"/, (_, v) => ` width="${Number(v) + 1}mm"`)
-        .replace(/ height="([\d.]+)mm"/, (_, v) => ` height="${Number(v) + 1}mm"`)
-      const cut = tiled([
-        { id: 'box', svg: whole, outline: box.cut, w: box.width + NOTE_ROOM, h: box.height }
-      ])
-      if (cut) sheets = { ...cut, fits: true, split: true, tiles: true }
-    }
-  } else if (nets.length > 0) {
-    const layout = netsLayout(nets, sheet)
-    sheets = {
-      w: layout.w,
-      h: layout.h,
-      fits: layout.fits,
-      split: false,
-      pages: layout.pages.map((page) =>
-        page.map(({ net, x, y }) => ({
-          id: nets[net].name,
-          svg: netSvg(nets[net], {
-            color,
-            ink,
-            folds,
-            faces: {},
-            background: artOf(nets[net].name),
-            glueNote: t('tuck.mark.glue'),
-            pieceNote: nets.length > 1 ? t(`tuck.piece.${nets[net].name}` as 'tuck.piece.lid') : ''
-          }),
-          x,
-          y,
-          w: nets[net].width + 1,
-          h: nets[net].height + (nets.length > 1 ? 7 : 1)
-        }))
-      )
-    }
-    if (!layout.fits) {
-      const many = nets.length > 1
-      const cut = tiled(
-        nets.map((net) => ({
-          id: net.name,
-          svg: netSvg(net, {
-            color,
-            ink,
-            folds,
-            faces: {},
-            background: artOf(net.name),
-            glueNote: t('tuck.mark.glue'),
-            pieceNote: many ? t(`tuck.piece.${net.name}` as 'tuck.piece.lid') : ''
-          }),
-          outline: net.cut,
-          w: net.width,
-          h: net.height + (many ? 6 : 0)
-        }))
-      )
-      if (cut) sheets = { ...cut, fits: true, split: true, tiles: true }
-    }
-  }
+  const sheets = boxSheets(spec, shape, art, faces['@art']?.[0], {
+    glue: t('tuck.mark.glue'),
+    glueEdge: t('tuck.mark.glueEdge'),
+    join: t('tuck.mark.join'),
+    joinEdge: t('tuck.mark.joinEdge'),
+    tab: (id) => t('tuck.mark.tab', { id }),
+    edge: (id) => t('tuck.mark.edge', { id }),
+    piece: (name) => t(`tuck.piece.${name}` as 'tuck.piece.lid')
+  })
 
   const save = async (): Promise<void> => {
     if (!sheets) return
@@ -716,7 +414,7 @@ export default function TuckBoxDialog({
                 ))}
                 {mixed && (
                   <span className="muted tuck-mixed" data-tuck="mixed">
-                    {t('tuck.mixed', { w: mm(oneW), h: mm(content.cardH) })}
+                    {t('tuck.mixed', { w: mm(shape.oneW), h: mm(content.cardH) })}
                   </span>
                 )}
               </div>

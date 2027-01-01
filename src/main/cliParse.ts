@@ -57,7 +57,9 @@ export function parseArgs(args: string[]): Parsed {
           'all-variables',
           'status',
           'booklet',
-          'no-backup'
+          'no-backup',
+          'no-pdf',
+          'dry-run'
         ].includes(name)
       )
         flags[name] = true

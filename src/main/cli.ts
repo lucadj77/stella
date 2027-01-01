@@ -43,6 +43,12 @@ import { runExport } from './export/run'
 import { ttsCloudEnv } from './tts/env'
 import { renderDocument } from './export/docWindow'
 import { writeDocumentExport } from './project/docExport'
+import { artName } from '../shared/model/boxArt'
+import { boxArtwork, boxShape, boxSheets } from '../shared/model/boxBuild'
+import { sheetsHtml, type BoxKind } from '../shared/model/boxNets'
+import { newBoxSpec, type BoxArrange, type BoxSpec } from '../shared/model/boxSpec'
+import type { BoxSheet } from '../shared/model/tuckBox'
+import { keepNamed } from '../shared/materials'
 import { htmlToPdf } from './export/docPdf'
 import { toBooklet } from './export/booklet'
 import {
@@ -187,6 +193,16 @@ Commands:
                                        promo-2.png…); --as shows the pieces of a set, in a
                                        tilted shot, as pawns, meeples, cubes or thick discs of
                                        their color, or standing upright
+  box <project> [NAME] [--sets A,B] [--kind tuck|lid|hinged|band] [--count N]
+      [--arrange stack|sets|piles] [--piles 2] [--thick 0.3] [--room W,H,D]
+      [--books DOC[=flat|half|quarter],…] [--sheet a4|letter|a3|fit] [--color #rrggbb]
+      [--no-pdf] [--dry-run] [--out file.pdf] [--json]
+                                       Boxes: without NAME lists the boxes of the project. With
+                                       NAME creates the box, or updates it with the flags given:
+                                       sizes it on the cards of the sets, writes its artwork as a
+                                       template (templates/NAME.json, to edit like any template)
+                                       and saves the PDF to print (export/NAME box.pdf);
+                                       --no-pdf stops after the template, --dry-run writes nothing
   export <project> --profile NAME [--lang L|all]
          [--tts-cloud [--tts-cloud-keep] [--tts-table add|update]]
                                        Run a named export profile saved in the project;
@@ -1041,6 +1057,190 @@ async function promo(p: Parsed): Promise<number> {
     await mkdir(dirname(file), { recursive: true })
     await writeFile(file, png)
     print(`${pieces} pieces, ${options.width} px wide: ${file}`)
+    return 0
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+
+/**
+ * Scatole: crea o aggiorna una scatola del progetto (Materiali), il template con la sua grafica
+ * e il PDF da stampare. Senza nome mostra quelle che ci sono.
+ */
+async function boxCommand(p: Parsed): Promise<number> {
+  const project = await open(p.positional[0])
+  const boxes = project.file.boxes ?? []
+  const name = p.positional[1]?.trim()
+  if (!name) {
+    if (p.flags.json) print(JSON.stringify(boxes, null, 2))
+    else if (!boxes.length) print('no boxes in this project')
+    else
+      for (const b of boxes)
+        print(
+          `${b.name}: ${b.spec.kind}, sets ${b.spec.sets.join(', ') || 'none'}` +
+            (b.spec.art ? `, artwork in template "${b.spec.art}"` : ', no artwork template yet')
+        )
+    return 0
+  }
+  const kept = boxes.find((b) => b.name.toLowerCase() === name.toLowerCase())
+  const list = (flag: string): string[] | null =>
+    typeof p.flags[flag] === 'string'
+      ? (p.flags[flag] as string)
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean)
+      : null
+  const sets = list('sets')
+  for (const x of sets ?? []) findSet(project, x)
+  if (!kept && !sets?.length)
+    throw new CliError(`new box "${name}": --sets A,B says what goes in it`)
+  let spec: BoxSpec = kept ? { ...kept.spec } : newBoxSpec(sets ?? [])
+  if (sets) spec.sets = sets
+  spec.kind = choiceFlag<BoxKind>(p, 'kind', spec.kind, ['tuck', 'lid', 'hinged', 'band'])
+  spec.sheet = choiceFlag<BoxSheet>(p, 'sheet', spec.sheet, ['a4', 'letter', 'a3', 'fit'])
+  spec.arrange = choiceFlag<BoxArrange>(p, 'arrange', spec.arrange ?? 'stack', [
+    'stack',
+    'sets',
+    'piles'
+  ])
+  if (p.flags.piles !== undefined) spec.piles = numberFlag(p, 'piles', 2, 2, 12)
+  if (p.flags.count !== undefined) spec.count = numberFlag(p, 'count', 1, 1, 5000)
+  if (p.flags.thick !== undefined) spec.cardThick = numberFlag(p, 'thick', 0.3, 0.05, 5)
+  if (p.flags.room !== undefined) {
+    const m = /^(\d+(?:\.\d+)?),(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/.exec(String(p.flags.room))
+    if (!m)
+      throw new CliError('--room: three numbers in mm for width, height and depth, like 1.5,1.5,2')
+    spec = { ...spec, slackW: Number(m[1]), slackH: Number(m[2]), slackD: Number(m[3]) }
+  }
+  if (p.flags.color !== undefined) {
+    if (!/^#[0-9a-f]{6}$/i.test(String(p.flags.color)))
+      throw new CliError('--color: the color of the card stock, like #ffffff')
+    spec.color = String(p.flags.color)
+  }
+  const books = list('books')
+  if (books) {
+    spec.books = books.map((b) => {
+      const m = /^(.+?)(?:=(flat|half|quarter))?$/.exec(b)!
+      const set = findSet(project, m[1].trim())
+      if (!isPageSet(set, project.templates))
+        throw new CliError(`--books: "${set.name}" is not an advanced document`)
+      return { name: set.name, fold: m[2] === 'quarter' ? 2 : m[2] === 'half' ? 1 : 0 }
+    })
+  }
+  const shape = boxShape(spec, project.sets, project.templates)
+  if (!shape.inner)
+    throw new CliError(
+      `nothing to size the box on: the sets need rows and a template (sets: ${spec.sets.join(', ') || 'none'})`
+    )
+  const title = spec.title ?? project.file.name ?? spec.sets[0] ?? ''
+  const cards = spec.count ?? (shape.cards || 1)
+  const note = spec.note ?? messageText({ key: 'tuck.noteDefault', params: { n: cards } })
+  const boxName = kept?.name ?? name
+  const others = project.templates.map((t) => t.name)
+  const artTpl = spec.art ?? artName(boxName, others)
+  spec.art = artTpl
+  const art = boxArtwork(spec, shape, project.templates, boxName, title, note)
+  if (!art) throw new CliError('the box has no size')
+  const named: Template = { ...art, name: artTpl, net: art.net && { ...art.net, box: boxName } }
+  const mm = (v: number): number => Math.round(v * 10) / 10
+  const { W, H, D } = shape.inner
+  const flat = shape.pieces.map((q) => `${mm(q.width)} × ${mm(q.height)}`).join(' + ')
+  if (!p.flags['dry-run']) {
+    await checkWritable(project.folder)
+    const done = await backup(project)
+    await saveTemplate(project.folder, named)
+    await saveData(project.folder, {
+      file: {
+        ...project.file,
+        boxes: keepNamed(boxes, kept?.name ?? null, { name: boxName, spec })
+      },
+      sheets: []
+    })
+    done()
+  }
+  print(
+    `${kept ? 'Box updated' : 'Box created'}: "${boxName}" (${spec.kind}), inside ${mm(W)} × ${mm(H)} × ${mm(D)} mm, flat ${flat} mm`
+  )
+  print(
+    `Artwork: template "${artTpl}" (templates/${artTpl}.json), ${named.front.length} layers; sides: ` +
+      (
+        named.net?.pieces.flatMap((q) =>
+          q.panels.map((x) => `${x.id} ${mm(x.w)}×${mm(x.h)} turn ${x.turn}`)
+        ) ?? []
+      ).join(', ')
+  )
+  if (p.flags['no-pdf'] || p.flags['dry-run']) return 0
+  // la grafica disegnata come immagine: un set di una riga sola, fatto sul suo template
+  const dir = await mkdtemp(join(tmpdir(), 'stella-box-'))
+  try {
+    const ART = '__stella box artwork__'
+    const virtual: LoadedProject = {
+      ...project,
+      templates: [...project.templates.filter((t) => t.name !== artTpl), named],
+      sets: [
+        ...project.sets,
+        { name: ART, template: artTpl, data: { name: ART, headers: ['name'], rows: [['box']] } }
+      ]
+    }
+    await exportJob(
+      virtual,
+      {
+        kind: 'images',
+        project: project.file.name,
+        sets: buildSets(virtual, [ART]),
+        options: {
+          ...DEFAULT_IMAGE,
+          folder: dir,
+          dpi: 300,
+          sides: 'front',
+          pattern: 'art',
+          transparent: false
+        }
+      },
+      true
+    )
+    const png = await readFile(join(dir, 'art.png'))
+    const sheets = boxSheets(
+      spec,
+      shape,
+      named,
+      {
+        href: `data:image/png;base64,${png.toString('base64')}`,
+        w: named.width,
+        h: named.height,
+        cover: true
+      },
+      {
+        glue: messageText({ key: 'tuck.mark.glue' }),
+        glueEdge: messageText({ key: 'tuck.mark.glueEdge' }),
+        join: messageText({ key: 'tuck.mark.join' }),
+        joinEdge: messageText({ key: 'tuck.mark.joinEdge' }),
+        tab: (id) => messageText({ key: 'tuck.mark.tab', params: { id } }),
+        edge: (id) => messageText({ key: 'tuck.mark.edge', params: { id } }),
+        piece: (piece) => messageText({ key: `tuck.piece.${piece}` })
+      }
+    )
+    if (!sheets || !sheets.fits)
+      throw new CliError('the box does not fit the sheet: use --sheet fit, or a larger sheet')
+    let file: string
+    if (typeof p.flags.out === 'string') file = resolve(p.flags.out)
+    else {
+      const base = `${boxName.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'deck'} box`
+      file = join(project.folder, 'export', `${base}.pdf`)
+      for (let n = 2; existsSync(file); n++)
+        file = join(project.folder, 'export', `${base} ${n}.pdf`)
+    }
+    await mkdir(dirname(file), { recursive: true })
+    await writeFile(file, await htmlToPdf(sheetsHtml(sheets.pages, sheets.w, sheets.h, boxName)))
+    print(
+      `${sheets.pages.length} sheet(s) of ${mm(sheets.w)} × ${mm(sheets.h)} mm` +
+        (sheets.tiles
+          ? ', cut in strips to glue back together'
+          : sheets.split
+            ? ', in two pieces'
+            : '') +
+        `: ${file}`
+    )
     return 0
   } finally {
     await rm(dir, { recursive: true, force: true })
@@ -1961,6 +2161,7 @@ const COMMANDS: Record<string, (p: Parsed) => Promise<number>> = {
   'rename-template': renameTemplateCommand,
   render,
   promo,
+  box: boxCommand,
   export: exportProfile,
   new: create,
   'add-template': addTemplate,
