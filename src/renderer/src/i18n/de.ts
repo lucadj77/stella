@@ -8210,22 +8210,22 @@ export const de: Record<MessageKey, string> = {
     'Diese Partie wurde auf zwei Computern gleichzeitig gespielt. Deine geht als «{mine}» weiter; die andere bleibt «{name}».',
   'table.game.turnOf': '{name} ist am Zug',
   'table.game.moves': '{n} {n:Zug|Züge}',
-  'tool.short.pieces': 'Bibliothek',
+  'tool.short.pieces': 'Aus Bibliothek',
   'tool.pieces':
-    'Teile der geteilten Bibliothek: ausgewählte Ebenen senden oder ein fertiges Teil einfügen',
-  'pieces.title': 'Teile der Bibliothek',
+    'Ein fertiges Teil aus der Bibliothek eines geteilten Ordners einfügen: eine gespeicherte Ebenengruppe zum Wiederverwenden',
+  'pieces.title': 'Aus der Bibliothek einfügen',
   'pieces.intro':
-    'Ein Teil ist eine Gruppe von Ebenen zum Wiederverwenden: ein Kostenabzeichen, ein Rahmen, eine Titelleiste. Es liegt im geteilten Ordner, also findet es jedes Projekt, das diesen Ordner nutzt. Beim Einfügen kommt eine Kopie in diese Vorlage: Änderungen an der Kopie ändern die Bibliothek nicht.',
+    'Die in der Bibliothek des geteilten Ordners gespeicherten Teile. Einfügen legt eine Kopie in diese Vorlage: Ändere sie frei, die Bibliothek ändert sich nicht.',
   'pieces.noFolders':
     'Dieses Projekt hat noch keinen geteilten Ordner. Füge einen unter Projekt verwalten › Bilder › Geteilte Ordner hinzu und komm dann zurück.',
-  'pieces.none': 'Die Bibliothek dieses Ordners hat noch keine Teile.',
+  'pieces.none':
+    'Die Bibliothek hat noch keine Teile. So fügst du eines hinzu: Wähle eine Ebene oder Gruppe in einer Vorlage, öffne den Reiter Ebene der Eigenschaften und drücke Zur Bibliothek hinzufügen…',
   'pieces.layers': '{n} {n:Ebene|Ebenen}',
   'pieces.insert': 'Einfügen',
   'pieces.remove': 'Entfernen',
   'pieces.removeHint': 'Entfernt das Teil aus der Bibliothek; die Kopien in den Vorlagen bleiben',
-  'pieces.send': 'Ausgewählte Ebenen senden',
   'pieces.sendNone':
-    'Wähle eine oder mehrere Ebenen in der Vorlage (eine Gruppe geht mit allem darin), dann öffne dieses Fenster erneut.',
+    'Keine Ebene ausgewählt: Wähle zuerst eine oder mehrere Ebenen in der Vorlage.',
   'pieces.readOnly':
     'Dieser geteilte Ordner ist nicht auf diesem Computer: du kannst seine Teile einfügen, aber keine hinzufügen.',
   'pieces.name': 'Name des Teils',
@@ -8240,5 +8240,16 @@ export const de: Record<MessageKey, string> = {
     'Regel: ein Wort mit mindestens {min} Buchstaben, das höchstens {rare}-mal vorkommt und sich um einen Buchstaben (geändert, fehlend, zu viel oder zwei vertauscht) von einem Wort unterscheidet, das mindestens {common}-mal vorkommt. Es ist eine Vermutung: Zwei echte Wörter können sich ähneln (Karte und Kante). Artikel, Präpositionen und andere Funktionswörter bleiben außen vor. Sind beides echte Wörter, drücke Beide passen.',
   'lexicon.where': 'Wo «{word}» steht ({n})',
   'lexicon.compare': 'Zum Vergleich, «{word}» (insgesamt {n})',
-  'lexicon.showAll': 'Alle {n} zeigen'
+  'lexicon.showAll': 'Alle {n} zeigen',
+  'pieces.toLibrary': 'Zur Bibliothek hinzufügen…',
+  'pieces.toLibraryHint':
+    'Speichert die ausgewählten Ebenen in der Bibliothek eines geteilten Ordners, um sie in anderen Vorlagen und Projekten wiederzuverwenden',
+  'pieces.sendTitle': 'Zur Bibliothek hinzufügen',
+  'pieces.sendIntro':
+    'Die ausgewählten Ebenen werden als Teil in der Bibliothek des geteilten Ordners gespeichert (eine Gruppe geht mit allem darin, ihre Bilder werden dorthin kopiert). Jedes Projekt, das diesen Ordner nutzt, kann dann eine Kopie einfügen.',
+  'pieces.exists':
+    'Die Bibliothek hat schon ein Teil namens «{name}»: Senden ersetzt es. Vorlagen, die es schon übernommen haben, ändern sich nicht.',
+  'pieces.sentHow':
+    'So nutzt du es: Öffne in einer beliebigen Vorlage, in diesem oder einem anderen Projekt mit dem Ordner {folder}, die weiteren Werkzeuge mit › und drücke Aus Bibliothek, dann Einfügen. Ein Projekt nutzt den Ordner, wenn er unter Projekt verwalten › Bilder › Geteilte Ordner steht.',
+  'pieces.close': 'Schließen'
 }

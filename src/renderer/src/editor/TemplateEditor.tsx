@@ -1,4 +1,5 @@
 import LibraryPiecesDialog from './LibraryPiecesDialog'
+import { SendPieceContext } from './libraryPiece'
 import { copiesColumn, isCopiesName } from '../../../shared/model/copies'
 import WritingPanel from '../components/WritingPanel'
 import { WriteLayerContext } from '../components/writing'
@@ -351,7 +352,12 @@ export default function TemplateEditor({
     if (frontOnly && state.side === 'back') dispatch({ type: 'side', side: 'front' })
   }, [frontOnly, state.side, dispatch])
   const [moreTools, setMoreTools] = useOpenArea('editorTools')
-  const [piecesOpen, setPiecesOpen] = useState(false)
+  // la finestra dei pezzi della libreria: per mandarne uno o per inserirne uno
+  const [piecesOpen, setPiecesOpen] = useState<'send' | 'insert' | null>(null)
+  const sendPiece = useMemo(
+    () => (sharedFolders ? () => setPiecesOpen('send') : null),
+    [sharedFolders]
+  )
   const usedKinds = new Set(
     walkLayers([...state.template.front, ...state.template.back]).map((l) => l.type)
   )
@@ -385,7 +391,7 @@ export default function TemplateEditor({
         tool(<SnapIcon />, t('tool.short.snap'), t('tool.snap'), () => cmd.add('snap'))}
       {sharedFolders &&
         moreTools &&
-        tool('⧉', t('tool.short.pieces'), t('tool.pieces'), () => setPiecesOpen(true))}
+        tool('⧉', t('tool.short.pieces'), t('tool.pieces'), () => setPiecesOpen('insert'))}
       <button
         className="tool area-toggle"
         aria-expanded={moreTools}
@@ -429,15 +435,17 @@ export default function TemplateEditor({
 
   // i pannelli stanno a sinistra o a destra della tela, anche entrambi sullo stesso lato
   const layersPanel = (
-    <LayersPanel
-      state={state}
-      dispatch={dispatch}
-      cmd={cmd}
-      width={layersShown}
-      side={layersSide}
-      onToggleSide={toggleLayersSide}
-      base={base}
-    />
+    <SendPieceContext.Provider value={sendPiece}>
+      <LayersPanel
+        state={state}
+        dispatch={dispatch}
+        cmd={cmd}
+        width={layersShown}
+        side={layersSide}
+        onToggleSide={toggleLayersSide}
+        base={base}
+      />
+    </SendPieceContext.Provider>
   )
   // il pannello di scrittura: il testo del livello formattato, sotto la tela che resta visibile
   const writingSide = writing
@@ -494,23 +502,25 @@ export default function TemplateEditor({
       />
     ) : null
   const propsPanel = (
-    <WriteLayerContext.Provider value={(id, fields) => setWriting({ id, fields })}>
-      <DisplayContext.Provider value={displayInfo}>
-        <PropertiesPanel
-          width={propsShown}
-          state={state}
-          dispatch={dispatch}
-          cmd={cmd}
-          sheets={sets.flatMap((s) =>
-            s.data ? [{ set: s.name, headers: s.data.headers, rows: s.data.rows }] : []
-          )}
-          onResize={(w, h, patch) => setResizing([w, h, patch])}
-          side={propsSide}
-          onToggleSide={togglePropsSide}
-          base={base}
-        />
-      </DisplayContext.Provider>
-    </WriteLayerContext.Provider>
+    <SendPieceContext.Provider value={sendPiece}>
+      <WriteLayerContext.Provider value={(id, fields) => setWriting({ id, fields })}>
+        <DisplayContext.Provider value={displayInfo}>
+          <PropertiesPanel
+            width={propsShown}
+            state={state}
+            dispatch={dispatch}
+            cmd={cmd}
+            sheets={sets.flatMap((s) =>
+              s.data ? [{ set: s.name, headers: s.data.headers, rows: s.data.rows }] : []
+            )}
+            onResize={(w, h, patch) => setResizing([w, h, patch])}
+            side={propsSide}
+            onToggleSide={togglePropsSide}
+            base={base}
+          />
+        </DisplayContext.Provider>
+      </WriteLayerContext.Provider>
+    </SendPieceContext.Provider>
   )
   const panels = [
     {
@@ -704,6 +714,7 @@ export default function TemplateEditor({
       )}
       {piecesOpen && sharedFolders && (
         <LibraryPiecesDialog
+          mode={piecesOpen}
           folders={sharedFolders}
           selection={cmd.copy()}
           suggested={
@@ -712,7 +723,7 @@ export default function TemplateEditor({
               : ''
           }
           onInsert={(text) => cmd.paste(text)}
-          onClose={() => setPiecesOpen(false)}
+          onClose={() => setPiecesOpen(null)}
         />
       )}
       {pickingImage && (

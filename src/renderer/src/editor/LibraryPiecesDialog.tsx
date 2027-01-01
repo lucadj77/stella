@@ -1,5 +1,7 @@
 // I pezzi della libreria condivisa: gruppi di livelli da riusare in altri template e in altri
-// progetti. Si mandano i livelli selezionati, si inserisce una copia di un pezzo che c'è già.
+// progetti. Due finestre in una: «Aggiungi alla libreria» manda i livelli selezionati (si apre dal
+// livello), «Dalla libreria» inserisce una copia di un pezzo che c'è già (si apre dagli strumenti
+// che aggiungono livelli).
 import { useContext, useEffect, useState } from 'react'
 import {
   pieceClipboard,
@@ -16,12 +18,15 @@ import { AssetsContext, publishAssetsUpdate } from '../render/assets'
 import { Dialog } from './dialogs'
 
 export default function LibraryPiecesDialog({
+  mode,
   folders,
   selection,
   suggested,
   onInsert,
   onClose
 }: {
+  /** Mandare i livelli selezionati, o inserire un pezzo pronto */
+  mode: 'send' | 'insert'
   /** Le cartelle condivise del progetto */
   folders: string[]
   /** I livelli selezionati, come testo da appunti; null se non ce ne sono */
@@ -81,111 +86,110 @@ export default function LibraryPiecesDialog({
     }
   }
 
+  const folderPick = folders.length > 1 && (
+    <label className="pieces-folder">
+      {t('sharedLibrary.folder')}
+      <select value={folder} onChange={(e) => setFolder(e.target.value)}>
+        {folders.map((f) => (
+          <option key={f} value={f}>
+            {f}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+  const body = (): React.ReactNode => {
+    if (folders.length === 0) return <p className="playtest-bad">{t('pieces.noFolders')}</p>
+    if (loading) return <p className="muted">{t('proto.loading')}</p>
+    if (!read) return <p className="playtest-bad">{t('sharedLibrary.missing', { folder })}</p>
+    if (mode === 'insert')
+      return pieces.length === 0 ? (
+        <p className="muted" data-pieces="empty">
+          {t('pieces.none')}
+        </p>
+      ) : (
+        <ul className="pieces-list">
+          {pieces.map(([key, p]) => (
+            <li key={key} data-piece-name={key}>
+              <span className="pieces-name">{key}</span>
+              <span className="muted">{t('pieces.layers', { n: pieceSize(p) })}</span>
+              <button
+                className="primary"
+                data-pieces="insert"
+                onClick={() => {
+                  onInsert(pieceClipboard(p))
+                  onClose()
+                }}
+              >
+                {t('pieces.insert')}
+              </button>
+              {read.writable && (
+                <button
+                  className="link-button"
+                  disabled={busy}
+                  title={t('pieces.removeHint')}
+                  onClick={() => void write((lib) => removePiece(lib, key), [])}
+                >
+                  {t('pieces.remove')}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    if (!piece) return <p className="muted">{t('pieces.sendNone')}</p>
+    if (!read.writable) return <p className="muted">{t('pieces.readOnly')}</p>
+    if (done && !error)
+      return (
+        <div className="pieces-done" data-pieces="sent">
+          <strong>✓ {t('pieces.sent', { name: done, folder })}</strong>
+          <p className="muted">{t('pieces.sentHow', { folder })}</p>
+          <span className="pieces-row pieces-end">
+            <button className="primary" onClick={onClose}>
+              {t('pieces.close')}
+            </button>
+          </span>
+        </div>
+      )
+    return (
+      <>
+        <label className="pieces-field">
+          {t('pieces.name')}
+          <input
+            value={name}
+            data-pieces="name"
+            autoFocus
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        {exists && <p className="muted">{t('pieces.exists', { name: clean })}</p>}
+        <span className="pieces-row pieces-end">
+          <button onClick={onClose}>{t('dialog.cancel')}</button>
+          <button
+            className="primary"
+            data-pieces="send"
+            disabled={busy || !clean}
+            onClick={() =>
+              void write((lib) => sendPiece(lib, clean, piece), pieceImages(piece, assets)).then(
+                () => setDone(clean)
+              )
+            }
+          >
+            {exists ? t('pieces.replace') : t('pieces.sendButton', { n: pieceSize(piece) })}
+          </button>
+        </span>
+      </>
+    )
+  }
+
   return (
-    <Dialog title={t('pieces.title')} onClose={onClose}>
+    <Dialog title={t(mode === 'send' ? 'pieces.sendTitle' : 'pieces.title')} onClose={onClose}>
       <div className="pieces-dialog">
-        <p className="muted pieces-intro">{t('pieces.intro')}</p>
-        {folders.length === 0 ? (
-          <p className="playtest-bad">{t('pieces.noFolders')}</p>
-        ) : (
-          <>
-            {folders.length > 1 && (
-              <label className="pieces-folder">
-                {t('sharedLibrary.folder')}
-                <select value={folder} onChange={(e) => setFolder(e.target.value)}>
-                  {folders.map((f) => (
-                    <option key={f} value={f}>
-                      {f}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {loading ? (
-              <p className="muted">{t('proto.loading')}</p>
-            ) : !read ? (
-              <p className="playtest-bad">{t('sharedLibrary.missing', { folder })}</p>
-            ) : (
-              <>
-                {pieces.length === 0 ? (
-                  <p className="muted" data-pieces="empty">
-                    {t('pieces.none')}
-                  </p>
-                ) : (
-                  <ul className="pieces-list">
-                    {pieces.map(([key, p]) => (
-                      <li key={key} data-piece-name={key}>
-                        <span className="pieces-name">{key}</span>
-                        <span className="muted">{t('pieces.layers', { n: pieceSize(p) })}</span>
-                        <button
-                          className="primary"
-                          data-pieces="insert"
-                          onClick={() => {
-                            onInsert(pieceClipboard(p))
-                            onClose()
-                          }}
-                        >
-                          {t('pieces.insert')}
-                        </button>
-                        {read.writable && (
-                          <button
-                            className="link-button"
-                            disabled={busy}
-                            title={t('pieces.removeHint')}
-                            onClick={() => void write((lib) => removePiece(lib, key), [])}
-                          >
-                            {t('pieces.remove')}
-                          </button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="pieces-send">
-                  <strong>{t('pieces.send')}</strong>
-                  {!piece ? (
-                    <p className="muted">{t('pieces.sendNone')}</p>
-                  ) : !read.writable ? (
-                    <p className="muted">{t('pieces.readOnly')}</p>
-                  ) : (
-                    <>
-                      <span className="pieces-row">
-                        <input
-                          value={name}
-                          data-pieces="name"
-                          placeholder={t('pieces.name')}
-                          onChange={(e) => {
-                            setName(e.target.value)
-                            setDone('')
-                          }}
-                        />
-                        <button
-                          data-pieces="send"
-                          disabled={busy || !clean}
-                          onClick={() =>
-                            void write(
-                              (lib) => sendPiece(lib, clean, piece),
-                              pieceImages(piece, assets)
-                            ).then(() => setDone(clean))
-                          }
-                        >
-                          {exists
-                            ? t('pieces.replace')
-                            : t('pieces.sendButton', { n: pieceSize(piece) })}
-                        </button>
-                      </span>
-                      {done && !error && (
-                        <span className="muted" data-pieces="sent">
-                          {t('pieces.sent', { name: done, folder })}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </div>
-              </>
-            )}
-          </>
-        )}
+        <p className="muted pieces-intro">
+          {t(mode === 'send' ? 'pieces.sendIntro' : 'pieces.intro')}
+        </p>
+        {folderPick}
+        {body()}
         {error && <p className="playtest-bad">✗ {t(error)}</p>}
       </div>
     </Dialog>

@@ -8211,23 +8211,23 @@ export const fr: Record<MessageKey, string> = {
     'Cette partie a été jouée sur deux ordinateurs en même temps. La vôtre continue sous «{mine}» ; l’autre reste «{name}».',
   'table.game.turnOf': 'au tour de {name}',
   'table.game.moves': '{n} {n:coup|coups}',
-  'tool.short.pieces': 'Bibliothèque',
+  'tool.short.pieces': 'De la bibliothèque',
   'tool.pieces':
-    'Pièces de la bibliothèque partagée : envoyer les calques sélectionnés, ou insérer une pièce prête',
-  'pieces.title': 'Pièces de la bibliothèque',
+    'Insérer une pièce prête de la bibliothèque d’un dossier partagé : un groupe de calques enregistré pour le réutiliser',
+  'pieces.title': 'Insérer depuis la bibliothèque',
   'pieces.intro':
-    'Une pièce est un groupe de calques à réutiliser : une pastille de coût, un cadre, une barre de titre. Elle se trouve dans le dossier partagé, donc tout projet qui utilise ce dossier la trouve. L’insérer en met une copie dans ce modèle : modifier la copie ne change pas la bibliothèque.',
+    'Les pièces enregistrées dans la bibliothèque du dossier partagé. Insérer en met une copie dans ce modèle : modifiez-la librement, la bibliothèque ne change pas.',
   'pieces.noFolders':
     'Ce projet n’a pas encore de dossier partagé. Ajoutez-en un dans Gérer le projet › Images › Dossiers partagés, puis revenez ici.',
-  'pieces.none': 'La bibliothèque de ce dossier n’a pas encore de pièces.',
+  'pieces.none':
+    'La bibliothèque n’a pas encore de pièces. Pour en ajouter une : sélectionnez un calque ou un groupe dans un modèle, ouvrez l’onglet Calque de ses propriétés et appuyez sur Ajouter à la bibliothèque…',
   'pieces.layers': '{n} {n:calque|calques}',
   'pieces.insert': 'Insérer',
   'pieces.remove': 'Retirer',
   'pieces.removeHint':
     'Retire la pièce de la bibliothèque ; les copies déjà dans les modèles restent',
-  'pieces.send': 'Envoyer les calques sélectionnés',
   'pieces.sendNone':
-    'Sélectionnez un ou plusieurs calques dans le modèle (un groupe part avec tout son contenu), puis rouvrez cette fenêtre.',
+    'Aucun calque sélectionné : sélectionnez d’abord un ou plusieurs calques dans le modèle.',
   'pieces.readOnly':
     'Ce dossier partagé n’est pas sur cet ordinateur : vous pouvez insérer ses pièces, pas en ajouter.',
   'pieces.name': 'Nom de la pièce',
@@ -8242,5 +8242,16 @@ export const fr: Record<MessageKey, string> = {
     "Règle : un mot d'au moins {min} lettres qui apparaît au plus {rare} fois et diffère d'une lettre (changée, manquante, en trop, ou deux inversées) d'un mot qui apparaît au moins {common} fois. C'est une hypothèse : deux vrais mots peuvent se ressembler (porte et poste). Articles, prépositions et autres mots outils sont écartés. Si ce sont deux vrais mots, appuyez sur Les deux vont bien.",
   'lexicon.where': 'Où «{word}» est écrit ({n})',
   'lexicon.compare': 'Pour comparer, «{word}» ({n} en tout)',
-  'lexicon.showAll': 'Afficher les {n}'
+  'lexicon.showAll': 'Afficher les {n}',
+  'pieces.toLibrary': 'Ajouter à la bibliothèque…',
+  'pieces.toLibraryHint':
+    'Enregistre les calques sélectionnés dans la bibliothèque d’un dossier partagé, pour les réutiliser dans d’autres modèles et projets',
+  'pieces.sendTitle': 'Ajouter à la bibliothèque',
+  'pieces.sendIntro':
+    'Les calques sélectionnés sont enregistrés comme une pièce dans la bibliothèque du dossier partagé (un groupe part avec tout son contenu, et les images qu’il utilise y sont copiées). Chaque projet qui utilise ce dossier peut ensuite en insérer une copie.',
+  'pieces.exists':
+    'La bibliothèque a déjà une pièce nommée «{name}» : l’envoi la remplace. Les modèles qui l’ont déjà prise ne changent pas.',
+  'pieces.sentHow':
+    'Pour l’utiliser : dans n’importe quel modèle, dans ce projet ou un autre qui utilise le dossier {folder}, ouvrez les outils supplémentaires avec › et appuyez sur De la bibliothèque, puis Insérer. Un projet utilise le dossier s’il figure dans Gérer le projet › Images › Dossiers partagés.',
+  'pieces.close': 'Fermer'
 }

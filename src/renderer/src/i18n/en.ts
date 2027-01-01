@@ -8008,22 +8008,22 @@ export const en = {
     'This game was played on two computers at the same time. Yours goes on as «{mine}»; the other one is still «{name}».',
   'table.game.turnOf': 'turn of {name}',
   'table.game.moves': '{n} {n:move|moves}',
-  'tool.short.pieces': 'Library',
-  'tool.pieces': 'Pieces of the shared library: send the selected layers, or insert a ready piece',
-  'pieces.title': 'Pieces of the library',
+  'tool.short.pieces': 'From library',
+  'tool.pieces':
+    'Insert a ready piece from the library of a shared folder: a group of layers saved to be used again',
+  'pieces.title': 'Insert from the library',
   'pieces.intro':
-    'A piece is a group of layers you want to use again: a cost badge, a frame, a title bar. It lives in the shared folder, so every project that uses that folder finds it. Inserting it puts a copy in this template: changing the copy does not change the library.',
+    'The pieces saved in the library of the shared folder. Insert puts a copy in this template: you can change it freely, the library does not change.',
   'pieces.noFolders':
     'This project has no shared folder yet. Add one in Manage the project › Images › Shared folders, then come back here.',
-  'pieces.none': 'The library of this folder has no pieces yet.',
+  'pieces.none':
+    'The library has no pieces yet. To add one: select a layer or a group in a template, open the Layer tab of its properties and press Add to the library…',
   'pieces.layers': '{n} {n:layer|layers}',
   'pieces.insert': 'Insert',
   'pieces.remove': 'Remove',
   'pieces.removeHint':
     'Removes the piece from the library; the copies already in the templates stay',
-  'pieces.send': 'Send the selected layers',
-  'pieces.sendNone':
-    'Select one or more layers in the template (a group goes with everything inside), then open this window again.',
+  'pieces.sendNone': 'No layer is selected: select one or more layers in the template first.',
   'pieces.readOnly':
     'This shared folder is not on this computer: you can insert its pieces, not add new ones.',
   'pieces.name': 'Name of the piece',
@@ -8038,7 +8038,18 @@ export const en = {
     'Rule: a word of at least {min} letters that appears at most {rare} times, and differs by one letter (changed, missing, extra, or two swapped) from a word that appears at least {common} times. It is a guess: two real words can look alike (port and post). Articles, prepositions and other service words are left out. If both are real words, press Both are fine.',
   'lexicon.where': 'Where «{word}» is written ({n})',
   'lexicon.compare': 'For comparison, «{word}» ({n} in all)',
-  'lexicon.showAll': 'Show all {n}'
+  'lexicon.showAll': 'Show all {n}',
+  'pieces.toLibrary': 'Add to the library…',
+  'pieces.toLibraryHint':
+    'Saves the selected layers in the library of a shared folder, to use them again in other templates and other projects',
+  'pieces.sendTitle': 'Add to the library',
+  'pieces.sendIntro':
+    'The selected layers are saved as a piece in the library of the shared folder (a group goes with everything inside, and the images it uses are copied there). Every project that uses that folder can then insert a copy.',
+  'pieces.exists':
+    'The library already has a piece called «{name}»: sending replaces it. The templates that already took it do not change.',
+  'pieces.sentHow':
+    'To use it: in any template, in this project or in another one that uses the folder {folder}, open the extra tools with › and press From library, then Insert. A project uses the folder if it is listed in Manage the project › Images › Shared folders.',
+  'pieces.close': 'Close'
 }
 
 export type MessageKey = keyof typeof en

@@ -8142,23 +8142,23 @@ export const es: Record<MessageKey, string> = {
     'Esta partida se jugó en dos ordenadores a la vez. La tuya sigue como «{mine}»; la otra sigue siendo «{name}».',
   'table.game.turnOf': 'turno de {name}',
   'table.game.moves': '{n} {n:jugada|jugadas}',
-  'tool.short.pieces': 'Biblioteca',
+  'tool.short.pieces': 'De la biblioteca',
   'tool.pieces':
-    'Piezas de la biblioteca compartida: envía las capas seleccionadas, o inserta una pieza lista',
-  'pieces.title': 'Piezas de la biblioteca',
+    'Insertar una pieza lista de la biblioteca de una carpeta compartida: un grupo de capas guardado para reutilizarlo',
+  'pieces.title': 'Insertar desde la biblioteca',
   'pieces.intro':
-    'Una pieza es un grupo de capas que quieres reutilizar: una insignia de coste, un marco, una barra de título. Está en la carpeta compartida, así que la encuentra cada proyecto que usa esa carpeta. Insertarla pone una copia en esta plantilla: cambiar la copia no cambia la biblioteca.',
+    'Las piezas guardadas en la biblioteca de la carpeta compartida. Insertar pone una copia en esta plantilla: cámbiala como quieras, la biblioteca no cambia.',
   'pieces.noFolders':
     'Este proyecto aún no tiene una carpeta compartida. Añade una en Gestionar el proyecto › Imágenes › Carpetas compartidas y vuelve aquí.',
-  'pieces.none': 'La biblioteca de esta carpeta aún no tiene piezas.',
+  'pieces.none':
+    'La biblioteca aún no tiene piezas. Para añadir una: selecciona una capa o un grupo en una plantilla, abre la pestaña Capa de sus propiedades y pulsa Añadir a la biblioteca…',
   'pieces.layers': '{n} {n:capa|capas}',
   'pieces.insert': 'Insertar',
   'pieces.remove': 'Quitar',
   'pieces.removeHint':
     'Quita la pieza de la biblioteca; las copias que ya están en las plantillas se quedan',
-  'pieces.send': 'Enviar las capas seleccionadas',
   'pieces.sendNone':
-    'Selecciona una o más capas en la plantilla (un grupo va con todo lo que contiene) y vuelve a abrir esta ventana.',
+    'Ninguna capa seleccionada: selecciona primero una o más capas en la plantilla.',
   'pieces.readOnly':
     'Esta carpeta compartida no está en este ordenador: puedes insertar sus piezas, no añadir nuevas.',
   'pieces.name': 'Nombre de la pieza',
@@ -8173,5 +8173,16 @@ export const es: Record<MessageKey, string> = {
     'Regla: una palabra de al menos {min} letras que aparece como mucho {rare} veces y se diferencia en una letra (cambiada, que falta, de más, o dos intercambiadas) de una palabra que aparece al menos {common} veces. Es una hipótesis: dos palabras reales pueden parecerse (carta y casta). Artículos, preposiciones y otras palabras de servicio quedan fuera. Si son dos palabras reales, pulsa Las dos valen.',
   'lexicon.where': 'Dónde está escrito «{word}» ({n})',
   'lexicon.compare': 'Para comparar, «{word}» ({n} en total)',
-  'lexicon.showAll': 'Mostrar los {n}'
+  'lexicon.showAll': 'Mostrar los {n}',
+  'pieces.toLibrary': 'Añadir a la biblioteca…',
+  'pieces.toLibraryHint':
+    'Guarda las capas seleccionadas en la biblioteca de una carpeta compartida, para reutilizarlas en otras plantillas y proyectos',
+  'pieces.sendTitle': 'Añadir a la biblioteca',
+  'pieces.sendIntro':
+    'Las capas seleccionadas se guardan como una pieza en la biblioteca de la carpeta compartida (un grupo va con todo lo que contiene, y las imágenes que usa se copian allí). Cada proyecto que usa esa carpeta puede luego insertar una copia.',
+  'pieces.exists':
+    'La biblioteca ya tiene una pieza llamada «{name}»: al enviarla la sustituyes. Las plantillas que ya la tomaron no cambian.',
+  'pieces.sentHow':
+    'Para usarla: en cualquier plantilla, en este proyecto o en otro que use la carpeta {folder}, abre las herramientas adicionales con › y pulsa De la biblioteca, luego Insertar. Un proyecto usa la carpeta si aparece en Gestionar el proyecto › Imágenes › Carpetas compartidas.',
+  'pieces.close': 'Cerrar'
 }

@@ -8106,22 +8106,21 @@ export const it: Record<MessageKey, string> = {
     'Questa partita è stata giocata su due computer nello stesso momento. La tua prosegue come «{mine}»; l’altra resta «{name}».',
   'table.game.turnOf': 'tocca a {name}',
   'table.game.moves': '{n} {n:mossa|mosse}',
-  'tool.short.pieces': 'Libreria',
+  'tool.short.pieces': 'Dalla libreria',
   'tool.pieces':
-    'Pezzi della libreria condivisa: manda i livelli selezionati, o inserisci un pezzo pronto',
-  'pieces.title': 'Pezzi della libreria',
+    'Inserisci un pezzo pronto dalla libreria di una cartella condivisa: un gruppo di livelli salvato per riusarlo',
+  'pieces.title': 'Inserisci dalla libreria',
   'pieces.intro':
-    'Un pezzo è un gruppo di livelli che vuoi riusare: un bollino del costo, una cornice, una barra del titolo. Sta nella cartella condivisa, quindi lo trova ogni progetto che usa quella cartella. Inserirlo ne mette una copia in questo template: cambiare la copia non cambia la libreria.',
+    'I pezzi salvati nella libreria della cartella condivisa. Inserisci ne mette una copia in questo template: puoi cambiarla come vuoi, la libreria non cambia.',
   'pieces.noFolders':
     'Questo progetto non ha ancora una cartella condivisa. Aggiungine una in Gestisci il progetto › Immagini › Cartelle condivise, poi torna qui.',
-  'pieces.none': 'La libreria di questa cartella non ha ancora pezzi.',
+  'pieces.none':
+    'La libreria non ha ancora pezzi. Per aggiungerne uno: seleziona un livello o un gruppo in un template, apri la scheda Livello delle proprietà e premi Aggiungi alla libreria…',
   'pieces.layers': '{n} {n:livello|livelli}',
   'pieces.insert': 'Inserisci',
   'pieces.remove': 'Togli',
   'pieces.removeHint': 'Toglie il pezzo dalla libreria; le copie già nei template restano',
-  'pieces.send': 'Manda i livelli selezionati',
-  'pieces.sendNone':
-    'Seleziona uno o più livelli nel template (un gruppo va con tutto quello che contiene), poi riapri questa finestra.',
+  'pieces.sendNone': 'Nessun livello selezionato: seleziona prima uno o più livelli nel template.',
   'pieces.readOnly':
     'Questa cartella condivisa non è su questo computer: puoi inserire i suoi pezzi, non aggiungerne.',
   'pieces.name': 'Nome del pezzo',
@@ -8136,5 +8135,16 @@ export const it: Record<MessageKey, string> = {
     "Regola: una parola di almeno {min} lettere che compare al massimo {rare} volte e differisce per una lettera (cambiata, mancante, in più, o due scambiate) da una parola che compare almeno {common} volte. È un'ipotesi: due parole vere possono somigliarsi (porta e posta). Articoli, preposizioni e altre parole di servizio restano fuori. Se sono due parole vere, premi Vanno bene tutte e due.",
   'lexicon.where': 'Dove è scritto «{word}» ({n})',
   'lexicon.compare': 'Per confronto, «{word}» ({n} in tutto)',
-  'lexicon.showAll': 'Mostra tutti e {n}'
+  'lexicon.showAll': 'Mostra tutti e {n}',
+  'pieces.toLibrary': 'Aggiungi alla libreria…',
+  'pieces.toLibraryHint':
+    'Salva i livelli selezionati nella libreria di una cartella condivisa, per riusarli in altri template e in altri progetti',
+  'pieces.sendTitle': 'Aggiungi alla libreria',
+  'pieces.sendIntro':
+    'I livelli selezionati vengono salvati come un pezzo nella libreria della cartella condivisa (un gruppo va con tutto quello che contiene, e le immagini che usa vengono copiate lì). Ogni progetto che usa quella cartella può poi inserirne una copia.',
+  'pieces.exists':
+    'La libreria ha già un pezzo che si chiama «{name}»: mandandolo lo sostituisci. I template che l’hanno già preso non cambiano.',
+  'pieces.sentHow':
+    'Per usarlo: in un template qualsiasi, in questo progetto o in un altro che usa la cartella {folder}, apri gli strumenti in più con › e premi Dalla libreria, poi Inserisci. Un progetto usa la cartella se è elencata in Gestisci il progetto › Immagini › Cartelle condivise.',
+  'pieces.close': 'Chiudi'
 }

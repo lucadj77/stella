@@ -19963,8 +19963,12 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 }
 
 /* I pezzi della libreria condivisa, nell'editor dei template */
+.dialog:has(.pieces-dialog) {
+  max-width: none;
+}
 .pieces-dialog {
   width: min(560px, 88vw);
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -20019,4 +20023,21 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .pieces-row input {
   flex: 1;
   min-width: 0;
+}
+
+.pieces-dialog p {
+  margin: 0;
+}
+.pieces-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pieces-end {
+  justify-content: flex-end;
+}
+.pieces-done {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
