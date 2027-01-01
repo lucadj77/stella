@@ -19359,6 +19359,10 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   overflow-y: auto;
   padding-right: 4px;
 }
+/* nessuna voce si schiaccia quando la colonna è più alta della finestra: scorre */
+.promo-side > * {
+  flex-shrink: 0;
+}
 .promo-side label {
   display: flex;
   flex-direction: column;

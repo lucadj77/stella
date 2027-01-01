@@ -26,6 +26,8 @@ import {
 } from '../../../shared/promo'
 import { genericOf, type TableState } from '../../../shared/table'
 import { backRows } from '../../../shared/tableFilter'
+import type { PromoSaved, SavedPromo } from '../../../shared/materials'
+import { useMaterials } from '../app/materials'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 import { useBindContext } from '../render/assets'
@@ -40,10 +42,7 @@ import { isPale, paintGround, paintLight, shadowOf } from './surface'
 type Mode = PromoMode
 type Options = PromoOptions
 
-interface Saved extends Options {
-  size: { width: number; height: number }
-  items: PromoItem[]
-}
+type Saved = PromoSaved
 
 const SURFACES: PromoSurface[] = [
   'wood',
@@ -74,16 +73,19 @@ const WIDTHS = [1600, 2400, 3840]
 
 const storeKey = (project: LoadedProject): string => `stella.promo.${project.file.name}`
 
+/** Una disposizione salvata, senza i pezzi di set che non ci sono più o di righe tolte */
+function usable(project: LoadedProject, v: Saved | null | undefined): Saved | null {
+  if (!v || !Array.isArray(v.items) || !v.size) return null
+  const items = v.items.filter((it) => {
+    const set = project.sets.find((s) => s.name === it.card?.set)
+    return !!set?.data && it.card.row >= 1 && it.card.row <= set.data.rows.length
+  })
+  return items.length ? { ...LATER, ...v, items } : null
+}
+
 function readSaved(project: LoadedProject): Saved | null {
   try {
-    const v = JSON.parse(localStorage.getItem(storeKey(project)) ?? 'null') as Saved | null
-    if (!v || !Array.isArray(v.items) || !v.size) return null
-    // i pezzi di set che non ci sono più, o di righe tolte, si lasciano cadere
-    const items = v.items.filter((it) => {
-      const set = project.sets.find((s) => s.name === it.card?.set)
-      return !!set?.data && it.card.row >= 1 && it.card.row <= set.data.rows.length
-    })
-    return items.length ? { ...LATER, ...v, items } : null
+    return usable(project, JSON.parse(localStorage.getItem(storeKey(project)) ?? 'null') as Saved)
   } catch {
     return null
   }
@@ -92,8 +94,11 @@ function readSaved(project: LoadedProject): Saved | null {
 export default function PromoDialog({
   project,
   position,
-  onClose
+  saved: kept,
+  onClose: shut
 }: {
+  /** Un'immagine tenuta nel progetto, da riaprire */
+  saved?: SavedPromo
   project: LoadedProject
   /** Aperta dal tavolo di gioco: la disposizione che si vede in quel momento */
   position?: TableState
@@ -162,7 +167,12 @@ export default function PromoDialog({
     composePromo(project, o, (n) => t('table.seat', { n: n + 1 }), position)
 
   const [start] = useState(() => {
-    const saved = position ? null : readSaved(project)
+    // quella riaperta; altrimenti, finché il progetto non ne tiene nessuna, l'ultima fatta qui
+    const saved = kept
+      ? usable(project, kept.scene)
+      : position || project.file.promos?.length
+        ? null
+        : readSaved(project)
     if (saved) return saved
     const first = tables[0]
     const o: Options = {
@@ -183,6 +193,13 @@ export default function PromoDialog({
     }
     return { ...o, ...compose(o) }
   })
+  const materials = useMaterials()
+  const [name, setName] = useState(kept?.name ?? '')
+  /** Qualcosa è stato fatto nella finestra: chiudendo, l'immagine resta nel progetto */
+  const touched = useRef(false)
+  const touch = (): void => {
+    touched.current = true
+  }
   const [opt, setOpt] = useState<Options>(start)
   const [size, setSize] = useState(start.size)
   const [items, setItems] = useState<PromoItem[]>(start.items)
@@ -576,11 +593,38 @@ export default function PromoDialog({
   const seats = tableSource?.kind === 'table' ? tableSource.schema.players : { min: 1, max: 4 }
   const height = Math.round((opt.width * size.height) / size.width)
 
+  const onClose = (): void => {
+    if (materials && items.length > 0 && (kept || touched.current))
+      materials.keepPromo(kept?.name ?? null, name.trim() || t('promo.title'), {
+        ...opt,
+        size,
+        items
+      })
+    shut()
+  }
+
   return (
     <Dialog title={t('promo.title')} onClose={onClose}>
-      <div className="promo-dialog">
+      <div
+        className="promo-dialog"
+        onPointerDownCapture={touch}
+        onKeyDownCapture={touch}
+        onWheelCapture={touch}
+        onChangeCapture={touch}
+        onInputCapture={touch}
+      >
         <div className="promo-side dialog-form">
           <p className="muted small">{t('promo.intro')}</p>
+          <label title={t('materials.nameHint')}>
+            {t('materials.name')}
+            <input
+              type="text"
+              value={name}
+              placeholder={t('promo.title')}
+              data-promo="name"
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
           {position ? (
             <p className="small">{t('promo.mode.position')}</p>
           ) : (

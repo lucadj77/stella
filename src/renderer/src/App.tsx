@@ -24,6 +24,7 @@ import { Workspace } from './app/Workspace'
 import { ItemDialogs } from './app/ItemDialogs'
 import { ProjectDialogs } from './app/ProjectDialogs'
 import { useApp } from './app/useApp'
+import { MaterialsContext } from './app/materials'
 
 function App(): React.JSX.Element {
   const c = useApp()
@@ -81,66 +82,68 @@ function App(): React.JSX.Element {
                     <SaveStyleContext.Provider value={project ? saveStyle : null}>
                       <EditVariableContext.Provider value={project ? openVariable : null}>
                         <SaveVariableContext.Provider value={project ? saveFromPicker : null}>
-                          <div
-                            className="app"
-                            data-width={widthNow}
-                            data-drawer={drawer && widthNow !== 'wide' ? 'open' : undefined}
-                          >
-                            <Tooltip />
-                            {contextMenu.node}
-                            <ToolDialogs c={c} />
-                            {project && (stylesOpen || (showClassic && !sidebarCompact)) && (
-                              <SidebarPreview
-                                hover={sidebarPreview.hover}
-                                project={project}
-                                styles={allStyles}
-                                side={sidebarSide}
-                              />
-                            )}
-                            {project && (
-                              <TopBar
-                                project={project}
-                                area={shownArea}
-                                onArea={setArea}
-                                width={widthNow}
-                                history={history}
-                                onUndo={undoData}
-                                onSearch={() => setSearching(true)}
-                                searchKey={keyLabel('⌘K')}
-                                languages={languages}
-                                cardLanguage={localization?.language}
-                                onCardLanguage={setCardLanguage}
-                                loading={loading}
-                                dirty={anyDirty}
-                                saving={saving}
-                                onSave={() => void saveAll()}
-                                onExport={() => openExport()}
-                                exportMenu={exportMenu}
-                                projectMenu={projectMenu}
-                                onClose={closeProject}
-                                syncButton={
-                                  stellaSync && (
-                                    <SyncButton
-                                      sync={stellaSync}
-                                      dirty={anyDirty}
-                                      save={saveAll}
-                                      onOpen={() => setSyncOpen(true)}
-                                    />
-                                  )
-                                }
-                                closeKey={window.api.isWeb ? '' : keyLabel('⌘W')}
-                                onHelp={() => setHelp(true)}
-                                video={<ScreenVideoButton />}
-                                settings={settings}
-                              />
-                            )}
+                          <MaterialsContext.Provider value={c.materials}>
+                            <div
+                              className="app"
+                              data-width={widthNow}
+                              data-drawer={drawer && widthNow !== 'wide' ? 'open' : undefined}
+                            >
+                              <Tooltip />
+                              {contextMenu.node}
+                              <ToolDialogs c={c} />
+                              {project && (stylesOpen || (showClassic && !sidebarCompact)) && (
+                                <SidebarPreview
+                                  hover={sidebarPreview.hover}
+                                  project={project}
+                                  styles={allStyles}
+                                  side={sidebarSide}
+                                />
+                              )}
+                              {project && (
+                                <TopBar
+                                  project={project}
+                                  area={shownArea}
+                                  onArea={setArea}
+                                  width={widthNow}
+                                  history={history}
+                                  onUndo={undoData}
+                                  onSearch={() => setSearching(true)}
+                                  searchKey={keyLabel('⌘K')}
+                                  languages={languages}
+                                  cardLanguage={localization?.language}
+                                  onCardLanguage={setCardLanguage}
+                                  loading={loading}
+                                  dirty={anyDirty}
+                                  saving={saving}
+                                  onSave={() => void saveAll()}
+                                  onExport={() => openExport()}
+                                  exportMenu={exportMenu}
+                                  projectMenu={projectMenu}
+                                  onClose={closeProject}
+                                  syncButton={
+                                    stellaSync && (
+                                      <SyncButton
+                                        sync={stellaSync}
+                                        dirty={anyDirty}
+                                        save={saveAll}
+                                        onOpen={() => setSyncOpen(true)}
+                                      />
+                                    )
+                                  }
+                                  closeKey={window.api.isWeb ? '' : keyLabel('⌘W')}
+                                  onHelp={() => setHelp(true)}
+                                  video={<ScreenVideoButton />}
+                                  settings={settings}
+                                />
+                              )}
 
-                            <ProjectBanners c={c} />
+                              <ProjectBanners c={c} />
 
-                            <Workspace c={c} />
-                            <ItemDialogs c={c} />
-                          </div>
-                          <ProjectDialogs c={c} />
+                              <Workspace c={c} />
+                              <ItemDialogs c={c} />
+                            </div>
+                            <ProjectDialogs c={c} />
+                          </MaterialsContext.Provider>
                         </SaveVariableContext.Provider>
                       </EditVariableContext.Provider>
                     </SaveStyleContext.Provider>

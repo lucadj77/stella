@@ -193,6 +193,15 @@ export function TablesIcon(): React.JSX.Element {
   )
 }
 
+/** Materiali: una scatola aperta vista di tre quarti */
+export function MaterialsIcon(): React.JSX.Element {
+  return (
+    <Outline>
+      <path d="M2 5.5 8 3l6 2.5v6L8 14l-6-2.5zM2 5.5 8 8l6-2.5M8 8v6" />
+    </Outline>
+  )
+}
+
 /** Bot del tavolo: una testina di robot con l'antenna */
 export function BotsIcon(): React.JSX.Element {
   return (

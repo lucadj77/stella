@@ -5555,9 +5555,9 @@ export const fr: Record<MessageKey, string> = {
   'tour.project.name.title': 'Votre projet',
   'tour.project.name.text':
     'Le nom du projet ouvert. Un clic ouvre le menu de tout le projet : informations, fichier, données, sauvegardes et échange. Annuler et Rétablir à côté valent pour tout le projet, sur chaque écran.',
-  'tour.project.areas.title': 'Les quatre zones',
+  'tour.project.areas.title': 'Les cinq zones',
   'tour.project.areas.text':
-    'Vue d’ensemble est la maison du projet ; Composants contient cartes, jetons, tuiles, dés et plateaux avec leurs modèles ; Documents la règle du jeu et vos notes ; Playtest les tables de jeu et les parties enregistrées.',
+    'Vue d’ensemble est la maison du projet ; Composants contient cartes, jetons, tuiles, dés et plateaux avec leurs modèles ; Documents la règle du jeu et vos notes ; Playtest les tables de jeu et les parties enregistrées ; Matériel les boîtes et les images promotionnelles.',
   'tour.project.search.title': 'Chercher une fonction',
   'tour.project.search.text':
     'Écrivez ce que vous voulez faire : la recherche trouve des fonctions, des chapitres du guide et des tutoriels vidéo.',
@@ -8309,5 +8309,20 @@ export const fr: Record<MessageKey, string> = {
   'tuck.howLid':
     "Imprimez à 100 %, sans « ajuster à la page », sur du papier cartonné. Découpez les deux pièces le long du trait plein et relevez les quatre parois le long des pointillés. Collez les quatre languettes hachurées à l'intérieur des parois voisines. Le couvercle est plus large de deux millimètres que le fond et glisse dessus.",
   'tuck.howBand':
-    "Imprimez à 100 %, sans « ajuster à la page ». Découpez le long du trait plein, pliez le long des pointillés autour du paquet et collez la languette hachurée sous l'autre extrémité."
+    "Imprimez à 100 %, sans « ajuster à la page ». Découpez le long du trait plein, pliez le long des pointillés autour du paquet et collez la languette hachurée sous l'autre extrémité.",
+  'area.materials': 'Matériel',
+  'materials.boxes': 'Boîtes et bandeaux',
+  'materials.boxesHint':
+    'gardés avec leurs choix : ouvrez-en un pour le modifier et enregistrer de nouveau son PDF',
+  'materials.promos': 'Images promotionnelles',
+  'materials.promosHint':
+    "gardées avec pièces, surface, lumière et cadrage : ouvrez-en une pour la modifier et enregistrer de nouveau l'image",
+  'materials.newBox': 'Nouvelle boîte ou bandeau',
+  'materials.newPromo': 'Nouvelle image promotionnelle',
+  'materials.name': 'Nom',
+  'materials.nameHint': 'Le nom sous lequel il reste dans le projet, dans Matériel',
+  'materials.deleteConfirm.title': 'Supprimer « {name} » ?',
+  'materials.deleteConfirm':
+    'Les fichiers déjà exportés restent où ils sont. Annuler le fait revenir.',
+  'materials.deleteConfirm.ok': 'Supprimer'
 }

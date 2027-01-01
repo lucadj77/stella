@@ -142,6 +142,8 @@ Older projects have `naibi.json` or `gamecreator.json` instead of `stella.json`;
 
 **Wording** (`lexicon` in `stella.json`) is the list of the words the game uses, shown in the app under the project menu › Check the wording…: `"lexicon": [ { "term": "Quartz", "avoid": ["crystal"] }, { "term": "discard", "avoid": ["throw away"], "anyCase": true } ]`. `term` is the word as it must be written, capital letter included; `avoid` the words not to use in its place; `anyCase: true` accepts the term with and without its capital. When you write or change a text of the project, use the terms of this list and none of the words to avoid.
 
+**Materials** (`boxes` and `promos` in `stella.json`) are the boxes and the promotional images the author made in the app (area Materials), each `{ "name", … }` with the choices of its window. They are written by the app: leave them as they are, and when you rename or delete a set keep in mind that they name sets (`spec.sets`, `scene.items[].card.set`).
+
 ### stella.json
 
 ```json

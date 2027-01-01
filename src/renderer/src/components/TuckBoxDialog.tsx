@@ -42,6 +42,8 @@ import type { LoadedProject } from '../../../shared/project'
 import { Dialog } from '../editor/dialogs'
 import { cardPng } from '../export/documentExport'
 import { settle } from '../export/settle'
+import type { SavedBox } from '../../../shared/materials'
+import { useMaterials } from '../app/materials'
 import { useI18n } from '../i18n/context'
 import { useBindContext } from '../render/assets'
 import AssetPicker from './AssetPicker'
@@ -147,16 +149,21 @@ const numberOf = (text: string, fallback: number): number => {
 export default function TuckBoxDialog({
   project,
   initialSet,
-  initial,
-  onClose
+  saved: kept,
+  onClose: shut
 }: {
   project: LoadedProject
   initialSet?: string
-  /** Una scatola già impostata, da riaprire */
-  initial?: BoxSpec
+  /** Una scatola tenuta nel progetto, da riaprire */
+  saved?: SavedBox
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
+  const materials = useMaterials()
+  const initial = kept?.spec
+  const [name, setName] = useState(kept?.name ?? '')
+  /** Il PDF è stato salvato almeno una volta: la scatola si tiene anche senza altri cambi */
+  const [made, setMade] = useState(false)
   const ctx = useBindContext()
   const { sets, templates } = project
   // i set che si possono mettere nella scatola; sul davanti può andare anche una pagina
@@ -170,6 +177,7 @@ export default function TuckBoxDialog({
     const first = shown.find((s) => s.name === initialSet)?.name ?? shown[0]?.name
     return newBoxSpec(first ? [first] : [])
   })
+  const [first0] = useState(spec)
   const change = (patch: Partial<BoxSpec>): void => {
     setSpec((s) => ({ ...s, ...patch }))
     setSaved('')
@@ -431,6 +439,7 @@ export default function TuckBoxDialog({
     setBusy(true)
     setError(null)
     try {
+      setMade(true)
       setSaved(
         await window.api.saveTuckBox(
           sheetsHtml(sheets.pages, sheets.w, sheets.h, shownTitle),
@@ -558,6 +567,14 @@ export default function TuckBoxDialog({
     )
   }
 
+  const defaultName = shownTitle.trim() || t('tuck.title')
+  // chiudendo, la scatola resta nel progetto: quella riaperta sempre, una nuova se è stata toccata
+  const onClose = (): void => {
+    if (materials && shown.length > 0 && (kept || made || spec !== first0 || name.trim()))
+      materials.keepBox(kept?.name ?? null, name.trim() || defaultName, spec)
+    shut()
+  }
+
   return (
     <Dialog title={t('tuck.title')} onClose={onClose} className="tuck-dialog">
       {shown.length === 0 ? (
@@ -565,6 +582,16 @@ export default function TuckBoxDialog({
       ) : (
         <div className="tuck-body">
           <div className="tuck-side">
+            <label title={t('materials.nameHint')}>
+              {t('materials.name')}
+              <input
+                type="text"
+                value={name}
+                placeholder={defaultName}
+                data-tuck="name"
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
             <label>
               {t('tuck.kind')}
               <select

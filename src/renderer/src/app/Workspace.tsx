@@ -8,7 +8,13 @@ import NotePanel from '../components/NotePanel'
 import { openByRow } from '../../../shared/model/openPoints'
 import DocumentView from '../components/DocumentView'
 import { ComponentHeader } from '../shell/ComponentHeader'
-import { ComponentsHome, DocumentsHome, PlaytestHome, ProjectHome } from '../home/AreaHomes'
+import {
+  ComponentsHome,
+  DocumentsHome,
+  MaterialsHome,
+  PlaytestHome,
+  ProjectHome
+} from '../home/AreaHomes'
 import SetView from '../set/SetView'
 import { rememberEditorData, Selected, screenKey } from './shared'
 import type { AppCtl } from './useApp'
@@ -123,6 +129,8 @@ export function Workspace({ c }: { c: AppCtl }): React.ReactNode {
                 actions={homeActions}
                 recording={playtest.recording}
               />
+            ) : area === 'materials' ? (
+              <MaterialsHome project={project} actions={homeActions} />
             ) : area === 'documents' &&
               (areaHome || !project.documents?.some((d) => d.name === openDocument)) ? (
               <DocumentsHome project={project} actions={homeActions} />

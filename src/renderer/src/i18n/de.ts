@@ -5550,9 +5550,9 @@ export const de: Record<MessageKey, string> = {
   'tour.project.name.title': 'Dein Projekt',
   'tour.project.name.text':
     'Der Name des geöffneten Projekts. Ein Klick öffnet das Menü des ganzen Projekts: Informationen, Datei, Daten, Sicherungen und Austausch. Rückgängig und Wiederholen daneben gelten für das ganze Projekt, auf jedem Bildschirm.',
-  'tour.project.areas.title': 'Die vier Bereiche',
+  'tour.project.areas.title': 'Die fünf Bereiche',
   'tour.project.areas.text':
-    'Übersicht ist das Zuhause des Projekts; Komponenten enthält Karten, Marker, Plättchen, Würfel und Spielpläne mit ihren Vorlagen; Dokumente die Spielregel und deine Notizen; Playtest die Spieltische und die aufgezeichneten Partien.',
+    'Übersicht ist das Zuhause des Projekts; Komponenten enthält Karten, Marker, Plättchen, Würfel und Spielpläne mit ihren Vorlagen; Dokumente die Spielregel und deine Notizen; Playtest die Spieltische und die aufgezeichneten Partien; Material die Schachteln und die Werbebilder.',
   'tour.project.search.title': 'Eine Funktion suchen',
   'tour.project.search.text':
     'Schreib, was du tun möchtest: Die Suche findet Funktionen, Kapitel der Anleitung und Videotutorials.',
@@ -8306,5 +8306,20 @@ export const de: Record<MessageKey, string> = {
   'tuck.howLid':
     'Drucke mit 100 %, ohne „An Seite anpassen“, auf Karton. Schneide die zwei Teile an der durchgezogenen Linie aus und falte die vier Wände an den gestrichelten Linien hoch. Klebe die vier schraffierten Laschen innen an die Wände daneben. Der Deckel ist zwei Millimeter größer als der Boden und gleitet darüber.',
   'tuck.howBand':
-    'Drucke mit 100 %, ohne „An Seite anpassen“. Schneide an der durchgezogenen Linie, falte an den gestrichelten um den Stapel und klebe die schraffierte Lasche unter das andere Ende.'
+    'Drucke mit 100 %, ohne „An Seite anpassen“. Schneide an der durchgezogenen Linie, falte an den gestrichelten um den Stapel und klebe die schraffierte Lasche unter das andere Ende.',
+  'area.materials': 'Material',
+  'materials.boxes': 'Schachteln und Banderolen',
+  'materials.boxesHint':
+    'mit ihren Einstellungen aufbewahrt: eine öffnen, ändern und das PDF erneut speichern',
+  'materials.promos': 'Werbebilder',
+  'materials.promosHint':
+    'mit Teilen, Unterlage, Licht und Bildausschnitt aufbewahrt: eines öffnen, ändern und das Bild erneut speichern',
+  'materials.newBox': 'Neue Schachtel oder Banderole',
+  'materials.newPromo': 'Neues Werbebild',
+  'materials.name': 'Name',
+  'materials.nameHint': 'Der Name, unter dem es im Projekt bleibt, unter Material',
+  'materials.deleteConfirm.title': '«{name}» löschen?',
+  'materials.deleteConfirm':
+    'Bereits exportierte Dateien bleiben, wo sie sind. Rückgängig holt es zurück.',
+  'materials.deleteConfirm.ok': 'Löschen'
 }

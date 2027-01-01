@@ -5469,9 +5469,9 @@ export const it: Record<MessageKey, string> = {
   'tour.project.name.title': 'Il tuo progetto',
   'tour.project.name.text':
     'Il nome del progetto aperto. Un clic apre il menu di tutto il progetto: informazioni, file, dati, copie di sicurezza e scambio. Annulla e Ripristina accanto valgono per tutto il progetto, in ogni schermata.',
-  'tour.project.areas.title': 'Le quattro aree',
+  'tour.project.areas.title': 'Le cinque aree',
   'tour.project.areas.text':
-    'Panoramica è la casa del progetto; Componenti contiene carte, segnalini, tessere, dadi e plance con i loro template; Documenti il regolamento e le tue note; Playtest i tavoli di gioco e le partite registrate.',
+    'Panoramica è la casa del progetto; Componenti contiene carte, segnalini, tessere, dadi e plance con i loro template; Documenti il regolamento e le tue note; Playtest i tavoli di gioco e le partite registrate; Materiali le scatole e le immagini promozionali.',
   'tour.project.search.title': 'Cerca una funzione',
   'tour.project.search.text':
     'Scrivi che cosa vuoi fare: la ricerca trova funzioni, capitoli della guida e video tutorial.',
@@ -8200,5 +8200,19 @@ export const it: Record<MessageKey, string> = {
   'tuck.howLid':
     'Stampa al 100%, senza «adatta alla pagina», su cartoncino. Taglia i due pezzi lungo la linea continua e piega in su le quattro pareti lungo le linee tratteggiate. Incolla le quattro linguette tratteggiate dentro le pareti accanto. Il coperchio è due millimetri più largo del fondo e ci scorre sopra.',
   'tuck.howBand':
-    "Stampa al 100%, senza «adatta alla pagina». Taglia lungo la linea continua, piega lungo quelle tratteggiate intorno al mazzo e incolla la linguetta tratteggiata sotto l'altro capo."
+    "Stampa al 100%, senza «adatta alla pagina». Taglia lungo la linea continua, piega lungo quelle tratteggiate intorno al mazzo e incolla la linguetta tratteggiata sotto l'altro capo.",
+  'area.materials': 'Materiali',
+  'materials.boxes': 'Scatole e fascette',
+  'materials.boxesHint':
+    'tenute con le loro scelte: aprine una per cambiarla e salvare di nuovo il PDF',
+  'materials.promos': 'Immagini promozionali',
+  'materials.promosHint':
+    "tenute con pezzi, piano, luce e inquadratura: aprine una per cambiarla e salvare di nuovo l'immagine",
+  'materials.newBox': 'Nuova scatola o fascetta',
+  'materials.newPromo': 'Nuova immagine promozionale',
+  'materials.name': 'Nome',
+  'materials.nameHint': 'Il nome con cui resta nel progetto, in Materiali',
+  'materials.deleteConfirm.title': 'Eliminare «{name}»?',
+  'materials.deleteConfirm': 'I file già esportati restano dove sono. Con Annulla torna indietro.',
+  'materials.deleteConfirm.ok': 'Elimina'
 }

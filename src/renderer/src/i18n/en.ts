@@ -5399,9 +5399,9 @@ export const en = {
   'tour.project.name.title': 'Your project',
   'tour.project.name.text':
     'The name of the open project. A click opens the menu of the whole project: information, file, data, backups and exchange. Undo and Redo next to it work for the whole project, on every screen.',
-  'tour.project.areas.title': 'The four areas',
+  'tour.project.areas.title': 'The five areas',
   'tour.project.areas.text':
-    'Overview is the home of the project; Components holds cards, tokens, tiles, dice and boards with their templates; Documents the rulebook and your notes; Playtest the game tables and the recorded games.',
+    'Overview is the home of the project; Components holds cards, tokens, tiles, dice and boards with their templates; Documents the rulebook and your notes; Playtest the game tables and the recorded games; Materials the boxes and the promotional images.',
   'tour.project.search.title': 'Search a function',
   'tour.project.search.text':
     'Write what you want to do: the search finds functions, chapters of the guide and video tutorials.',
@@ -8105,7 +8105,20 @@ export const en = {
   'tuck.howLid':
     'Print at 100%, without “fit to page”, on card stock. Cut the two pieces along the solid line and fold the four walls up along the dashed lines. Glue the four hatched tabs inside the walls beside them. The lid is two millimetres larger than the bottom and slides over it.',
   'tuck.howBand':
-    'Print at 100%, without “fit to page”. Cut along the solid line, fold along the dashed ones around the deck and glue the hatched tab under the other end.'
+    'Print at 100%, without “fit to page”. Cut along the solid line, fold along the dashed ones around the deck and glue the hatched tab under the other end.',
+  'area.materials': 'Materials',
+  'materials.boxes': 'Boxes and bands',
+  'materials.boxesHint': 'kept with their choices: open one to change it and save its PDF again',
+  'materials.promos': 'Promotional images',
+  'materials.promosHint':
+    'kept with pieces, surface, light and shot: open one to change it and save the picture again',
+  'materials.newBox': 'New box or band',
+  'materials.newPromo': 'New promotional image',
+  'materials.name': 'Name',
+  'materials.nameHint': 'The name under which it stays in the project, in Materials',
+  'materials.deleteConfirm.title': 'Delete «{name}»?',
+  'materials.deleteConfirm': 'Files already exported stay where they are. Undo brings it back.',
+  'materials.deleteConfirm.ok': 'Delete'
 }
 
 export type MessageKey = keyof typeof en

@@ -6,6 +6,7 @@ import type { Message } from './messages'
 import type { ExportProfiles } from './export'
 import type { Sources } from './library'
 import type { LexiconEntry } from './model/lexicon'
+import type { SavedBox, SavedPromo } from './materials'
 import type { Variables } from './model/variables'
 import type { ListOrder } from './model/order'
 import type { NumberStyle } from './model/numberFormat'
@@ -128,6 +129,10 @@ export interface ProjectFile {
    * del lessico fra carte e regolamento (model/lexicon.ts)
    */
   lexicon?: LexiconEntry[]
+  /** Le scatole e le fascette tenute nel progetto (area Materiali) */
+  boxes?: SavedBox[]
+  /** Le immagini promozionali tenute nel progetto (area Materiali) */
+  promos?: SavedPromo[]
 }
 
 /** Cartella condivisa → i nomi collegati alla sua libreria, con l'impronta di allora */

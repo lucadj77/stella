@@ -188,6 +188,8 @@ import Sidebar, { type SidebarProps } from '../shell/Sidebar'
 import { installLongPress } from '../shell/longPress'
 import { useWidthClass } from '../shell/useWidthClass'
 import { VisibleSections } from '../shell/areas'
+import { keepNamed } from '../../../shared/materials'
+import type { Materials } from './materials'
 import Resizer from '../components/Resizer'
 import { type HomeActions } from '../home/AreaHomes'
 import { menuEntries, type CommandEntry } from '../shell/searchEntries'
@@ -1706,6 +1708,10 @@ export function useApp() {
   const [physicalOpen, setPhysicalOpen] = useState(false)
   const [promoOpen, setPromoOpen] = useState(false)
   const [tuckOpen, setTuckOpen] = useState(false)
+  /** La scatola e l'immagine promozionale del progetto aperte nelle loro finestre; null = nuove */
+  const [tuckName, setTuckName] = useState<string | null>(null)
+  const [promoName, setPromoName] = useState<string | null>(null)
+  const lastPromo = useRef<string | null>(null)
   const [protoOpen, setProtoOpen] = useState(false)
   /** I punti aperti: la finestra, con il set o il componente da cui è stata aperta */
   const [pointsOpen, setPointsOpen] = useState<{ target?: PointsTarget } | null>(null)
@@ -1986,6 +1992,72 @@ export function useApp() {
     setViewingPlaytest((v) => (v === from ? to : v))
     return true
   }
+  /** Cambia le scatole o le immagini promozionali del progetto, con un passo di Annulla */
+  const changeMaterials = (
+    change: (file: ProjectFile) => Pick<ProjectFile, 'boxes' | 'promos'>
+  ): void => {
+    if (!project) return
+    setHistory((h) => ({
+      past: [...h.past.slice(-99), { sets: project.sets, file: project.file }],
+      future: [],
+      at: 0
+    }))
+    setProject((p) => {
+      if (!p) return p
+      const next = { ...p.file, ...change(p.file) }
+      if (!next.boxes?.length) delete next.boxes
+      if (!next.promos?.length) delete next.promos
+      return { ...p, file: next }
+    })
+    setFileDirty(true)
+  }
+  const materials: Materials = {
+    keepBox: (was, name, spec) =>
+      changeMaterials((f) => ({ boxes: keepNamed(f.boxes, was, { name, spec }) })),
+    keepPromo: (was, name, scene) => {
+      // il nome con cui resta davvero (un nome già preso riceve un numero), per riaprirla
+      const now = project?.file.promos
+      const list = keepNamed(now, was, { name, scene })
+      const at = was === null ? -1 : (now?.findIndex((x) => x.name === was) ?? -1)
+      lastPromo.current = list[at < 0 ? list.length - 1 : at].name
+      changeMaterials((f) => ({ promos: keepNamed(f.promos, was, { name, scene }) }))
+    }
+  }
+  /** «Immagine promozionale…» dai menu riapre l'ultima su cui si è lavorato; una nuova nasce in Materiali */
+  const openLastPromo = (): void => {
+    const all = project?.file.promos ?? []
+    const last = all.find((x) => x.name === lastPromo.current) ?? all[all.length - 1]
+    setPromoName(last?.name ?? null)
+    setPromoOpen(true)
+  }
+  const materialMenu = (kind: 'boxes' | 'promos', name: string): MenuItem[] => [
+    {
+      label: t('sidebar.duplicate'),
+      onClick: () =>
+        changeMaterials((f) => {
+          if (kind === 'boxes') {
+            const it = f.boxes?.find((x) => x.name === name)
+            return it ? { boxes: keepNamed(f.boxes, null, it) } : {}
+          }
+          const it = f.promos?.find((x) => x.name === name)
+          return it ? { promos: keepNamed(f.promos, null, it) } : {}
+        })
+    },
+    'sep',
+    {
+      label: t('sidebar.delete'),
+      danger: true,
+      onClick: () =>
+        void confirmKey(t, 'materials.deleteConfirm', { name }, { danger: true }).then((ok) => {
+          if (!ok) return
+          changeMaterials((f) =>
+            kind === 'boxes'
+              ? { boxes: f.boxes?.filter((x) => x.name !== name) }
+              : { promos: f.promos?.filter((x) => x.name !== name) }
+          )
+        })
+    }
+  ]
   const playtestMenu = (name: string): MenuItem[] => [
     { label: t('rename.ok'), onClick: () => setRenamingItem({ kind: 'playtest', name }) },
     'sep',
@@ -4256,7 +4328,7 @@ export function useApp() {
       : []),
     // gli altri oggetti che si esportano, ognuno con il suo nome
     'sep',
-    { label: t('promo.menu'), title: t('promo.menuHint'), onClick: () => setPromoOpen(true) },
+    { label: t('promo.menu'), title: t('promo.menuHint'), onClick: openLastPromo },
     { label: t('tuck.menu'), title: t('tuck.menuHint'), onClick: () => setTuckOpen(true) },
     ...(openDocument
       ? [
@@ -4325,6 +4397,16 @@ export function useApp() {
     recordTts: window.api.isWeb ? null : () => setPlaytestDialog(true),
     pasteReplies: () => setPasteReplies(true),
     notePhysical: () => setPhysicalOpen(true),
+    openBox: (name) => {
+      setTuckName(name)
+      setTuckOpen(true)
+    },
+    boxMenu: (name) => materialMenu('boxes', name),
+    openPromo: (name) => {
+      setPromoName(name)
+      setPromoOpen(true)
+    },
+    promoMenu: (name) => materialMenu('promos', name),
     points: () => setPointsOpen({}),
     openPoints: openCount(project?.points ?? []),
     manage: () => openManage(),
@@ -4578,6 +4660,7 @@ export function useApp() {
     areaComponents: () => project && setArea('components'),
     areaDocuments: () => project && setArea('documents'),
     areaPlaytest: () => project && setArea('playtest'),
+    areaMaterials: () => project && setArea('materials'),
     open: () => void open(),
     save: () => void saveAll(),
     export: () => openExport(),
@@ -4738,13 +4821,7 @@ export function useApp() {
         () => setPointsOpen({}),
         t('points.menuHint')
       ),
-      fn(
-        'promoImage',
-        t('promo.menu'),
-        t('app.projectMenu'),
-        () => setPromoOpen(true),
-        t('promo.menuHint')
-      ),
+      fn('promoImage', t('promo.menu'), t('app.projectMenu'), openLastPromo, t('promo.menuHint')),
       fn(
         'notePhysical',
         t('physical.menu'),
@@ -4868,6 +4945,7 @@ export function useApp() {
           { id: 'areaComponents', label: t('area.components'), enabled: hasProject },
           { id: 'areaDocuments', label: t('area.documents'), enabled: hasProject },
           { id: 'areaPlaytest', label: t('area.playtest'), enabled: hasProject },
+          { id: 'areaMaterials', label: t('area.materials'), enabled: hasProject },
           sep,
           { id: 'uiBigger', label: t('menu.uiBigger'), accelerator: 'CmdOrCtrl+Plus' },
           // ⌘= per le tastiere in cui + vuole il Maiuscolo
@@ -5190,6 +5268,11 @@ export function useApp() {
     projectColors,
     projectMenu,
     promoOpen,
+    promoName,
+    setPromoName,
+    tuckName,
+    setTuckName,
+    materials,
     protoOpen,
     readOnlyData,
     refsNotice,

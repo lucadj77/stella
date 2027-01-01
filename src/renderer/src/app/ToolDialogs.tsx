@@ -42,6 +42,10 @@ export function ToolDialogs({ c }: { c: AppCtl }): React.ReactNode {
     pointsOpen,
     project,
     promoOpen,
+    promoName,
+    setPromoName,
+    tuckName,
+    setTuckName,
     protoOpen,
     regeneratePlaytest,
     saveLaterAnswer,
@@ -205,11 +209,22 @@ export function ToolDialogs({ c }: { c: AppCtl }): React.ReactNode {
         <TuckBoxDialog
           project={project}
           initialSet={selected?.kind === 'set' ? project.sets[selected.index]?.name : undefined}
-          onClose={() => setTuckOpen(false)}
+          saved={project.file.boxes?.find((b) => b.name === tuckName)}
+          onClose={() => {
+            setTuckOpen(false)
+            setTuckName(null)
+          }}
         />
       )}
       {promoOpen && project && (
-        <PromoDialog project={project} onClose={() => setPromoOpen(false)} />
+        <PromoDialog
+          project={project}
+          saved={project.file.promos?.find((x) => x.name === promoName)}
+          onClose={() => {
+            setPromoOpen(false)
+            setPromoName(null)
+          }}
+        />
       )}
       {physicalOpen && project && (
         <PhysicalPlaytestDialog

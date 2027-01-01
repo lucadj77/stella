@@ -157,6 +157,12 @@ export interface HomeActions {
   /** Registra una partita su Tabletop Simulator; null nella versione web */
   recordTts: (() => void) | null
   pasteReplies(): void
+  /** Apre una scatola tenuta nel progetto; null ne fa una nuova */
+  openBox(name: string | null): void
+  boxMenu(name: string): MenuItem[]
+  /** Apre un'immagine promozionale tenuta nel progetto; null ne fa una nuova */
+  openPromo(name: string | null): void
+  promoMenu(name: string): MenuItem[]
   /** Annota una partita giocata a un tavolo vero */
   notePhysical(): void
   /** Apre i punti aperti del progetto */
@@ -754,6 +760,49 @@ export function PlaytestHome({
           onMenu={actions.menu}
         />
       )}
+    </div>
+  )
+}
+
+/** Materiali: le scatole e le immagini promozionali tenute nel progetto */
+export function MaterialsHome({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element {
+  const { t } = useI18n()
+  const boxes = project.file.boxes ?? []
+  const promos = project.file.promos ?? []
+  return (
+    <div className="home" data-materials="home">
+      <HomeList
+        id="boxes"
+        title={t('materials.boxes')}
+        hint={t('materials.boxesHint')}
+        items={boxes.map((b) => ({
+          key: b.name,
+          title: b.name,
+          detail: [t(`tuck.kind.${b.spec.kind}`), b.spec.sets.join(', ')]
+            .filter(Boolean)
+            .join(' · '),
+          primary: [t('home.open'), () => actions.openBox(b.name)],
+          menu: () => actions.boxMenu(b.name)
+        }))}
+        onMenu={actions.menu}
+        newTile={<NewTile title={t('materials.newBox')} onClick={() => actions.openBox(null)} />}
+      />
+      <HomeList
+        id="promos"
+        title={t('materials.promos')}
+        hint={t('materials.promosHint')}
+        items={promos.map((p) => ({
+          key: p.name,
+          title: p.name,
+          detail: `${t(`promo.mode.${p.scene.mode}`)} · ${p.scene.width} px`,
+          primary: [t('home.open'), () => actions.openPromo(p.name)],
+          menu: () => actions.promoMenu(p.name)
+        }))}
+        onMenu={actions.menu}
+        newTile={
+          <NewTile title={t('materials.newPromo')} onClick={() => actions.openPromo(null)} />
+        }
+      />
     </div>
   )
 }

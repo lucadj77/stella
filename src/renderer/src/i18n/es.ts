@@ -5498,9 +5498,9 @@ export const es: Record<MessageKey, string> = {
   'tour.project.name.title': 'Tu proyecto',
   'tour.project.name.text':
     'El nombre del proyecto abierto. Un clic abre el menú de todo el proyecto: información, archivo, datos, copias de seguridad e intercambio. Deshacer y Rehacer al lado valen para todo el proyecto, en cada pantalla.',
-  'tour.project.areas.title': 'Las cuatro áreas',
+  'tour.project.areas.title': 'Las cinco áreas',
   'tour.project.areas.text':
-    'Resumen es la casa del proyecto; Componentes contiene cartas, fichas, losetas, dados y tableros con sus plantillas; Documentos el reglamento y tus notas; Playtest las mesas de juego y las partidas grabadas.',
+    'Resumen es la casa del proyecto; Componentes contiene cartas, fichas, losetas, dados y tableros con sus plantillas; Documentos el reglamento y tus notas; Playtest las mesas de juego y las partidas grabadas; Materiales las cajas y las imágenes promocionales.',
   'tour.project.search.title': 'Buscar una función',
   'tour.project.search.text':
     'Escribe qué quieres hacer: la búsqueda encuentra funciones, capítulos de la guía y videotutoriales.',
@@ -8239,5 +8239,20 @@ export const es: Record<MessageKey, string> = {
   'tuck.howLid':
     'Imprime al 100%, sin «ajustar a la página», en cartulina. Corta las dos piezas por la línea continua y levanta las cuatro paredes por las líneas de puntos. Pega las cuatro solapas rayadas dentro de las paredes de al lado. La tapa es dos milímetros más ancha que el fondo y se desliza sobre él.',
   'tuck.howBand':
-    'Imprime al 100%, sin «ajustar a la página». Corta por la línea continua, pliega por las de puntos alrededor del mazo y pega la solapa rayada bajo el otro extremo.'
+    'Imprime al 100%, sin «ajustar a la página». Corta por la línea continua, pliega por las de puntos alrededor del mazo y pega la solapa rayada bajo el otro extremo.',
+  'area.materials': 'Materiales',
+  'materials.boxes': 'Cajas y fajas',
+  'materials.boxesHint':
+    'guardadas con sus opciones: abre una para cambiarla y guardar de nuevo su PDF',
+  'materials.promos': 'Imágenes promocionales',
+  'materials.promosHint':
+    'guardadas con piezas, superficie, luz y encuadre: abre una para cambiarla y guardar de nuevo la imagen',
+  'materials.newBox': 'Nueva caja o faja',
+  'materials.newPromo': 'Nueva imagen promocional',
+  'materials.name': 'Nombre',
+  'materials.nameHint': 'El nombre con el que queda en el proyecto, en Materiales',
+  'materials.deleteConfirm.title': '¿Eliminar «{name}»?',
+  'materials.deleteConfirm':
+    'Los archivos ya exportados se quedan donde están. Deshacer lo recupera.',
+  'materials.deleteConfirm.ok': 'Eliminar'
 }

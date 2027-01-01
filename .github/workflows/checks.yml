@@ -65,6 +65,8 @@ jobs:
         run: xvfb-run -a node scripts/e2e/lexicon.mjs
       - name: Prova della scatola per il mazzo
         run: xvfb-run -a node scripts/e2e/tuckbox.mjs
+      - name: Prova dell'area Materiali
+        run: xvfb-run -a node scripts/e2e/materials.mjs
       - name: Prova del componente da immagini già pronte
         run: xvfb-run -a node scripts/e2e/prototype.mjs
       - name: Prova della partita seguita da un altro computer
