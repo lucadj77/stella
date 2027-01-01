@@ -8063,10 +8063,10 @@ export const es: Record<MessageKey, string> = {
   'lexicon.copy': 'Copiar como texto',
   'lexicon.copied': 'Copiado',
   'lexicon.count': '{n} {n:cosa|cosas} que mirar',
-  'tuck.menu': 'Caja para el mazo…',
+  'tuck.menu': 'Caja o faja…',
   'tuck.menuHint':
-    'Una caja con solapa a la medida de las cartas de uno o más sets, para imprimir, cortar, plegar y pegar',
-  'tuck.title': 'Caja para el mazo',
+    'Una caja con solapa, una caja con tapa o una faja a la medida de las cartas de uno o más sets, para imprimir, cortar, plegar y pegar',
+  'tuck.title': 'Caja',
   'tuck.noSets': 'No hay ningún set con componentes para meter en una caja.',
   'tuck.set': 'Sets en la caja',
   'tuck.count': 'Cuántas cartas',
@@ -8077,7 +8077,8 @@ export const es: Record<MessageKey, string> = {
   'tuck.thick.plain': 'Cartulina',
   'tuck.thick.sleeved': 'Con fundas',
   'tuck.slack': 'Holgura (mm)',
-  'tuck.slackHint': 'Añadida a ancho, alto y fondo, para que las cartas entren y salgan bien',
+  'tuck.slackHint':
+    'Se suma a la medida de la carta y al grosor del mazo, para que las cartas entren y salgan bien: un valor por dirección',
   'tuck.front': 'En el frente',
   'tuck.back': 'En el dorso',
   'tuck.face.none': 'Nada',
@@ -8218,5 +8219,25 @@ export const es: Record<MessageKey, string> = {
   'proto.pdfReading': 'Leyendo la página {done} de {total}…',
   'proto.pdfDone': '{n} {n:página leída|páginas leídas}, ahora en {folder}',
   'proto.pdfCut': 'Solo se leyeron las primeras {n} páginas, ahora en {folder}',
-  'proto.pdfEmpty': 'El PDF no tiene páginas.'
+  'proto.pdfEmpty': 'El PDF no tiene páginas.',
+  'tuck.kind': 'Tipo',
+  'tuck.kind.tuck': 'Caja con solapa',
+  'tuck.kind.lid': 'Caja con tapa',
+  'tuck.kind.band': 'Faja alrededor del mazo',
+  'tuck.slack.w': 'Ancho',
+  'tuck.slack.h': 'Alto',
+  'tuck.slack.d': 'Fondo',
+  'tuck.band': 'Altura de la faja (mm)',
+  'tuck.bandHint': 'Vacío = cerca de un tercio de la carta',
+  'tuck.onLid': 'En la tapa',
+  'tuck.onBase': 'Bajo el fondo',
+  'tuck.noteBand': 'En los costados',
+  'tuck.piece.lid': 'TAPA',
+  'tuck.piece.base': 'FONDO',
+  'tuck.tooLargeNet':
+    'Las piezas no caben en esta hoja. Elige una hoja mayor, o «Tan grande como la caja».',
+  'tuck.howLid':
+    'Imprime al 100%, sin «ajustar a la página», en cartulina. Corta las dos piezas por la línea continua y levanta las cuatro paredes por las líneas de puntos. Pega las cuatro solapas rayadas dentro de las paredes de al lado. La tapa es dos milímetros más ancha que el fondo y se desliza sobre él.',
+  'tuck.howBand':
+    'Imprime al 100%, sin «ajustar a la página». Corta por la línea continua, pliega por las de puntos alrededor del mazo y pega la solapa rayada bajo el otro extremo.'
 }

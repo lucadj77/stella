@@ -8129,10 +8129,10 @@ export const de: Record<MessageKey, string> = {
   'lexicon.copy': 'Als Text kopieren',
   'lexicon.copied': 'Kopiert',
   'lexicon.count': '{n} {n:Stelle|Stellen} zum Ansehen',
-  'tuck.menu': 'Schachtel für den Stapel…',
+  'tuck.menu': 'Schachtel oder Banderole…',
   'tuck.menuHint':
-    'Eine Stülpschachtel nach Maß der Karten eines oder mehrerer Sets, zum Drucken, Schneiden, Falten und Kleben',
-  'tuck.title': 'Schachtel für den Stapel',
+    'Eine Stülpschachtel, eine Schachtel mit Deckel oder eine Banderole nach Maß der Karten eines oder mehrerer Sets, zum Drucken, Schneiden, Falten und Kleben',
+  'tuck.title': 'Schachtel',
   'tuck.noSets': 'Es gibt kein Set mit Komponenten für eine Schachtel.',
   'tuck.set': 'Sets in der Schachtel',
   'tuck.count': 'Wie viele Karten',
@@ -8142,9 +8142,9 @@ export const de: Record<MessageKey, string> = {
     'Einen Stapel von zehn Karten messen und durch zehn teilen: etwa 0,3 mm für Karton, etwa 0,6 mit Hüllen',
   'tuck.thick.plain': 'Karton',
   'tuck.thick.sleeved': 'Mit Hüllen',
-  'tuck.slack': 'Zusätzliches Spiel (mm)',
+  'tuck.slack': 'Zusätzlicher Platz (mm)',
   'tuck.slackHint':
-    'Zu Breite, Höhe und Tiefe addiert, damit die Karten leicht hinein- und herausgehen',
+    'Kommt zur Kartengröße und zur Dicke des Stapels hinzu, damit die Karten leicht hinein- und herausgehen: ein Wert pro Richtung',
   'tuck.front': 'Auf der Vorderseite',
   'tuck.back': 'Auf der Rückseite',
   'tuck.face.none': 'Nichts',
@@ -8286,5 +8286,25 @@ export const de: Record<MessageKey, string> = {
   'proto.pdfReading': 'Seite {done} von {total} wird gelesen…',
   'proto.pdfDone': '{n} {n:Seite|Seiten} gelesen, jetzt in {folder}',
   'proto.pdfCut': 'Nur die ersten {n} Seiten wurden gelesen, jetzt in {folder}',
-  'proto.pdfEmpty': 'Das PDF hat keine Seiten.'
+  'proto.pdfEmpty': 'Das PDF hat keine Seiten.',
+  'tuck.kind': 'Art',
+  'tuck.kind.tuck': 'Stülpschachtel mit Lasche',
+  'tuck.kind.lid': 'Schachtel mit Deckel',
+  'tuck.kind.band': 'Banderole um den Stapel',
+  'tuck.slack.w': 'Breite',
+  'tuck.slack.h': 'Höhe',
+  'tuck.slack.d': 'Tiefe',
+  'tuck.band': 'Höhe der Banderole (mm)',
+  'tuck.bandHint': 'Leer = etwa ein Drittel der Karte',
+  'tuck.onLid': 'Auf dem Deckel',
+  'tuck.onBase': 'Unter dem Boden',
+  'tuck.noteBand': 'Auf den Seiten',
+  'tuck.piece.lid': 'DECKEL',
+  'tuck.piece.base': 'BODEN',
+  'tuck.tooLargeNet':
+    'Die Teile passen nicht auf dieses Blatt. Wähle ein größeres Blatt oder „So groß wie die Schachtel“.',
+  'tuck.howLid':
+    'Drucke mit 100 %, ohne „An Seite anpassen“, auf Karton. Schneide die zwei Teile an der durchgezogenen Linie aus und falte die vier Wände an den gestrichelten Linien hoch. Klebe die vier schraffierten Laschen innen an die Wände daneben. Der Deckel ist zwei Millimeter größer als der Boden und gleitet darüber.',
+  'tuck.howBand':
+    'Drucke mit 100 %, ohne „An Seite anpassen“. Schneide an der durchgezogenen Linie, falte an den gestrichelten um den Stapel und klebe die schraffierte Lasche unter das andere Ende.'
 }

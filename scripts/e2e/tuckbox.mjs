@@ -9,7 +9,7 @@ import { check, run, step, until } from './lib.mjs'
 await run(async ({ win, project }) => {
   step('open it from the Export menu')
   await win.locator('button', { hasText: /^▾$/ }).first().click()
-  await win.getByText('Deck box…', { exact: true }).click()
+  await win.getByText('Box or band…', { exact: true }).click()
   const dialog = win.locator('.tuck-dialog')
   await dialog.waitFor()
   const preview = dialog.locator('[data-tuck=preview]')
@@ -131,6 +131,69 @@ await run(async ({ win, project }) => {
     )
   const shownPages = Number(await preview.getAttribute('data-pages'))
   check(pagesOf(splitPdf) === shownPages, `the PDF has the sheets shown: ${pagesOf(splitPdf)}`)
+
+  step('a room of its own for width, height and depth')
+  await dialog.locator('[data-tuck=count]').fill('54')
+  const sizeOf = async () =>
+    /Inside: ([\d.]+) × ([\d.]+) × ([\d.]+) mm/
+      .exec(await dialog.locator('[data-tuck=size]').innerText())
+      .slice(1)
+      .map(Number)
+  const [w0, h0, d0] = await sizeOf()
+  await dialog.locator('[data-tuck=slackW]').fill('3')
+  await dialog.locator('[data-tuck=slackH]').fill('2')
+  await dialog.locator('[data-tuck=slackD]').fill('5')
+  const [w1, h1, d1] = await sizeOf()
+  check(
+    Math.abs(w1 - w0 - 1.5) < 0.01 &&
+      Math.abs(h1 - h0 - 0.5) < 0.01 &&
+      Math.abs(d1 - d0 - 3.5) < 0.01,
+    `each measure takes its own: ${w0}×${h0}×${d0} → ${w1}×${h1}×${d1}`
+  )
+
+  step('a box with a lid')
+  await dialog.locator('[data-tuck=kind]').selectOption('lid')
+  check(
+    await until(async () => (await preview.locator('[data-tuck-part=lid]').count()) === 1),
+    'the lid is on the sheet'
+  )
+  check((await preview.locator('[data-tuck-part=base]').count()) === 1, 'and the bottom too')
+  check(
+    await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000),
+    'the sides are ready'
+  )
+  check(
+    (await preview.locator('[data-tuck-part=lid] image').count()) === 5,
+    'the lid carries the cover and the title on its four walls'
+  )
+  check(
+    (await preview.locator('[data-tuck-part=lid] [data-box=glue]').count()) === 4,
+    'with four glue tabs'
+  )
+  const flat = await dialog.locator('[data-tuck=size]').innerText()
+  check(/flat: [\d.]+ × [\d.]+ mm \+ flat: /.test(flat), 'both pieces are measured: ' + flat)
+  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-lid.png') })
+
+  step('a band around the deck')
+  await dialog.locator('[data-tuck=kind]').selectOption('band')
+  check(
+    await until(async () => (await preview.locator('[data-tuck-part=band]').count()) === 1),
+    'the band is on the sheet'
+  )
+  await dialog.locator('[data-tuck=band]').fill('30')
+  check(
+    await until(async () => / × 30 mm/.test(await dialog.locator('[data-tuck=size]').innerText())),
+    'as high as asked'
+  )
+  check(
+    await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000),
+    'the sides are ready'
+  )
+  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-band.png') })
+  await dialog.locator('[data-tuck=kind]').selectOption('tuck')
+  await dialog.locator('[data-tuck=slackW]').fill('1.5')
+  await dialog.locator('[data-tuck=slackH]').fill('1.5')
+  await dialog.locator('[data-tuck=slackD]').fill('1.5')
 
   step('save the PDF')
   await dialog.locator('[data-tuck=count]').fill('54')

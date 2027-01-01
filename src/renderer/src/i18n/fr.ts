@@ -8130,10 +8130,10 @@ export const fr: Record<MessageKey, string> = {
   'lexicon.copy': 'Copier comme texte',
   'lexicon.copied': 'Copié',
   'lexicon.count': '{n} {n:chose|choses} à regarder',
-  'tuck.menu': 'Boîte pour le paquet…',
+  'tuck.menu': 'Boîte ou bandeau…',
   'tuck.menuHint':
-    "Une boîte à rabat à la mesure des cartes d'un ou plusieurs sets, à imprimer, découper, plier et coller",
-  'tuck.title': 'Boîte pour le paquet',
+    "Une boîte à rabat, une boîte à couvercle ou un bandeau à la mesure des cartes d'un ou plusieurs sets, à imprimer, découper, plier et coller",
+  'tuck.title': 'Boîte',
   'tuck.noSets': 'Aucun set avec des composants à mettre dans une boîte.',
   'tuck.set': 'Sets dans la boîte',
   'tuck.count': 'Combien de cartes',
@@ -8145,7 +8145,7 @@ export const fr: Record<MessageKey, string> = {
   'tuck.thick.sleeved': 'Avec protège-cartes',
   'tuck.slack': 'Jeu en plus (mm)',
   'tuck.slackHint':
-    'Ajouté à la largeur, la hauteur et la profondeur, pour que les cartes entrent et sortent bien',
+    "S'ajoute à la taille de la carte et à l'épaisseur du paquet, pour que les cartes entrent et sortent bien : une valeur par direction",
   'tuck.front': 'Sur le devant',
   'tuck.back': 'Au dos',
   'tuck.face.none': 'Rien',
@@ -8289,5 +8289,25 @@ export const fr: Record<MessageKey, string> = {
   'proto.pdfReading': 'Lecture de la page {done} sur {total}…',
   'proto.pdfDone': '{n} {n:page lue|pages lues}, maintenant dans {folder}',
   'proto.pdfCut': 'Seules les {n} premières pages ont été lues, maintenant dans {folder}',
-  'proto.pdfEmpty': "Le PDF n'a pas de pages."
+  'proto.pdfEmpty': "Le PDF n'a pas de pages.",
+  'tuck.kind': 'Type',
+  'tuck.kind.tuck': 'Boîte à rabat',
+  'tuck.kind.lid': 'Boîte à couvercle',
+  'tuck.kind.band': 'Bandeau autour du paquet',
+  'tuck.slack.w': 'Largeur',
+  'tuck.slack.h': 'Hauteur',
+  'tuck.slack.d': 'Profondeur',
+  'tuck.band': 'Hauteur du bandeau (mm)',
+  'tuck.bandHint': 'Vide = environ un tiers de la carte',
+  'tuck.onLid': 'Sur le couvercle',
+  'tuck.onBase': 'Sous le fond',
+  'tuck.noteBand': 'Sur les flancs',
+  'tuck.piece.lid': 'COUVERCLE',
+  'tuck.piece.base': 'FOND',
+  'tuck.tooLargeNet':
+    'Les pièces ne tiennent pas sur cette feuille. Choisissez une feuille plus grande, ou « Aussi grande que la boîte ».',
+  'tuck.howLid':
+    "Imprimez à 100 %, sans « ajuster à la page », sur du papier cartonné. Découpez les deux pièces le long du trait plein et relevez les quatre parois le long des pointillés. Collez les quatre languettes hachurées à l'intérieur des parois voisines. Le couvercle est plus large de deux millimètres que le fond et glisse dessus.",
+  'tuck.howBand':
+    "Imprimez à 100 %, sans « ajuster à la page ». Découpez le long du trait plein, pliez le long des pointillés autour du paquet et collez la languette hachurée sous l'autre extrémité."
 }

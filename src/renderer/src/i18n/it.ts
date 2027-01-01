@@ -8024,10 +8024,10 @@ export const it: Record<MessageKey, string> = {
   'lexicon.copy': 'Copia come testo',
   'lexicon.copied': 'Copiato',
   'lexicon.count': '{n} {n:cosa|cose} da guardare',
-  'tuck.menu': 'Scatola per il mazzo…',
+  'tuck.menu': 'Scatola o fascetta…',
   'tuck.menuHint':
-    'Una scatola a incastro sulla misura delle carte di uno o più set, da stampare, tagliare, piegare e incollare',
-  'tuck.title': 'Scatola per il mazzo',
+    'Una scatola a incastro, una scatola con coperchio o una fascetta sulla misura delle carte di uno o più set, da stampare, tagliare, piegare e incollare',
+  'tuck.title': 'Scatola',
   'tuck.noSets': 'Non c’è nessun set con componenti da mettere in una scatola.',
   'tuck.set': 'Set nella scatola',
   'tuck.count': 'Quante carte',
@@ -8039,7 +8039,7 @@ export const it: Record<MessageKey, string> = {
   'tuck.thick.sleeved': 'Con bustine',
   'tuck.slack': 'Gioco in più (mm)',
   'tuck.slackHint':
-    'Aggiunto a larghezza, altezza e profondità, perché le carte entrino ed escano bene',
+    'Si aggiunge alla misura della carta e allo spessore del mazzo, perché le carte entrino ed escano bene: un valore per ogni direzione',
   'tuck.front': 'Sul davanti',
   'tuck.back': 'Sul dietro',
   'tuck.face.none': 'Niente',
@@ -8180,5 +8180,25 @@ export const it: Record<MessageKey, string> = {
   'proto.pdfReading': 'Leggo la pagina {done} di {total}…',
   'proto.pdfDone': '{n} {n:pagina letta|pagine lette}, ora in {folder}',
   'proto.pdfCut': 'Lette solo le prime {n} pagine, ora in {folder}',
-  'proto.pdfEmpty': 'Il PDF non ha pagine.'
+  'proto.pdfEmpty': 'Il PDF non ha pagine.',
+  'tuck.kind': 'Tipo',
+  'tuck.kind.tuck': 'Scatola a incastro',
+  'tuck.kind.lid': 'Scatola con coperchio',
+  'tuck.kind.band': 'Fascetta intorno al mazzo',
+  'tuck.slack.w': 'Larghezza',
+  'tuck.slack.h': 'Altezza',
+  'tuck.slack.d': 'Profondità',
+  'tuck.band': 'Altezza della fascetta (mm)',
+  'tuck.bandHint': 'Vuoto = circa un terzo della carta',
+  'tuck.onLid': 'Sul coperchio',
+  'tuck.onBase': 'Sotto il fondo',
+  'tuck.noteBand': 'Sui fianchi',
+  'tuck.piece.lid': 'COPERCHIO',
+  'tuck.piece.base': 'FONDO',
+  'tuck.tooLargeNet':
+    'I pezzi non entrano in questo foglio. Scegli un foglio più grande, oppure «Grande quanto la scatola».',
+  'tuck.howLid':
+    'Stampa al 100%, senza «adatta alla pagina», su cartoncino. Taglia i due pezzi lungo la linea continua e piega in su le quattro pareti lungo le linee tratteggiate. Incolla le quattro linguette tratteggiate dentro le pareti accanto. Il coperchio è due millimetri più largo del fondo e ci scorre sopra.',
+  'tuck.howBand':
+    "Stampa al 100%, senza «adatta alla pagina». Taglia lungo la linea continua, piega lungo quelle tratteggiate intorno al mazzo e incolla la linguetta tratteggiata sotto l'altro capo."
 }

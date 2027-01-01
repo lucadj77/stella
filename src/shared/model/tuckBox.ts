@@ -12,6 +12,24 @@ export interface TuckBoxInput {
   cardThick: number
   /** Gioco in più su ogni misura, in mm */
   slack: number
+  /** Gioco in più diverso per larghezza, altezza e profondità: dove manca vale `slack` */
+  slackW?: number
+  slackH?: number
+  slackD?: number
+}
+
+/** Le misure interne di una scatola per quelle carte: larghezza, altezza, profondità */
+export function innerSize(input: TuckBoxInput): { W: number; H: number; D: number } {
+  return {
+    W: r2(input.cardW + (input.slackW ?? input.slack)),
+    H: r2(input.cardH + (input.slackH ?? input.slack)),
+    D: r2(
+      Math.max(
+        MIN_DEPTH,
+        Math.max(1, input.count) * Math.max(0.05, input.cardThick) + (input.slackD ?? input.slack)
+      )
+    )
+  }
 }
 
 export interface BoxRect {
@@ -47,11 +65,7 @@ export const MIN_DEPTH = 6
 const r2 = (n: number): number => Math.round(n * 100) / 100
 
 export function tuckBox(input: TuckBoxInput): TuckBox {
-  const W = r2(input.cardW + input.slack)
-  const H = r2(input.cardH + input.slack)
-  const D = r2(
-    Math.max(MIN_DEPTH, Math.max(1, input.count) * Math.max(0.05, input.cardThick) + input.slack)
-  )
+  const { W, H, D } = innerSize(input)
   // linguetta da incollare, linguetta che si infila, alette antipolvere
   const G = r2(Math.min(12, Math.max(6, D * 0.8)))
   const T = r2(Math.min(15, Math.max(8, D * 0.8)))
@@ -335,7 +349,7 @@ function picture(href: string, r: BoxRect, cardW: number, cardH: number): string
  * Un'immagine su un lato, girata di `turn` gradi attorno al centro del lato: intera con un
  * margine, oppure a riempire il lato
  */
-function face(pic: BoxPicture, r: BoxRect, turn: number): string {
+export function face(pic: BoxPicture, r: BoxRect, turn: number): string {
   const cx = r2(r.x + r.w / 2)
   const cy = r2(r.y + r.h / 2)
   // il riquadro visto da chi legge l'immagine dritta
@@ -352,7 +366,7 @@ function face(pic: BoxPicture, r: BoxRect, turn: number): string {
 }
 
 /** Una scritta al centro di un riquadro, girata di `turn` gradi, che non esce dal lato lungo */
-function label(text: string, r: BoxRect, turn: number, ink: string, max: number): string {
+export function label(text: string, r: BoxRect, turn: number, ink: string, max: number): string {
   if (!text.trim()) return ''
   const along = turn % 180 === 0 ? r.w : r.h
   const across = turn % 180 === 0 ? r.h : r.w
@@ -374,13 +388,13 @@ const TURN: Record<BoxPanel, number> = {
 }
 
 /** Una nota di montaggio: piccola, grigia, girata */
-function note(text: string, x: number, y: number, turn: number, size = 2.6): string {
+export function note(text: string, x: number, y: number, turn: number, size = 2.6): string {
   if (!text) return ''
   return `<text x="${r2(x)}" y="${r2(y)}" transform="rotate(${turn} ${r2(x)} ${r2(y)})" font-family="Inter, Helvetica, Arial, sans-serif" font-size="${size}" fill="#555555" text-anchor="middle" dominant-baseline="central" data-box="note">${esc(text)}</text>`
 }
 
 /** Tratteggio obliquo dentro un riquadro: la zona dove va la colla */
-function hatch(r: BoxRect, id: string): string {
+export function hatch(r: BoxRect, id: string): string {
   return (
     `<defs><pattern id="${id}" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
     `<line x1="0" y1="0" x2="0" y2="2.4" stroke="#9a9a9a" stroke-width="0.25"/></pattern></defs>` +

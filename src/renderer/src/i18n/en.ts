@@ -7929,10 +7929,10 @@ export const en = {
   'lexicon.copy': 'Copy as text',
   'lexicon.copied': 'Copied',
   'lexicon.count': '{n} {n:thing|things} to look at',
-  'tuck.menu': 'Deck box…',
+  'tuck.menu': 'Box or band…',
   'tuck.menuHint':
-    'A tuck box sized on the cards of one or more sets, to print, cut, fold and glue',
-  'tuck.title': 'Deck box',
+    'A tuck box, a box with a lid or a band sized on the cards of one or more sets, to print, cut, fold and glue',
+  'tuck.title': 'Box',
   'tuck.noSets': 'There is no set with components to put in a box.',
   'tuck.set': 'Sets in the box',
   'tuck.count': 'How many cards',
@@ -7943,7 +7943,8 @@ export const en = {
   'tuck.thick.plain': 'Card stock',
   'tuck.thick.sleeved': 'With sleeves',
   'tuck.slack': 'Extra room (mm)',
-  'tuck.slackHint': 'Added to width, height and depth, so the cards go in and out easily',
+  'tuck.slackHint':
+    'Added to the size of the card and to the thickness of the deck, so the cards go in and out easily: one value for each direction',
   'tuck.front': 'On the front',
   'tuck.back': 'On the back',
   'tuck.face.none': 'Nothing',
@@ -8084,7 +8085,27 @@ export const en = {
   'proto.pdfReading': 'Reading page {done} of {total}…',
   'proto.pdfDone': '{n} {n:page|pages} read, now in {folder}',
   'proto.pdfCut': 'Only the first {n} pages were read, now in {folder}',
-  'proto.pdfEmpty': 'The PDF has no pages.'
+  'proto.pdfEmpty': 'The PDF has no pages.',
+  'tuck.kind': 'Kind',
+  'tuck.kind.tuck': 'Tuck box',
+  'tuck.kind.lid': 'Box with a lid',
+  'tuck.kind.band': 'Band around the deck',
+  'tuck.slack.w': 'Width',
+  'tuck.slack.h': 'Height',
+  'tuck.slack.d': 'Depth',
+  'tuck.band': 'Height of the band (mm)',
+  'tuck.bandHint': 'Empty = about a third of the card',
+  'tuck.onLid': 'On the lid',
+  'tuck.onBase': 'Under the bottom',
+  'tuck.noteBand': 'On the sides',
+  'tuck.piece.lid': 'LID',
+  'tuck.piece.base': 'BOTTOM',
+  'tuck.tooLargeNet':
+    'The pieces do not fit this sheet. Choose a larger sheet, or “As large as the box”.',
+  'tuck.howLid':
+    'Print at 100%, without “fit to page”, on card stock. Cut the two pieces along the solid line and fold the four walls up along the dashed lines. Glue the four hatched tabs inside the walls beside them. The lid is two millimetres larger than the bottom and slides over it.',
+  'tuck.howBand':
+    'Print at 100%, without “fit to page”. Cut along the solid line, fold along the dashed ones around the deck and glue the hatched tab under the other end.'
 }
 
 export type MessageKey = keyof typeof en
