@@ -8324,5 +8324,47 @@ export const fr: Record<MessageKey, string> = {
   'materials.deleteConfirm.title': 'Supprimer « {name} » ?',
   'materials.deleteConfirm':
     'Les fichiers déjà exportés restent où ils sont. Annuler le fait revenir.',
-  'materials.deleteConfirm.ok': 'Supprimer'
+  'materials.deleteConfirm.ok': 'Supprimer',
+  'tuck.side': 'Côté',
+  'tuck.sideHint': 'Chaque côté a son image, son titre, son sous-titre et son sens',
+  'tuck.picture': 'Image',
+  'tuck.sideTitle': 'Titre sur ce côté',
+  'tuck.sideSubtitle': 'Sous-titre',
+  'tuck.place': 'Textes',
+  'tuck.place.above': "Au-dessus de l'image",
+  'tuck.place.over': "Sur l'image",
+  'tuck.turn': 'Sens',
+  'tuck.turnHint':
+    "Tourne l'image et les textes de ce côté, par exemple le long de son bord le plus long",
+  'tuck.turn.0': 'Comme il se lit',
+  'tuck.turn.90': 'Tourné de 90° dans le sens horaire',
+  'tuck.turn.180': "À l'envers",
+  'tuck.turn.270': 'Tourné de 90° dans le sens antihoraire',
+  'tuck.arrange': 'Comment sont les cartes',
+  'tuck.arrangeHint':
+    "Une pile : la profondeur est tout le paquet. Côte à côte : les piles sont l'une à côté de l'autre sur la largeur, et la profondeur est la pile la plus haute",
+  'tuck.arrange.stack': 'Toutes en une pile',
+  'tuck.arrange.sets': 'Une pile par set, côte à côte',
+  'tuck.arrange.piles': 'En piles égales, côte à côte',
+  'tuck.piles': 'Combien de piles',
+  'tuck.mark.tab': '{id} · colle',
+  'tuck.mark.edge': '{id} va ici, par-dessus',
+  'tuck.tiles':
+    "Elle n'entre pas dans une feuille : elle sort sur {n} feuilles, avec des bandes pour la remonter.",
+  'tuck.howTiles':
+    "Découpez chaque pièce le long du contour et des bords droits. Mettez la colle sur chaque bande hachurée et posez dessus le bord portant la même lettre, jusqu'à la ligne pointillée. Puis pliez et collez comme pour une boîte en une seule pièce.",
+  'tuck.side.front': 'Devant',
+  'tuck.side.back': 'Dos',
+  'tuck.side.left': 'Côté gauche',
+  'tuck.side.right': 'Côté droit',
+  'tuck.side.top': 'Dessus',
+  'tuck.side.bottom': 'Fond',
+  'tuck.side.center': 'grande face',
+  'tuck.side.wallTop': 'bord du haut',
+  'tuck.side.wallBottom': 'bord du bas',
+  'tuck.side.wallLeft': 'bord gauche',
+  'tuck.side.wallRight': 'bord droit',
+  'tuck.kind.hinged': "Boîte d'expédition (couvercle attaché, sans colle)",
+  'tuck.howHinged':
+    "Découpez le long du contour et découpez les quatre fentes courtes dans le fond. Pliez sur les lignes en tirets. Relevez les parois avant et arrière et pliez leurs quatre oreilles le long des côtés. Rabattez chaque paroi latérale par-dessus les oreilles et glissez ses deux languettes dans les fentes : la boîte tient sans colle. Pour la fermer, rabattez les trois rabats du couvercle et glissez-les à l'intérieur des parois."
 }

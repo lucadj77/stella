@@ -1,0 +1,180 @@
+import { describe, expect, it } from 'vitest'
+import { hingedNet, lidBoxNets } from '../boxNets'
+import { resolveSide, SIDE_IDS, withSide } from '../boxSides'
+import { boxContent, newBoxSpec } from '../boxSpec'
+import { joinLetter, tileGrid, tilesFor, tileSvg } from '../boxTiles'
+import { slice } from '../tuckBox'
+
+const ctx = { firstSet: 'Cards', firstHasBack: true, title: 'My game', note: '54 cards' }
+
+describe('the sides of a box', () => {
+  it('start as before: the first card on the front, its back behind, the title on the sides', () => {
+    const spec = newBoxSpec(['Cards'])
+    expect(resolveSide(spec, 'front', ctx).picture).toEqual({
+      kind: 'card',
+      set: 'Cards',
+      row: 0,
+      side: 'front'
+    })
+    expect(resolveSide(spec, 'back', ctx).picture).toMatchObject({ kind: 'card', side: 'back' })
+    expect(resolveSide(spec, 'left', ctx)).toMatchObject({ title: 'My game', subtitle: '' })
+    expect(resolveSide(spec, 'bottom', ctx).title).toBe('54 cards')
+    expect(resolveSide(spec, 'back', { ...ctx, firstHasBack: false }).picture.kind).toBe('none')
+  })
+  it('keep the choices made when only front and back could be chosen', () => {
+    const spec = {
+      ...newBoxSpec(['Cards']),
+      front: { kind: 'title' as const },
+      fill: { front: true, back: false }
+    }
+    const front = resolveSide(spec, 'front', ctx)
+    expect(front.picture.kind).toBe('none')
+    expect(front.title).toBe('My game')
+    expect(front.fill).toBe(true)
+  })
+  it('take a title, a subtitle, a picture and a direction each', () => {
+    let spec = newBoxSpec(['Cards'])
+    spec = withSide(spec, 'left', { title: 'Side', subtitle: 'second edition', turn: 180 })
+    spec = withSide(spec, 'left', { picture: { kind: 'image', src: 'images/logo.png' } })
+    expect(resolveSide(spec, 'left', ctx)).toMatchObject({
+      title: 'Side',
+      subtitle: 'second edition',
+      turn: 180,
+      place: 'above',
+      picture: { kind: 'image', src: 'images/logo.png' }
+    })
+    expect(resolveSide(spec, 'right', ctx).title).toBe('My game')
+  })
+  it('a band starts with the title on the front and no picture', () => {
+    const spec = { ...newBoxSpec(['Cards']), kind: 'band' as const }
+    expect(resolveSide(spec, 'band.front', ctx)).toMatchObject({
+      title: 'My game',
+      picture: { kind: 'none' }
+    })
+  })
+  it('every kind lists sides that its nets really have', () => {
+    const lid = lidBoxNets(63, 88, 20).flatMap((n) => n.panels.map((p) => `${n.name}.${p.key}`))
+    expect([...SIDE_IDS.lid].sort()).toEqual(lid.sort())
+    const hinged = hingedNet(63, 88, 20).panels.map((p) => `hinged.${p.key}`)
+    expect([...SIDE_IDS.hinged].sort()).toEqual(hinged.sort())
+  })
+})
+
+describe('how the cards sit in the box', () => {
+  const sets = [
+    { w: 63, h: 88, n: 54 },
+    { w: 44, h: 68, n: 30 }
+  ]
+  it('one pile: the widest card and all the cards in depth', () => {
+    expect(boxContent(sets, 'stack', 2, null)).toEqual({
+      cardW: 63,
+      cardH: 88,
+      count: 84,
+      piles: 1
+    })
+    expect(boxContent(sets, 'stack', 2, 40).count).toBe(40)
+  })
+  it('a pile per set: the widths add up and the depth is the tallest pile', () => {
+    expect(boxContent(sets, 'sets', 2, null)).toEqual({
+      cardW: 107,
+      cardH: 88,
+      count: 54,
+      piles: 2
+    })
+  })
+  it('equal piles: so many widths, and the cards divided among them', () => {
+    expect(boxContent([sets[0]], 'piles', 3, null)).toEqual({
+      cardW: 189,
+      cardH: 88,
+      count: 18,
+      piles: 3
+    })
+  })
+})
+
+describe('a slice of a side', () => {
+  const r = { x: 10, y: 20, w: 40, h: 100 }
+  it('is counted from the top of who reads it', () => {
+    expect(slice(r, 0, 0, 0.25)).toEqual({ x: 10, y: 20, w: 40, h: 25 })
+    expect(slice(r, 180, 0, 0.25)).toEqual({ x: 10, y: 95, w: 40, h: 25 })
+    expect(slice(r, 90, 0, 0.25)).toEqual({ x: 40, y: 20, w: 10, h: 100 })
+    expect(slice(r, -90, 0, 0.25)).toEqual({ x: 10, y: 20, w: 10, h: 100 })
+  })
+})
+
+describe('a piece on several sheets', () => {
+  it('stays on one sheet when it fits', () => {
+    const g = tileGrid(150, 200, 210, 297)!
+    expect(g.tiles).toHaveLength(1)
+    expect(g.tiles[0]).toMatchObject({ right: '', bottom: '', left: '', top: '' })
+  })
+  it('is cut in a grid that covers it all, with no limit of size', () => {
+    const g = tilesFor(900, 700, 'a4')!
+    const last = g.tiles[g.tiles.length - 1]
+    expect(g.tiles).toHaveLength(g.cols * g.rows)
+    expect(last.x1).toBe(900)
+    expect(last.y1).toBe(700)
+    for (const t of g.tiles) {
+      expect(t.width).toBeLessThanOrEqual(g.w - 12 + 0.01)
+      expect(t.height).toBeLessThanOrEqual(g.h - 12 + 0.01)
+    }
+  })
+  it('every strip has its edge with the same letter on the next sheet', () => {
+    const g = tileGrid(500, 500, 210, 297)!
+    const at = (c: number, r: number): (typeof g.tiles)[number] =>
+      g.tiles.find((t) => t.col === c && t.row === r)!
+    const letters = new Set<string>()
+    for (const t of g.tiles) {
+      if (t.right) {
+        expect(at(t.col + 1, t.row).left).toBe(t.right)
+        expect(letters.has(t.right)).toBe(false)
+        letters.add(t.right)
+      }
+      if (t.bottom) {
+        expect(at(t.col, t.row + 1).top).toBe(t.bottom)
+        expect(letters.has(t.bottom)).toBe(false)
+        letters.add(t.bottom)
+      }
+    }
+    expect(joinLetter(0)).toBe('A')
+    expect(joinLetter(27)).toBe('B2')
+  })
+  it('draws the slice with its strip, the cut and the letters', () => {
+    const g = tileGrid(500, 100, 210, 297)!
+    const piece =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="501mm" height="101mm" viewBox="-0.5 -0.5 501 101"><rect width="500" height="100"/></svg>'
+    const svg = tileSvg(piece, 'M0 0H500V100H0Z', g.tiles[1], 't', {
+      tab: (l) => `${l} glue`,
+      edge: (l) => `${l} here`
+    })
+    expect(svg).toContain(`${g.tiles[1].right} glue`)
+    expect(svg).toContain(`${g.tiles[1].left} here`)
+    expect(svg).toContain('data-box="tile-tab"')
+    expect(svg).toContain('x="-0.5" width="501"')
+  })
+})
+
+describe('the mailer box', () => {
+  it('is one piece without glue: double side walls with tabs, and slots in the bottom', () => {
+    const net = hingedNet(100, 70, 20)
+    // fianco, fianco ribaltato (19) e linguetta (3) per parte
+    expect(net.width).toBe(100 + 2 * (20 + 19 + 3))
+    expect(net.height).toBe(18.5 + 70 + 20 + 70 + 20)
+    expect(net.glue).toHaveLength(0)
+    expect(net.folds).toHaveLength(14)
+    // un contorno chiuso e quattro fessure
+    expect(net.cut.match(/M/g)).toHaveLength(5)
+    const lid = net.panels.find((p) => p.key === 'center')!
+    const back = net.panels.find((p) => p.key === 'wallTop')!
+    // il coperchio finisce dove comincia la parete di dietro
+    expect(lid.rect.y + lid.rect.h).toBe(back.rect.y)
+    const side = net.panels.find((p) => p.key === 'wallLeft')!
+    const bottom = net.panels.find((p) => p.key === 'bottom')!
+    expect(side.rect.x + side.rect.w).toBe(bottom.rect.x)
+  })
+  it('keeps the ears shorter than half the side, so two never overlap', () => {
+    const net = hingedNet(60, 20, 30)
+    expect(net.width).toBeGreaterThanOrEqual(60 + 2 * 9)
+    expect(net.cut).not.toContain('NaN')
+  })
+})

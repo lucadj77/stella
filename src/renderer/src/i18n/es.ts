@@ -8254,5 +8254,46 @@ export const es: Record<MessageKey, string> = {
   'materials.deleteConfirm.title': '¿Eliminar «{name}»?',
   'materials.deleteConfirm':
     'Los archivos ya exportados se quedan donde están. Deshacer lo recupera.',
-  'materials.deleteConfirm.ok': 'Eliminar'
+  'materials.deleteConfirm.ok': 'Eliminar',
+  'tuck.side': 'Lado',
+  'tuck.sideHint': 'Cada lado tiene su imagen, su título, su subtítulo y su sentido',
+  'tuck.picture': 'Imagen',
+  'tuck.sideTitle': 'Título en este lado',
+  'tuck.sideSubtitle': 'Subtítulo',
+  'tuck.place': 'Textos',
+  'tuck.place.above': 'Encima de la imagen',
+  'tuck.place.over': 'Sobre la imagen',
+  'tuck.turn': 'Sentido',
+  'tuck.turnHint':
+    'Gira la imagen y los textos de este lado, por ejemplo a lo largo de su borde más largo',
+  'tuck.turn.0': 'Como se lee',
+  'tuck.turn.90': 'Girado 90° en sentido horario',
+  'tuck.turn.180': 'Boca abajo',
+  'tuck.turn.270': 'Girado 90° en sentido antihorario',
+  'tuck.arrange': 'Cómo van las cartas',
+  'tuck.arrangeHint':
+    'Una pila: la profundidad es todo el mazo. Lado a lado: las pilas van una junto a otra en el ancho, y la profundidad es la pila más alta',
+  'tuck.arrange.stack': 'Todas en una pila',
+  'tuck.arrange.sets': 'Una pila por set, lado a lado',
+  'tuck.arrange.piles': 'En pilas iguales, lado a lado',
+  'tuck.piles': 'Cuántas pilas',
+  'tuck.mark.tab': '{id} · cola',
+  'tuck.mark.edge': '{id} va aquí, encima',
+  'tuck.tiles': 'No cabe en una hoja: sale en {n} hojas, con tiras para volver a montarla.',
+  'tuck.howTiles':
+    'Recorta cada pieza por el contorno y por los bordes rectos. Pon cola en cada tira rayada y apoya encima el borde con la misma letra, hasta la línea de puntos. Luego dobla y pega como una caja de una sola pieza.',
+  'tuck.side.front': 'Delante',
+  'tuck.side.back': 'Detrás',
+  'tuck.side.left': 'Lado izquierdo',
+  'tuck.side.right': 'Lado derecho',
+  'tuck.side.top': 'Arriba',
+  'tuck.side.bottom': 'Fondo',
+  'tuck.side.center': 'cara grande',
+  'tuck.side.wallTop': 'borde de arriba',
+  'tuck.side.wallBottom': 'borde de abajo',
+  'tuck.side.wallLeft': 'borde izquierdo',
+  'tuck.side.wallRight': 'borde derecho',
+  'tuck.kind.hinged': 'Caja automontable (tapa unida, sin pegamento)',
+  'tuck.howHinged':
+    'Recorta por el contorno y corta las cuatro ranuras cortas del fondo. Dobla por las líneas discontinuas. Levanta las paredes delantera y trasera y dobla sus cuatro orejas a lo largo de los lados. Vuelca cada pared lateral sobre las orejas y mete sus dos pestañas en las ranuras: la caja se sostiene sin pegamento. Para cerrarla, dobla hacia abajo las tres solapas de la tapa y mételas dentro de las paredes.'
 }

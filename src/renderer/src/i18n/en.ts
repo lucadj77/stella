@@ -8118,7 +8118,48 @@ export const en = {
   'materials.nameHint': 'The name under which it stays in the project, in Materials',
   'materials.deleteConfirm.title': 'Delete «{name}»?',
   'materials.deleteConfirm': 'Files already exported stay where they are. Undo brings it back.',
-  'materials.deleteConfirm.ok': 'Delete'
+  'materials.deleteConfirm.ok': 'Delete',
+  'tuck.side': 'Side',
+  'tuck.sideHint': 'Each side has its own picture, title, subtitle and direction',
+  'tuck.picture': 'Picture',
+  'tuck.sideTitle': 'Title on this side',
+  'tuck.sideSubtitle': 'Subtitle',
+  'tuck.place': 'Texts',
+  'tuck.place.above': 'Above the picture',
+  'tuck.place.over': 'On the picture',
+  'tuck.turn': 'Direction',
+  'tuck.turnHint': 'Turns picture and texts of this side, for instance along its longer edge',
+  'tuck.turn.0': 'As it reads',
+  'tuck.turn.90': 'Turned 90° clockwise',
+  'tuck.turn.180': 'Upside down',
+  'tuck.turn.270': 'Turned 90° anticlockwise',
+  'tuck.arrange': 'How the cards sit',
+  'tuck.arrangeHint':
+    'One pile: the depth is the whole deck. Side by side: the piles stand next to each other on the width, and the depth is the tallest pile',
+  'tuck.arrange.stack': 'All in one pile',
+  'tuck.arrange.sets': 'A pile per set, side by side',
+  'tuck.arrange.piles': 'In equal piles, side by side',
+  'tuck.piles': 'How many piles',
+  'tuck.mark.tab': '{id} · glue',
+  'tuck.mark.edge': '{id} goes here, on top',
+  'tuck.tiles':
+    'It does not fit in one sheet: it is printed on {n} sheets, with strips to glue them back together.',
+  'tuck.howTiles':
+    'Cut each piece along its outline and along the straight edges. Put glue on each hatched strip and lay on it the edge with the same letter, up to the dotted line. Then fold and glue as for a box in one piece.',
+  'tuck.side.front': 'Front',
+  'tuck.side.back': 'Back',
+  'tuck.side.left': 'Left side',
+  'tuck.side.right': 'Right side',
+  'tuck.side.top': 'Top',
+  'tuck.side.bottom': 'Bottom',
+  'tuck.side.center': 'main face',
+  'tuck.side.wallTop': 'edge above',
+  'tuck.side.wallBottom': 'edge below',
+  'tuck.side.wallLeft': 'left edge',
+  'tuck.side.wallRight': 'right edge',
+  'tuck.kind.hinged': 'Mailer box (lid joined, no glue)',
+  'tuck.howHinged':
+    'Cut along the outline and cut the four short slots in the bottom. Fold on the dashed lines. Raise the front and back walls and fold their four ears along the sides. Roll each side wall over the ears and push its two tabs into the slots: the box holds without glue. To close it, fold the three flaps of the lid down and slide them inside the walls.'
 }
 
 export type MessageKey = keyof typeof en

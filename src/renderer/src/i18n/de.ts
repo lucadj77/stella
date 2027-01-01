@@ -8321,5 +8321,46 @@ export const de: Record<MessageKey, string> = {
   'materials.deleteConfirm.title': '«{name}» löschen?',
   'materials.deleteConfirm':
     'Bereits exportierte Dateien bleiben, wo sie sind. Rückgängig holt es zurück.',
-  'materials.deleteConfirm.ok': 'Löschen'
+  'materials.deleteConfirm.ok': 'Löschen',
+  'tuck.side': 'Seite',
+  'tuck.sideHint': 'Jede Seite hat ihr Bild, ihren Titel, ihren Untertitel und ihre Richtung',
+  'tuck.picture': 'Bild',
+  'tuck.sideTitle': 'Titel auf dieser Seite',
+  'tuck.sideSubtitle': 'Untertitel',
+  'tuck.place': 'Texte',
+  'tuck.place.above': 'Über dem Bild',
+  'tuck.place.over': 'Auf dem Bild',
+  'tuck.turn': 'Richtung',
+  'tuck.turnHint': 'Dreht Bild und Texte dieser Seite, zum Beispiel entlang ihrer längeren Kante',
+  'tuck.turn.0': 'Wie man sie liest',
+  'tuck.turn.90': 'Um 90° im Uhrzeigersinn gedreht',
+  'tuck.turn.180': 'Auf dem Kopf',
+  'tuck.turn.270': 'Um 90° gegen den Uhrzeigersinn gedreht',
+  'tuck.arrange': 'Wie die Karten liegen',
+  'tuck.arrangeHint':
+    'Ein Stapel: die Tiefe ist das ganze Deck. Nebeneinander: die Stapel stehen in der Breite nebeneinander, und die Tiefe ist der höchste Stapel',
+  'tuck.arrange.stack': 'Alle in einem Stapel',
+  'tuck.arrange.sets': 'Ein Stapel pro Set, nebeneinander',
+  'tuck.arrange.piles': 'In gleichen Stapeln, nebeneinander',
+  'tuck.piles': 'Wie viele Stapel',
+  'tuck.mark.tab': '{id} · Kleber',
+  'tuck.mark.edge': '{id} kommt hier darauf',
+  'tuck.tiles':
+    'Sie passt nicht auf ein Blatt: sie wird auf {n} Blättern gedruckt, mit Streifen zum Zusammenkleben.',
+  'tuck.howTiles':
+    'Schneide jedes Teil entlang der Kontur und der geraden Kanten aus. Gib Kleber auf jeden schraffierten Streifen und lege die Kante mit demselben Buchstaben darauf, bis zur gepunkteten Linie. Dann falten und kleben wie bei einer Schachtel aus einem Stück.',
+  'tuck.side.front': 'Vorderseite',
+  'tuck.side.back': 'Rückseite',
+  'tuck.side.left': 'Linke Seite',
+  'tuck.side.right': 'Rechte Seite',
+  'tuck.side.top': 'Oben',
+  'tuck.side.bottom': 'Boden',
+  'tuck.side.center': 'große Fläche',
+  'tuck.side.wallTop': 'Rand oben',
+  'tuck.side.wallBottom': 'Rand unten',
+  'tuck.side.wallLeft': 'linker Rand',
+  'tuck.side.wallRight': 'rechter Rand',
+  'tuck.kind.hinged': 'Versandschachtel (Deckel angesetzt, ohne Kleber)',
+  'tuck.howHinged':
+    'Schneide entlang der Kontur und schneide die vier kurzen Schlitze im Boden. Falte an den gestrichelten Linien. Stelle Vorder- und Rückwand auf und falte ihre vier Ohren an die Seiten. Schlage jede Seitenwand über die Ohren und stecke ihre zwei Laschen in die Schlitze: die Schachtel hält ohne Kleber. Zum Schließen die drei Laschen des Deckels nach unten falten und in die Wände stecken.'
 }

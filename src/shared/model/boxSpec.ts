@@ -11,6 +11,50 @@ export type FaceChoice =
   | { kind: 'card'; set: string; row: number; side: 'front' | 'back' }
   | { kind: 'image'; src: string }
 
+/** Che cosa sta su un lato: dove manca una voce vale la scelta di partenza di quel lato */
+export interface SideSpec {
+  /** La figura: un componente, un'immagine o niente */
+  picture?: FaceChoice
+  /** La figura riempie tutto il suo spazio, tagliando quello che avanza */
+  fill?: boolean
+  /** Il lato girato rispetto a come si legge di solito: 90, 180, 270 gradi */
+  turn?: number
+  title?: string
+  subtitle?: string
+  /** Le scritte stanno sopra la figura ('above', di partenza) oppure sulla figura ('over') */
+  place?: 'above' | 'over'
+}
+
+/** Come stanno le carte: tutte in una pila, una pila per set, o in N pile uguali, affiancate */
+export type BoxArrange = 'stack' | 'sets' | 'piles'
+
+/**
+ * La carta «larga» e il numero di carte per la profondità, da come le carte stanno nella
+ * scatola. Affiancate, le pile si mettono una accanto all'altra sulla larghezza.
+ */
+export function boxContent(
+  sets: { w: number; h: number; n: number }[],
+  arrange: BoxArrange,
+  piles: number,
+  count: number | null
+): { cardW: number; cardH: number; count: number; piles: number } {
+  const w = Math.max(0, ...sets.map((s) => s.w))
+  const h = Math.max(0, ...sets.map((s) => s.h))
+  const all = count ?? (sets.reduce((sum, s) => sum + s.n, 0) || 1)
+  if (arrange === 'sets' && sets.length > 1)
+    return {
+      cardW: sets.reduce((sum, s) => sum + s.w, 0),
+      cardH: h,
+      count: Math.max(1, ...sets.map((s) => s.n)),
+      piles: sets.length
+    }
+  if (arrange === 'piles' && piles > 1) {
+    const k = Math.max(2, Math.round(piles))
+    return { cardW: w * k, cardH: h, count: Math.ceil(all / k), piles: k }
+  }
+  return { cardW: w, cardH: h, count: all, piles: 1 }
+}
+
 export type TextFormat = Omit<BoxText, 'text' | 'color'>
 export const PLAIN_FORMAT: TextFormat = { font: '', size: 0, bold: true, italic: false }
 
@@ -40,6 +84,11 @@ export interface BoxSpec {
   back: FaceChoice | null
   fill: { front: boolean; back: boolean }
   folds: boolean
+  /** Le scelte lato per lato, per il nome del lato (`front`, `lid.center`, `band.left`…) */
+  sides?: Record<string, SideSpec>
+  arrange?: BoxArrange
+  /** Quante pile affiancate, con `arrange: 'piles'` */
+  piles?: number
 }
 
 export function newBoxSpec(sets: string[]): BoxSpec {

@@ -3,17 +3,17 @@
 // geometria, il disegno in SVG e la disposizione sui fogli, in millimetri.
 import {
   BOX_SHEETS,
-  face,
+  faces,
   hatch,
   label,
   note,
   SHEET_MARGIN,
-  type BoxPicture,
+  type BoxFaces,
   type BoxRect,
   type BoxSheet
 } from './tuckBox'
 
-export type BoxKind = 'tuck' | 'lid' | 'band'
+export type BoxKind = 'tuck' | 'lid' | 'band' | 'hinged'
 
 export interface NetPanel {
   /** Nome del lato: chi chiama ci mette un'immagine o una scritta */
@@ -25,7 +25,7 @@ export interface NetPanel {
 
 /** Una fustella stesa: contorno, pieghe, lati e zone da incollare */
 export interface BoxNet {
-  name: 'lid' | 'base' | 'band'
+  name: 'lid' | 'base' | 'band' | 'hinged'
   width: number
   height: number
   cut: string
@@ -96,10 +96,105 @@ export const LID_CLEARANCE = 1
 
 /** La scatola in due pezzi: il coperchio, un filo più largo, e il fondo */
 export function lidBoxNets(W: number, H: number, D: number): BoxNet[] {
+  const base = trayNet('base', W, H, D)
   return [
     trayNet('lid', r2(W + 2 * LID_CLEARANCE), r2(H + 2 * LID_CLEARANCE), D),
-    trayNet('base', W, H, D)
+    // il fondo sta con l'apertura in su: sulle sue pareti l'alto di chi legge è il bordo libero
+    {
+      ...base,
+      panels: base.panels.map((x) => (x.key === 'center' ? x : { ...x, turn: x.turn + 180 }))
+    }
   ]
+}
+
+/**
+ * La scatola automontante da spedizione, in un pezzo e senza colla: il fondo `W` × `H` con quattro
+ * pareti alte `D` e il coperchio unito alla parete di dietro. Le pareti davanti e dietro portano
+ * alle estremità due orecchie che si piegano lungo i fianchi; ogni fianco è doppio: si ribalta
+ * sopra le orecchie e le sue due linguette entrano nelle fessure tagliate nel fondo, così tutto
+ * resta fermo. Il coperchio ha tre alette, davanti e ai lati, che scendono dentro le pareti.
+ */
+export function hingedNet(W: number, H: number, D: number): BoxNet {
+  // la parete ribaltata: un filo meno alta, per arrivare al fondo senza forzare
+  const Di = r2(Math.max(3, D - 1))
+  // le linguette dei fianchi e le loro fessure
+  const T = 3
+  const L = r2(Math.max(6, Math.min(16, H / 5)))
+  // le orecchie: lunghe abbastanza da restare prese sotto il fianco ribaltato
+  const e = r2(Math.max(5, Math.min(H / 2 - 1, Math.max(D * 1.5, 12))))
+  // le alette del coperchio: un filo meno alte delle pareti, per entrare senza forzare
+  const f = r2(Math.max(4, D - 1.5))
+  const M = Math.max(D + Di + T, e, f)
+  const x0 = M
+  const x1 = M + W
+  const yL0 = f
+  const yL1 = f + H
+  const yB0 = yL1 + D
+  const yB1 = yB0 + H
+  const yEnd = yB1 + D
+  const width = W + 2 * M
+  const s = Math.min(1.5, D / 4)
+  const k = Math.min(2.5, f / 2)
+  // dove stanno le due linguette lungo il fianco
+  const tabs = [yB0 + H * 0.25 - L / 2, yB0 + H * 0.75 - L / 2]
+  const xr = x1 + D + Di
+  const xl = x0 - D - Di
+  const right = tabs
+    .map((y) => `L${p(xr, y)} L${p(xr + T, y + 1)} L${p(xr + T, y + L - 1)} L${p(xr, y + L)} `)
+    .join('')
+  const left = [...tabs]
+    .reverse()
+    .map((y) => `L${p(xl, y + L)} L${p(xl - T, y + L - 1)} L${p(xl - T, y + 1)} L${p(xl, y)} `)
+    .join('')
+  // le fessure nel fondo, un millimetro dentro la piega: lì entra la parete ribaltata
+  const slots = tabs
+    .flatMap((y) => [x0 + 1, x1 - 1].map((x) => `M${p(x, y - 0.5)} L${p(x, y + L + 0.5)}`))
+    .join(' ')
+  const cut =
+    `M${p(x0 + k, 0)} L${p(x1 - k, 0)} L${p(x1, yL0)} ` +
+    `L${p(x1 + f, yL0 + k)} L${p(x1 + f, yL1 - k)} L${p(x1, yL1)} ` +
+    `L${p(x1 + e, yL1 + s)} L${p(x1 + e, yB0 - s)} L${p(x1, yB0)} ` +
+    `L${p(xr, yB0)} ${right}L${p(xr, yB1)} L${p(x1, yB1)} ` +
+    `L${p(x1 + e, yB1 + s)} L${p(x1 + e, yEnd - s)} L${p(x1, yEnd)} ` +
+    `L${p(x0, yEnd)} ` +
+    `L${p(x0 - e, yEnd - s)} L${p(x0 - e, yB1 + s)} L${p(x0, yB1)} ` +
+    `L${p(xl, yB1)} ${left}L${p(xl, yB0)} L${p(x0, yB0)} ` +
+    `L${p(x0 - e, yB0 - s)} L${p(x0 - e, yL1 + s)} L${p(x0, yL1)} ` +
+    `L${p(x0 - f, yL1 - k)} L${p(x0 - f, yL0 + k)} L${p(x0, yL0)} Z ` +
+    slots
+  const folds: BoxNet['folds'] = [
+    [x0, yL0, x1, yL0],
+    [x0, yL0, x0, yL1],
+    [x1, yL0, x1, yL1],
+    [x0, yL1, x1, yL1],
+    [x0, yB0, x1, yB0],
+    [x0, yB0, x0, yB1],
+    [x1, yB0, x1, yB1],
+    [x0, yB1, x1, yB1],
+    [x0, yL1, x0, yB0],
+    [x1, yL1, x1, yB0],
+    [x0, yB1, x0, yEnd],
+    [x1, yB1, x1, yEnd],
+    [x0 - D, yB0, x0 - D, yB1],
+    [x1 + D, yB0, x1 + D, yB1]
+  ].map((q) => q.map(r2) as [number, number, number, number])
+  return {
+    name: 'hinged',
+    width: r2(width),
+    height: r2(yEnd),
+    cut,
+    folds,
+    panels: [
+      // il coperchio si legge con la cerniera lontana: nel disegno è capovolto
+      { key: 'center', rect: { x: x0, y: yL0, w: W, h: H }, turn: 180 },
+      { key: 'wallTop', rect: { x: x0, y: yL1, w: W, h: D }, turn: 0 },
+      { key: 'wallBottom', rect: { x: x0, y: yB1, w: W, h: D }, turn: 180 },
+      { key: 'wallLeft', rect: { x: x0 - D, y: yB0, w: D, h: H }, turn: -90 },
+      { key: 'wallRight', rect: { x: x1, y: yB0, w: D, h: H }, turn: 90 },
+      { key: 'bottom', rect: { x: x0, y: yB0, w: W, h: H }, turn: 0 }
+    ],
+    glue: []
+  }
 }
 
 /** Altezza proposta per la fascetta: un terzo abbondante della carta */
@@ -146,7 +241,7 @@ export interface NetArt {
   ink: string
   folds: boolean
   /** Un'immagine già pronta per lato, con la chiave `<fustella>.<lato>` */
-  faces: Record<string, BoxPicture>
+  faces: Record<string, BoxFaces>
   /** Scritte per i lati senza immagine, finché le immagini non sono pronte */
   texts?: Record<string, string>
   /** La parola «colla» sulle linguette, e il nome del pezzo scritto accanto */
@@ -169,7 +264,7 @@ export function netSvg(net: BoxNet, art: NetArt): string {
   for (const panel of net.panels) {
     const id = `${net.name}.${panel.key}`
     const pic = art.faces[id]
-    if (pic) out.push(face(pic, panel.rect, panel.turn))
+    if (pic) out.push(faces(pic, panel.rect, panel.turn))
     else if (art.texts?.[id]) out.push(label(art.texts[id], panel.rect, panel.turn, art.ink, 8))
   }
   net.glue.forEach((g, i) => {

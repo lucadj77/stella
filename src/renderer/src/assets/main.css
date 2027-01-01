@@ -19837,6 +19837,9 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 }
 .tuck-sheets {
   display: flex;
+  flex-wrap: wrap;
+  overflow-y: auto;
+  align-content: flex-start;
   gap: 12px;
   justify-content: center;
   align-items: flex-start;
@@ -19850,7 +19853,6 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 /* un foglio come uscirà dalla stampante, con i pezzi al loro posto */
 .tuck-sheet {
   position: relative;
-  height: 100%;
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   overflow: hidden;

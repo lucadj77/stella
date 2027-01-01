@@ -314,7 +314,7 @@ export interface BoxArt {
    * Un'immagine già pronta per un lato: prende il posto della scritta o dell'immagine di quel
    * lato. `w` e `h` sono la misura in mm di ciò che mostra, letto dritto
    */
-  faces?: Partial<Record<BoxPanel, BoxPicture>>
+  faces?: Partial<Record<BoxPanel, BoxFaces>>
   /** Le note di montaggio, nella lingua dell'app: senza, non si scrivono */
   notes?: BoxNotes
 }
@@ -325,6 +325,30 @@ export interface BoxPicture {
   h: number
   /** Riempie tutto il lato, tagliando quello che avanza; senza, sta intera con un margine */
   cover?: boolean
+  /** Gradi in più rispetto al verso in cui si legge il lato: 90, 180, 270 */
+  turn?: number
+  /** La parte del lato che prende, da 0 (in alto per chi legge) a 1: senza, tutto il lato */
+  from?: number
+  to?: number
+}
+
+/** Che cosa sta su un lato: un'immagine, o più immagini una sull'altra (figura e scritte) */
+export type BoxFaces = BoxPicture | BoxPicture[]
+
+/** La fetta di un riquadro fra `from` e `to`, contati dall'alto per chi lo legge girato di `turn` */
+export function slice(r: BoxRect, turn: number, from: number, to: number): BoxRect {
+  const q = (((Math.round(turn / 90) % 4) + 4) % 4) * 90
+  const part = to - from
+  if (q === 0) return { x: r.x, y: r.y + from * r.h, w: r.w, h: part * r.h }
+  if (q === 180) return { x: r.x, y: r.y + (1 - to) * r.h, w: r.w, h: part * r.h }
+  // girato di 90° l'alto di chi legge è a destra, di 270° a sinistra
+  if (q === 90) return { x: r.x + (1 - to) * r.w, y: r.y, w: part * r.w, h: r.h }
+  return { x: r.x + from * r.w, y: r.y, w: part * r.w, h: r.h }
+}
+
+/** Tutte le immagini di un lato, una sull'altra */
+export function faces(pics: BoxFaces, r: BoxRect, turn: number): string {
+  return (Array.isArray(pics) ? pics : [pics]).map((p) => face(p, r, turn)).join('')
 }
 
 export interface BoxNotes {
@@ -349,12 +373,18 @@ function picture(href: string, r: BoxRect, cardW: number, cardH: number): string
  * Un'immagine su un lato, girata di `turn` gradi attorno al centro del lato: intera con un
  * margine, oppure a riempire il lato
  */
-export function face(pic: BoxPicture, r: BoxRect, turn: number): string {
+export function face(pic: BoxPicture, whole: BoxRect, base: number): string {
+  const turn = base + (pic.turn ?? 0)
+  const r =
+    pic.from !== undefined || pic.to !== undefined
+      ? slice(whole, turn, pic.from ?? 0, pic.to ?? 1)
+      : whole
   const cx = r2(r.x + r.w / 2)
   const cy = r2(r.y + r.h / 2)
   // il riquadro visto da chi legge l'immagine dritta
-  const along = turn % 180 === 0 ? r.w : r.h
-  const across = turn % 180 === 0 ? r.h : r.w
+  const flat = Math.abs(turn) % 180 === 0
+  const along = flat ? r.w : r.h
+  const across = flat ? r.h : r.w
   const pad = pic.cover ? 0 : Math.min(3, across * 0.12)
   const k = pic.cover
     ? Math.max(along / pic.w, across / pic.h)
@@ -433,7 +463,7 @@ export function tuckBoxSvg(
   const f = art.faces ?? {}
   const put = (p: BoxPanel, fallback: string): void => {
     if (!shown(p)) return
-    parts.push(f[p] ? face(f[p]!, panels[p], TURN[p]) : fallback)
+    parts.push(f[p] ? faces(f[p]!, panels[p], TURN[p]) : fallback)
   }
   put(
     'front',
