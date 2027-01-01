@@ -51,10 +51,16 @@ export function nameFromFile(path: string): string {
 export interface SliceGrid {
   cols: number
   rows: number
-  /** Bordo intorno alla griglia, in percentuale del lato dell'immagine */
-  margin: number
-  /** Spazio fra una carta e l'altra, in percentuale del lato dell'immagine */
-  gap: number
+  /** La larghezza vera del foglio in millimetri: dice quanti punti fa un millimetro */
+  sheetW: number
+  /** I margini intorno alla griglia, in millimetri, uno per lato */
+  top: number
+  right: number
+  bottom: number
+  left: number
+  /** Lo spazio fra le colonne e fra le righe, in millimetri */
+  gapX: number
+  gapY: number
 }
 
 export interface PixelRect {
@@ -64,24 +70,27 @@ export interface PixelRect {
   h: number
 }
 
+/** La larghezza di un foglio in millimetri se i suoi punti sono a 300 per pollice */
+export const sheetWidthAt300 = (pixels: number): number =>
+  Math.round((pixels / 300) * 25.4 * 10) / 10
+
 /** I riquadri delle carte di un foglio, riga per riga, in pixel interi */
 export function sliceRects(width: number, height: number, grid: SliceGrid): PixelRect[] {
   const cols = Math.max(1, Math.round(grid.cols))
   const rows = Math.max(1, Math.round(grid.rows))
-  const pct = (v: number): number => Math.min(40, Math.max(0, v || 0)) / 100
-  const mx = width * pct(grid.margin)
-  const my = height * pct(grid.margin)
-  const gx = width * pct(grid.gap)
-  const gy = height * pct(grid.gap)
-  const w = (width - 2 * mx - (cols - 1) * gx) / cols
-  const h = (height - 2 * my - (rows - 1) * gy) / rows
+  if (!(grid.sheetW > 0)) return []
+  // punti per millimetro: la stessa misura vale in larghezza e in altezza
+  const k = width / grid.sheetW
+  const mm = (v: number): number => Math.max(0, v || 0) * k
+  const w = (width - mm(grid.left) - mm(grid.right) - (cols - 1) * mm(grid.gapX)) / cols
+  const h = (height - mm(grid.top) - mm(grid.bottom) - (rows - 1) * mm(grid.gapY)) / rows
   if (w < 1 || h < 1) return []
   const out: PixelRect[] = []
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++)
       out.push({
-        x: Math.round(mx + c * (w + gx)),
-        y: Math.round(my + r * (h + gy)),
+        x: Math.round(mm(grid.left) + c * (w + mm(grid.gapX))),
+        y: Math.round(mm(grid.top) + r * (h + mm(grid.gapY))),
         w: Math.round(w),
         h: Math.round(h)
       })

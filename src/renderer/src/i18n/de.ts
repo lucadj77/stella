@@ -8379,5 +8379,21 @@ export const de: Record<MessageKey, string> = {
   'tuck.bg.remove': 'Entfernen',
   'tuck.bg.over': 'Es reicht über',
   'tuck.bg.all': 'Das ganze Teil samt Laschen',
-  'tuck.bg.sides': 'Die Seiten, die ich wähle'
+  'tuck.bg.sides': 'Die Seiten, die ich wähle',
+  'proto.sheetW': 'Breite des Bogens (mm)',
+  'proto.sheetWHint':
+    'Die wirkliche Breite jedes Bogens: sie sagt, wie viele Punkte ein Millimeter hat. Leer = die Breite seiner Punkte bei 300 pro Zoll, richtig für die Seiten einer PDF.',
+  'proto.margins': 'Ränder (mm)',
+  'proto.marginsHint': 'Der leere Rand um die Karten, einer für jede Kante des Bogens',
+  'proto.edge.top': 'Oben',
+  'proto.edge.right': 'Rechts',
+  'proto.edge.bottom': 'Unten',
+  'proto.edge.left': 'Links',
+  'proto.gaps': 'Abstand zwischen den Karten (mm)',
+  'proto.gapsHint':
+    'Leerer Abstand zwischen einer Karte und der nächsten, zwischen Spalten und zwischen Zeilen',
+  'proto.gapX': 'Spalten',
+  'proto.gapY': 'Zeilen',
+  'proto.zoom.in': 'Vergrößern (auch ⌘ oder Strg mit dem Mausrad)',
+  'proto.zoom.out': 'Verkleinern'
 }

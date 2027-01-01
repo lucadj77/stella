@@ -9,6 +9,7 @@ import {
   nameFromFile,
   prototypeSheet,
   prototypeTemplate,
+  sheetWidthAt300,
   sliceRects,
   type SliceGrid
 } from '../../../shared/model/imagePrototype'
@@ -79,8 +80,11 @@ export default function ImagePrototypeDialog({
   const [mode, setMode] = useState<'cards' | 'sheets'>('cards')
   const [cols, setCols] = useState('3')
   const [rows, setRows] = useState('3')
-  const [margin, setMargin] = useState('0')
-  const [gap, setGap] = useState('0')
+  const [sheetW, setSheetW] = useState('')
+  const [edges, setEdges] = useState({ top: '0', right: '0', bottom: '0', left: '0' })
+  const [gapX, setGapX] = useState('0')
+  const [gapY, setGapY] = useState('0')
+  const [zoom, setZoom] = useState(1)
   const [skipBlank, setSkipBlank] = useState(true)
   const [lastIsBack, setLastIsBack] = useState(false)
   const [width, setWidth] = useState('63.5')
@@ -100,8 +104,14 @@ export default function ImagePrototypeDialog({
   const grid: SliceGrid = {
     cols: Math.max(1, Math.round(num(cols, 1))),
     rows: Math.max(1, Math.round(num(rows, 1))),
-    margin: num(margin, 0),
-    gap: num(gap, 0)
+    // vuota, la larghezza del foglio è quella dei suoi punti a 300 per pollice
+    sheetW: num(sheetW, 0) || (first ? sheetWidthAt300(first.w) : 0),
+    top: num(edges.top, 0),
+    right: num(edges.right, 0),
+    bottom: num(edges.bottom, 0),
+    left: num(edges.left, 0),
+    gapX: num(gapX, 0),
+    gapY: num(gapY, 0)
   }
   const back =
     mode === 'cards' && lastIsBack && images.length > 1 ? images[images.length - 1] : undefined
@@ -116,7 +126,8 @@ export default function ImagePrototypeDialog({
       try {
         const bitmap = await bitmapOf(firstPath)
         const canvas = document.createElement('canvas')
-        const k = Math.min(1, 520 / Math.max(bitmap.width, bitmap.height))
+        // abbastanza punti da ingrandire l'anteprima e vedere dove cadono i tagli
+        const k = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height))
         canvas.width = Math.max(1, Math.round(bitmap.width * k))
         canvas.height = Math.max(1, Math.round(bitmap.height * k))
         canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
@@ -125,7 +136,7 @@ export default function ImagePrototypeDialog({
             path: firstPath,
             w: bitmap.width,
             h: bitmap.height,
-            url: canvas.toDataURL('image/png')
+            url: canvas.toDataURL('image/jpeg', 0.85)
           })
         bitmap.close()
       } catch (e) {
@@ -363,25 +374,60 @@ export default function ImagePrototypeDialog({
                     />
                   </label>
                 </span>
+                <label title={t('proto.sheetWHint')}>
+                  {t('proto.sheetW')}
+                  <input
+                    type="number"
+                    min={10}
+                    step={0.5}
+                    value={sheetW}
+                    placeholder={first ? String(sheetWidthAt300(first.w)) : ''}
+                    data-proto="sheetW"
+                    onChange={(e) => setSheetW(e.target.value)}
+                  />
+                </label>
+                <span className="proto-label" title={t('proto.marginsHint')}>
+                  {t('proto.margins')}
+                </span>
+                <span className="proto-inline proto-edges">
+                  {(['top', 'right', 'bottom', 'left'] as const).map((edge) => (
+                    <label key={edge}>
+                      {t(`proto.edge.${edge}`)}
+                      <input
+                        type="number"
+                        min={0}
+                        step={0.5}
+                        value={edges[edge]}
+                        data-proto={`margin-${edge}`}
+                        onChange={(e) => setEdges((m) => ({ ...m, [edge]: e.target.value }))}
+                      />
+                    </label>
+                  ))}
+                </span>
+                <span className="proto-label" title={t('proto.gapsHint')}>
+                  {t('proto.gaps')}
+                </span>
                 <span className="proto-inline">
-                  <label title={t('proto.marginHint')}>
-                    {t('proto.margin')}
+                  <label>
+                    {t('proto.gapX')}
                     <input
                       type="number"
                       min={0}
                       step={0.5}
-                      value={margin}
-                      onChange={(e) => setMargin(e.target.value)}
+                      value={gapX}
+                      data-proto="gapX"
+                      onChange={(e) => setGapX(e.target.value)}
                     />
                   </label>
-                  <label title={t('proto.gapHint')}>
-                    {t('proto.gap')}
+                  <label>
+                    {t('proto.gapY')}
                     <input
                       type="number"
                       min={0}
                       step={0.5}
-                      value={gap}
-                      onChange={(e) => setGap(e.target.value)}
+                      value={gapY}
+                      data-proto="gapY"
+                      onChange={(e) => setGapY(e.target.value)}
                     />
                   </label>
                 </span>
@@ -419,20 +465,61 @@ export default function ImagePrototypeDialog({
           </div>
           <div className="proto-main">
             {shown ? (
-              <div className="proto-preview" style={{ aspectRatio: `${shown.w} / ${shown.h}` }}>
-                <img src={shown.url} alt="" />
-                {cells.map((r, i) => (
-                  <span
-                    key={i}
-                    className="proto-cell"
-                    style={{
-                      left: `${(r.x / shown.w) * 100}%`,
-                      top: `${(r.y / shown.h) * 100}%`,
-                      width: `${(r.w / shown.w) * 100}%`,
-                      height: `${(r.h / shown.h) * 100}%`
-                    }}
-                  />
-                ))}
+              <div className="proto-zoom-bar">
+                <button
+                  type="button"
+                  title={t('proto.zoom.out')}
+                  data-proto="zoom-out"
+                  disabled={zoom <= 1}
+                  onClick={() => setZoom((z) => Math.max(1, z / 1.5))}
+                >
+                  −
+                </button>
+                <button type="button" data-proto="zoom-fit" onClick={() => setZoom(1)}>
+                  {Math.round(zoom * 100)}%
+                </button>
+                <button
+                  type="button"
+                  title={t('proto.zoom.in')}
+                  data-proto="zoom-in"
+                  disabled={zoom >= 8}
+                  onClick={() => setZoom((z) => Math.min(8, z * 1.5))}
+                >
+                  +
+                </button>
+              </div>
+            ) : null}
+            {shown ? (
+              <div
+                className="proto-scroll"
+                data-proto="scroll"
+                onWheel={(e) => {
+                  // con ⌘ o Ctrl la rotella ingrandisce, come nelle altre anteprime
+                  if (!e.ctrlKey && !e.metaKey) return
+                  setZoom((z) => Math.min(8, Math.max(1, z * (e.deltaY < 0 ? 1.2 : 1 / 1.2))))
+                }}
+              >
+                <div
+                  className="proto-preview"
+                  style={{
+                    aspectRatio: `${shown.w} / ${shown.h}`,
+                    height: `${zoom * 100}%`
+                  }}
+                >
+                  <img src={shown.url} alt="" draggable={false} />
+                  {cells.map((r, i) => (
+                    <span
+                      key={i}
+                      className="proto-cell"
+                      style={{
+                        left: `${(r.x / shown.w) * 100}%`,
+                        top: `${(r.y / shown.h) * 100}%`,
+                        width: `${(r.w / shown.w) * 100}%`,
+                        height: `${(r.h / shown.h) * 100}%`
+                      }}
+                    />
+                  ))}
+                </div>
               </div>
             ) : (
               <p className="muted">{sources.length ? t('proto.loading') : t('proto.empty')}</p>

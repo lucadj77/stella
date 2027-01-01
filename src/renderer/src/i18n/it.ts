@@ -8271,5 +8271,20 @@ export const it: Record<MessageKey, string> = {
   'tuck.bg.remove': 'Togli',
   'tuck.bg.over': 'Si estende su',
   'tuck.bg.all': 'Tutto il pezzo, linguette comprese',
-  'tuck.bg.sides': 'I lati che scelgo'
+  'tuck.bg.sides': 'I lati che scelgo',
+  'proto.sheetW': 'Larghezza del foglio (mm)',
+  'proto.sheetWHint':
+    'La larghezza vera di ogni foglio: dice quanti punti fa un millimetro. Vuoto = la larghezza dei suoi punti a 300 per pollice, giusta per le pagine di un PDF.',
+  'proto.margins': 'Margini (mm)',
+  'proto.marginsHint': 'Il bordo vuoto intorno alle carte, uno per ogni lato del foglio',
+  'proto.edge.top': 'Sopra',
+  'proto.edge.right': 'Destra',
+  'proto.edge.bottom': 'Sotto',
+  'proto.edge.left': 'Sinistra',
+  'proto.gaps': 'Spazio fra le carte (mm)',
+  'proto.gapsHint': 'Spazio vuoto fra una carta e la successiva, fra le colonne e fra le righe',
+  'proto.gapX': 'Colonne',
+  'proto.gapY': 'Righe',
+  'proto.zoom.in': 'Ingrandisci (anche ⌘ o Ctrl con la rotella)',
+  'proto.zoom.out': 'Rimpicciolisci'
 }

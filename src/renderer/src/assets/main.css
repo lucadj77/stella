@@ -19945,7 +19945,7 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 
 /* Un componente da immagini già pronte */
 .proto-dialog {
-  width: min(860px, 90vw);
+  width: min(1280px, 94vw);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -20000,12 +20000,35 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   align-items: center;
   gap: 8px;
 }
-.proto-preview {
-  position: relative;
-  max-width: 100%;
-  height: min(46vh, 420px);
+/* l'anteprima scorre dentro il suo riquadro quando è ingrandita */
+.proto-scroll {
+  width: 100%;
+  height: min(calc(100vh - 330px), 640px);
+  overflow: auto;
   border: 1px solid var(--border);
   background: #e9e9ec;
+  text-align: center;
+}
+.proto-preview {
+  position: relative;
+  display: block;
+  margin: 0 auto;
+  max-width: none;
+}
+.proto-zoom-bar {
+  display: flex;
+  gap: 4px;
+  align-self: flex-end;
+}
+.proto-zoom-bar button {
+  min-width: 34px;
+}
+.proto-label {
+  font-size: 13px;
+}
+.proto-edges label {
+  flex: 1 1 22%;
+  min-width: 0;
 }
 .proto-preview img {
   display: block;
@@ -20015,7 +20038,8 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .proto-cell {
   position: absolute;
   box-sizing: border-box;
-  border: 2px solid #e8590c;
+  border: 1.5px solid #e8590c;
+  background: rgba(232, 89, 12, 0.06);
 }
 .proto-summary {
   margin: 0;

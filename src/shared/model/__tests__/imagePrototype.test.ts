@@ -8,6 +8,7 @@ import {
   nameFromFile,
   prototypeSheet,
   prototypeTemplate,
+  sheetWidthAt300,
   sliceRects
 } from '../imagePrototype'
 import type { ImageLayer } from '../template'
@@ -31,15 +32,29 @@ describe('imagePrototype', () => {
   it('names a card from its file', () => {
     expect(nameFromFile('images/deck/golden-jellyfish_2.png')).toBe('golden jellyfish 2')
   })
-  it('cuts a sheet in equal cards, with margin and gap', () => {
-    const plain = sliceRects(900, 600, { cols: 3, rows: 2, margin: 0, gap: 0 })
+  it('cuts a sheet in equal cards, with a margin in millimetres for each edge', () => {
+    const none = { top: 0, right: 0, bottom: 0, left: 0, gapX: 0, gapY: 0 }
+    const plain = sliceRects(900, 600, { cols: 3, rows: 2, sheetW: 90, ...none })
     expect(plain).toHaveLength(6)
     expect(plain[0]).toEqual({ x: 0, y: 0, w: 300, h: 300 })
     expect(plain[4]).toEqual({ x: 300, y: 300, w: 300, h: 300 })
-    const spaced = sliceRects(1000, 1000, { cols: 2, rows: 2, margin: 10, gap: 10 })
-    expect(spaced[0]).toEqual({ x: 100, y: 100, w: 350, h: 350 })
-    expect(spaced[3]).toEqual({ x: 550, y: 550, w: 350, h: 350 })
-    expect(sliceRects(10, 10, { cols: 40, rows: 1, margin: 0, gap: 0 })).toEqual([])
+    // 1000 punti per 100 mm: dieci punti al millimetro
+    const spaced = sliceRects(1000, 1000, {
+      cols: 2,
+      rows: 2,
+      sheetW: 100,
+      top: 5,
+      right: 10,
+      bottom: 15,
+      left: 20,
+      gapX: 10,
+      gapY: 20
+    })
+    expect(spaced[0]).toEqual({ x: 200, y: 50, w: 300, h: 300 })
+    expect(spaced[3]).toEqual({ x: 600, y: 550, w: 300, h: 300 })
+    expect(sliceRects(10, 10, { cols: 40, rows: 1, sheetW: 10, ...none })).toEqual([])
+    expect(sliceRects(900, 600, { cols: 3, rows: 2, sheetW: 0, ...none })).toEqual([])
+    expect(sheetWidthAt300(2480)).toBe(210)
   })
   it('tells an empty cell from a drawn one', () => {
     const white = new Uint8Array(400).fill(255)

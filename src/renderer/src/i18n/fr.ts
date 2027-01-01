@@ -8383,5 +8383,21 @@ export const fr: Record<MessageKey, string> = {
   'tuck.bg.remove': 'Retirer',
   'tuck.bg.over': 'Elle s’étend sur',
   'tuck.bg.all': 'Toute la pièce, languettes comprises',
-  'tuck.bg.sides': 'Les côtés que je choisis'
+  'tuck.bg.sides': 'Les côtés que je choisis',
+  'proto.sheetW': 'Largeur de la feuille (mm)',
+  'proto.sheetWHint':
+    'La largeur réelle de chaque feuille : elle dit combien de points font un millimètre. Vide = la largeur de ses points à 300 par pouce, correcte pour les pages d’un PDF.',
+  'proto.margins': 'Marges (mm)',
+  'proto.marginsHint': 'Le bord vide autour des cartes, un pour chaque côté de la feuille',
+  'proto.edge.top': 'Haut',
+  'proto.edge.right': 'Droite',
+  'proto.edge.bottom': 'Bas',
+  'proto.edge.left': 'Gauche',
+  'proto.gaps': 'Espace entre les cartes (mm)',
+  'proto.gapsHint':
+    'Espace vide entre une carte et la suivante, entre les colonnes et entre les lignes',
+  'proto.gapX': 'Colonnes',
+  'proto.gapY': 'Lignes',
+  'proto.zoom.in': 'Agrandir (aussi ⌘ ou Ctrl avec la molette)',
+  'proto.zoom.out': 'Réduire'
 }

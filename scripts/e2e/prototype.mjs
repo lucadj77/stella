@@ -99,6 +99,44 @@ await run(
       await until(async () => (await dialog.locator('.proto-cell').count()) === 4),
       'the preview shows the four cells'
     )
+    // margini in millimetri, uno per lato: la casella in alto a sinistra si sposta e si stringe
+    const cell = () =>
+      dialog.evaluate((d) => {
+        const c = d.querySelector('.proto-cell').style
+        return [c.left, c.top, c.width, c.height].map((v) => Math.round(parseFloat(v) * 10) / 10)
+      })
+    const before = await cell()
+    await dialog.locator('[data-proto=sheetW]').fill('100')
+    await dialog.locator('[data-proto=margin-left]').fill('10')
+    await dialog.locator('[data-proto=margin-top]').fill('5')
+    await dialog.locator('[data-proto=gapX]').fill('10')
+    let after = before
+    check(
+      await until(async () => (after = await cell())[0] === 10),
+      'a left margin of 10 mm on a sheet 100 mm wide moves the cells by 10%: ' + after.join(' ')
+    )
+    check(after[2] === 40, 'and the cells are narrower by margin and space: ' + after[2])
+    check(after[1] > 0 && after[1] !== after[0], 'the top margin is its own: ' + after[1])
+    const box = () => dialog.locator('.proto-preview').boundingBox()
+    const small = await box()
+    await dialog.locator('[data-proto=zoom-in]').click()
+    await dialog.locator('[data-proto=zoom-in]').click()
+    const big = await box()
+    check(
+      big.height > small.height * 2,
+      'the preview zooms in: ' + Math.round((big.height / small.height) * 100) + '%'
+    )
+    check(
+      await dialog
+        .locator('[data-proto=scroll]')
+        .evaluate((e) => e.scrollHeight > e.clientHeight + 5),
+      'and scrolls inside its frame'
+    )
+    await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'prototype-zoom.png') })
+    await dialog.locator('[data-proto=zoom-fit]').click()
+    for (const f of ['margin-left', 'margin-top', 'gapX'])
+      await dialog.locator(`[data-proto=${f}]`).fill('0')
+    await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'prototype-sheet.png') })
     await dialog.locator('[data-proto=create]').click()
     check(await until(async () => !(await dialog.isVisible()), 30000), 'the window closes')
     // le carte mostrano i ritagli: il progetto deve conoscere le immagini appena scritte

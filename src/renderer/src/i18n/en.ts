@@ -8176,7 +8176,22 @@ export const en = {
   'tuck.bg.remove': 'Remove',
   'tuck.bg.over': 'It extends over',
   'tuck.bg.all': 'The whole piece, flaps included',
-  'tuck.bg.sides': 'The sides I choose'
+  'tuck.bg.sides': 'The sides I choose',
+  'proto.sheetW': 'Width of the sheet (mm)',
+  'proto.sheetWHint':
+    'The real width of each sheet: it tells how many dots make a millimetre. Empty = the width of its dots at 300 per inch, right for the pages of a PDF.',
+  'proto.margins': 'Margins (mm)',
+  'proto.marginsHint': 'The empty border around the cards, one for each edge of the sheet',
+  'proto.edge.top': 'Top',
+  'proto.edge.right': 'Right',
+  'proto.edge.bottom': 'Bottom',
+  'proto.edge.left': 'Left',
+  'proto.gaps': 'Space between the cards (mm)',
+  'proto.gapsHint': 'Empty space between one card and the next, between columns and between rows',
+  'proto.gapX': 'Columns',
+  'proto.gapY': 'Rows',
+  'proto.zoom.in': 'Zoom in (also ⌘ or Ctrl with the wheel)',
+  'proto.zoom.out': 'Zoom out'
 }
 
 export type MessageKey = keyof typeof en
