@@ -8065,12 +8065,12 @@ export const es: Record<MessageKey, string> = {
   'lexicon.count': '{n} {n:cosa|cosas} que mirar',
   'tuck.menu': 'Caja para el mazo…',
   'tuck.menuHint':
-    'Un estuche a la medida de las cartas de un set, para imprimir, cortar, doblar y pegar',
+    'Una caja con solapa a la medida de las cartas de uno o más sets, para imprimir, cortar, plegar y pegar',
   'tuck.title': 'Caja para el mazo',
   'tuck.noSets': 'No hay ningún set con componentes para meter en una caja.',
-  'tuck.set': 'Cartas de',
+  'tuck.set': 'Sets en la caja',
   'tuck.count': 'Cuántas cartas',
-  'tuck.countHint': 'Vacío = todas las cartas del set, con sus copias',
+  'tuck.countHint': 'Vacío = todas las cartas de los sets elegidos, con sus copias',
   'tuck.thick': 'Grosor de una carta (mm)',
   'tuck.thickHint':
     'Mide una pila de diez cartas y divide entre diez: unos 0,3 mm la cartulina, unos 0,6 con fundas',
@@ -8080,8 +8080,6 @@ export const es: Record<MessageKey, string> = {
   'tuck.slackHint': 'Añadida a ancho, alto y fondo, para que las cartas entren y salgan bien',
   'tuck.front': 'En el frente',
   'tuck.back': 'En el dorso',
-  'tuck.face.card': 'La primera carta',
-  'tuck.face.back': 'El reverso de las cartas',
   'tuck.face.none': 'Nada',
   'tuck.face.title': 'Solo el título',
   'tuck.titleText': 'Título',
@@ -8096,7 +8094,8 @@ export const es: Record<MessageKey, string> = {
   'tuck.foldsHint': 'Líneas discontinuas donde se dobla la cartulina: quedan visibles en la caja',
   'tuck.size': 'Interior: {w} × {h} × {d} mm',
   'tuck.flat': 'extendida: {w} × {h} mm',
-  'tuck.tooLarge': 'La caja no cabe en esta hoja: elige una más grande, o «Del tamaño de la caja».',
+  'tuck.tooLarge':
+    'Ni en dos piezas cabe la caja en esta hoja. Elige una hoja mayor, o «Tan grande como la caja».',
   'tuck.how':
     'Imprime al 100 %, sin «ajustar a la página», en cartulina. Corta por la línea continua, dobla por las discontinuas, pega la solapa larga por dentro del lado opuesto.',
   'tuck.save': 'Guardar el PDF',
@@ -8184,5 +8183,32 @@ export const es: Record<MessageKey, string> = {
     'La biblioteca ya tiene una pieza llamada «{name}»: al enviarla la sustituyes. Las plantillas que ya la tomaron no cambian.',
   'pieces.sentHow':
     'Para usarla: en cualquier plantilla, en este proyecto o en otro que use la carpeta {folder}, abre las herramientas adicionales con › y pulsa De la biblioteca, luego Insertar. Un proyecto usa la carpeta si aparece en Gestionar el proyecto › Imágenes › Carpetas compartidas.',
-  'pieces.close': 'Cerrar'
+  'pieces.close': 'Cerrar',
+  'tuck.face.component': 'Un componente…',
+  'tuck.face.image': 'Una imagen…',
+  'tuck.face.set': 'De qué set, también un documento con páginas',
+  'tuck.face.row': 'Qué componente',
+  'tuck.face.sideFront': 'Su frente',
+  'tuck.face.sideBack': 'Su dorso',
+  'tuck.face.change': 'Cambiar…',
+  'tuck.fill': 'Llenar todo el lado',
+  'tuck.fillHint':
+    'La imagen cubre el lado y lo que sobra se corta; sin esto, queda entera con un margen',
+  'tuck.titleHint':
+    'En los costados y en la tapa; también en el frente cuando solo muestra el título. Estilos e iconos valen como en cualquier texto',
+  'tuck.font': 'Fuente',
+  'tuck.font.default': 'Fuente predeterminada',
+  'tuck.textSize.auto': 'auto',
+  'tuck.textSizeHint': 'Tamaño en puntos; vacío = el mayor que cabe en el lado',
+  'tuck.bold': 'Negrita',
+  'tuck.italic': 'Cursiva',
+  'tuck.mixed': 'Los sets tienen medidas distintas: la caja se hace para el mayor, {w} × {h} mm',
+  'tuck.pickSet': 'Elige al menos un set.',
+  'tuck.split': 'La caja no cabe en una hoja: se imprime en dos piezas, en {n} {n:hoja|hojas}.',
+  'tuck.howSplit':
+    'Corta las dos piezas por la línea continua. Pega la solapa A de la primera pieza detrás del borde izquierdo de la segunda, donde está escrito: el pliegue de la caja cae justo en la unión. Luego pliega por las líneas de puntos y pega la solapa estrecha detrás del costado opuesto.',
+  'tuck.mark.glue': 'cola',
+  'tuck.mark.glueEdge': 'la solapa con cola va detrás de este costado',
+  'tuck.mark.join': 'A · cola',
+  'tuck.mark.joinEdge': 'la solapa A va detrás de este borde'
 }

@@ -1276,11 +1276,13 @@ Then arrange by hand: drag a piece to move it; click it and use the buttons unde
 
 ### 11.10 Deck box
 
-**Export ▾ › Deck box…** draws a tuck box sized on the cards of a set and saves it as a PDF at real size in the `export` folder. Stella takes the size of the card from the template and the depth from the number of cards (all the cards of the set with their copies, unless you write another number) times the **thickness of one card**: about 0.3 mm for card stock, about 0.6 with sleeves; to be precise, measure a pile of ten cards and divide by ten. **Extra room** is added to every measure so the cards go in and out easily.
+**Export ▾ › Deck box…** draws a tuck box sized on the cards of one or more sets and saves it as a PDF at real size in the `export` folder. Stella takes the size of the card from the template and the depth from the number of cards (all the cards of the sets you tick with their copies, unless you write another number) times the **thickness of one card**: about 0.3 mm for card stock, about 0.6 with sleeves; to be precise, measure a pile of ten cards and divide by ten. **Extra room** is added to every measure so the cards go in and out easily. With several sets of different sizes the box is made for the largest card.
 
-On the front and on the back you choose the first card of the set, the back of the cards or nothing; the title goes on the two sides and on the lid, a short text on the bottom. **Sheet** is A4, Letter, A3 or as large as the box: if the box does not fit on the sheet, the window says so and the PDF is not saved until you choose a larger one.
+On the front and on the back you choose **A component…** (any component of any set, also a page of an advanced document such as the cover of the rules, with its front or its back), **An image…** of the project, only the title or nothing. **Fill the whole side** makes the picture cover the side, cutting what sticks out; without it the picture stays whole, with a margin. The title goes on the two sides and on the lid, a short text on the bottom: under each of the two you choose the font (those of the project), the size in points (empty = as large as the side allows), bold and italic, and in the text styles and icons work as in any text of Stella.
 
-Print at 100%, without "fit to page", on card stock. Cut along the solid line, fold along the dashed ones, glue the long flap inside the opposite side. Without **Draw the fold lines** the dashed lines are not printed.
+**Sheet** is A4, Letter, A3 or as large as the box. If the box does not fit on one sheet, Stella prints it in two pieces: the first (glue flap, back, one side) ends with a hatched tab marked **A**, to glue behind the left edge of the second (front, other side), where a note says so; the fold of the box falls on the joint. The preview shows the sheets as they will come out of the printer. Only if not even one piece fits does the window ask for a larger sheet.
+
+Print at 100%, without "fit to page", on card stock. Cut along the solid line, fold along the dashed ones, glue the long flap, hatched and marked "glue", behind the opposite side, where the note beside it says. Without **Draw the fold lines** the dashed lines are not printed.
 
 ## 12. Documents
 

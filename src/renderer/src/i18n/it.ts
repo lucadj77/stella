@@ -8026,12 +8026,12 @@ export const it: Record<MessageKey, string> = {
   'lexicon.count': '{n} {n:cosa|cose} da guardare',
   'tuck.menu': 'Scatola per il mazzo…',
   'tuck.menuHint':
-    'Una scatola a misura delle carte di un set, da stampare, tagliare, piegare e incollare',
+    'Una scatola a incastro sulla misura delle carte di uno o più set, da stampare, tagliare, piegare e incollare',
   'tuck.title': 'Scatola per il mazzo',
   'tuck.noSets': 'Non c’è nessun set con componenti da mettere in una scatola.',
-  'tuck.set': 'Carte di',
+  'tuck.set': 'Set nella scatola',
   'tuck.count': 'Quante carte',
-  'tuck.countHint': 'Vuoto = tutte le carte del set, con le loro copie',
+  'tuck.countHint': 'Vuoto = tutte le carte dei set scelti, con le loro copie',
   'tuck.thick': 'Spessore di una carta (mm)',
   'tuck.thickHint':
     'Misura una pila di dieci carte e dividi per dieci: circa 0,3 mm il cartoncino, circa 0,6 con le bustine',
@@ -8042,8 +8042,6 @@ export const it: Record<MessageKey, string> = {
     'Aggiunto a larghezza, altezza e profondità, perché le carte entrino ed escano bene',
   'tuck.front': 'Sul davanti',
   'tuck.back': 'Sul dietro',
-  'tuck.face.card': 'La prima carta',
-  'tuck.face.back': 'Il retro delle carte',
   'tuck.face.none': 'Niente',
   'tuck.face.title': 'Solo il titolo',
   'tuck.titleText': 'Titolo',
@@ -8060,7 +8058,7 @@ export const it: Record<MessageKey, string> = {
   'tuck.size': 'Dentro: {w} × {h} × {d} mm',
   'tuck.flat': 'stesa: {w} × {h} mm',
   'tuck.tooLarge':
-    'La scatola non entra in questo foglio: scegline uno più grande, oppure «Grande quanto la scatola».',
+    'Nemmeno in due pezzi la scatola entra in questo foglio. Scegli un foglio più grande, oppure «Grande quanto la scatola».',
   'tuck.how':
     'Stampa al 100%, senza «adatta alla pagina», su cartoncino. Taglia lungo la linea continua, piega lungo quelle tratteggiate, incolla la linguetta lunga dentro il lato opposto.',
   'tuck.save': 'Salva il PDF',
@@ -8146,5 +8144,33 @@ export const it: Record<MessageKey, string> = {
     'La libreria ha già un pezzo che si chiama «{name}»: mandandolo lo sostituisci. I template che l’hanno già preso non cambiano.',
   'pieces.sentHow':
     'Per usarlo: in un template qualsiasi, in questo progetto o in un altro che usa la cartella {folder}, apri gli strumenti in più con › e premi Dalla libreria, poi Inserisci. Un progetto usa la cartella se è elencata in Gestisci il progetto › Immagini › Cartelle condivise.',
-  'pieces.close': 'Chiudi'
+  'pieces.close': 'Chiudi',
+  'tuck.face.component': 'Un componente…',
+  'tuck.face.image': "Un'immagine…",
+  'tuck.face.set': 'Da quale set, anche un documento a pagine',
+  'tuck.face.row': 'Quale componente',
+  'tuck.face.sideFront': 'Il suo fronte',
+  'tuck.face.sideBack': 'Il suo retro',
+  'tuck.face.change': 'Cambia…',
+  'tuck.fill': 'Riempi tutto il lato',
+  'tuck.fillHint':
+    "L'immagine copre il lato e quello che avanza viene tagliato; senza, resta intera con un margine",
+  'tuck.titleHint':
+    'Sui fianchi e sul coperchio; anche sul davanti quando mostra solo il titolo. Stili e icone valgono come in ogni testo',
+  'tuck.font': 'Carattere',
+  'tuck.font.default': 'Carattere predefinito',
+  'tuck.textSize.auto': 'auto',
+  'tuck.textSizeHint': 'Corpo in punti; vuoto = il più grande che entra nel lato',
+  'tuck.bold': 'Grassetto',
+  'tuck.italic': 'Corsivo',
+  'tuck.mixed': 'I set hanno misure diverse: la scatola è fatta per il più grande, {w} × {h} mm',
+  'tuck.pickSet': 'Scegli almeno un set.',
+  'tuck.split':
+    'La scatola non entra in un foglio: viene stampata in due pezzi, su {n} {n:foglio|fogli}.',
+  'tuck.howSplit':
+    'Taglia i due pezzi lungo la linea continua. Incolla la linguetta A del primo pezzo dietro il bordo sinistro del secondo, dove è scritto: la piega della scatola cade proprio sulla giunta. Poi piega lungo le linee tratteggiate e incolla la linguetta stretta dietro il fianco opposto.',
+  'tuck.mark.glue': 'colla',
+  'tuck.mark.glueEdge': 'la linguetta con la colla va dietro questo fianco',
+  'tuck.mark.join': 'A · colla',
+  'tuck.mark.joinEdge': 'la linguetta A va dietro questo bordo'
 }

@@ -8131,12 +8131,12 @@ export const de: Record<MessageKey, string> = {
   'lexicon.count': '{n} {n:Stelle|Stellen} zum Ansehen',
   'tuck.menu': 'Schachtel für den Stapel…',
   'tuck.menuHint':
-    'Eine Faltschachtel nach Maß der Karten eines Sets: drucken, schneiden, falten, kleben',
+    'Eine Stülpschachtel nach Maß der Karten eines oder mehrerer Sets, zum Drucken, Schneiden, Falten und Kleben',
   'tuck.title': 'Schachtel für den Stapel',
   'tuck.noSets': 'Es gibt kein Set mit Komponenten für eine Schachtel.',
-  'tuck.set': 'Karten von',
+  'tuck.set': 'Sets in der Schachtel',
   'tuck.count': 'Wie viele Karten',
-  'tuck.countHint': 'Leer = alle Karten des Sets, mit ihren Kopien',
+  'tuck.countHint': 'Leer = alle Karten der gewählten Sets, mit ihren Kopien',
   'tuck.thick': 'Dicke einer Karte (mm)',
   'tuck.thickHint':
     'Einen Stapel von zehn Karten messen und durch zehn teilen: etwa 0,3 mm für Karton, etwa 0,6 mit Hüllen',
@@ -8147,8 +8147,6 @@ export const de: Record<MessageKey, string> = {
     'Zu Breite, Höhe und Tiefe addiert, damit die Karten leicht hinein- und herausgehen',
   'tuck.front': 'Auf der Vorderseite',
   'tuck.back': 'Auf der Rückseite',
-  'tuck.face.card': 'Die erste Karte',
-  'tuck.face.back': 'Die Kartenrückseite',
   'tuck.face.none': 'Nichts',
   'tuck.face.title': 'Nur der Titel',
   'tuck.titleText': 'Titel',
@@ -8164,7 +8162,7 @@ export const de: Record<MessageKey, string> = {
   'tuck.size': 'Innen: {w} × {h} × {d} mm',
   'tuck.flat': 'flach: {w} × {h} mm',
   'tuck.tooLarge':
-    'Die Schachtel passt nicht auf dieses Blatt: ein größeres wählen oder „So groß wie die Schachtel“.',
+    'Auch in zwei Teilen passt die Schachtel nicht auf dieses Blatt. Wähle ein größeres Blatt oder „So groß wie die Schachtel“.',
   'tuck.how':
     'Mit 100 % drucken, ohne „an Seite anpassen“, auf Karton. Entlang der durchgezogenen Linie schneiden, an den gestrichelten falzen, die lange Lasche innen an die gegenüberliegende Seite kleben.',
   'tuck.save': 'PDF speichern',
@@ -8251,5 +8249,34 @@ export const de: Record<MessageKey, string> = {
     'Die Bibliothek hat schon ein Teil namens «{name}»: Senden ersetzt es. Vorlagen, die es schon übernommen haben, ändern sich nicht.',
   'pieces.sentHow':
     'So nutzt du es: Öffne in einer beliebigen Vorlage, in diesem oder einem anderen Projekt mit dem Ordner {folder}, die weiteren Werkzeuge mit › und drücke Aus Bibliothek, dann Einfügen. Ein Projekt nutzt den Ordner, wenn er unter Projekt verwalten › Bilder › Geteilte Ordner steht.',
-  'pieces.close': 'Schließen'
+  'pieces.close': 'Schließen',
+  'tuck.face.component': 'Eine Komponente…',
+  'tuck.face.image': 'Ein Bild…',
+  'tuck.face.set': 'Aus welchem Set, auch ein Dokument mit Seiten',
+  'tuck.face.row': 'Welche Komponente',
+  'tuck.face.sideFront': 'Ihre Vorderseite',
+  'tuck.face.sideBack': 'Ihre Rückseite',
+  'tuck.face.change': 'Ändern…',
+  'tuck.fill': 'Ganze Seite füllen',
+  'tuck.fillHint':
+    'Das Bild bedeckt die Seite, was übersteht wird abgeschnitten; sonst bleibt es ganz, mit Rand',
+  'tuck.titleHint':
+    'Auf den Seiten und dem Deckel; auch vorn, wenn dort nur der Titel steht. Stile und Symbole gelten wie in jedem Text',
+  'tuck.font': 'Schrift',
+  'tuck.font.default': 'Standardschrift',
+  'tuck.textSize.auto': 'auto',
+  'tuck.textSizeHint': 'Größe in Punkt; leer = so groß, wie die Seite erlaubt',
+  'tuck.bold': 'Fett',
+  'tuck.italic': 'Kursiv',
+  'tuck.mixed':
+    'Die Sets haben verschiedene Maße: die Schachtel ist für das größte gemacht, {w} × {h} mm',
+  'tuck.pickSet': 'Wähle mindestens ein Set.',
+  'tuck.split':
+    'Die Schachtel passt nicht auf ein Blatt: sie wird in zwei Teilen gedruckt, auf {n} {n:Blatt|Blättern}.',
+  'tuck.howSplit':
+    'Schneide die zwei Teile an der durchgezogenen Linie aus. Klebe Lasche A des ersten Teils hinter die linke Kante des zweiten, dort wo es steht: der Falz der Schachtel liegt genau auf der Naht. Dann an den gestrichelten Linien falten und die schmale Lasche hinter die gegenüberliegende Seite kleben.',
+  'tuck.mark.glue': 'Kleber',
+  'tuck.mark.glueEdge': 'die Klebelasche kommt hinter diese Seite',
+  'tuck.mark.join': 'A · Kleber',
+  'tuck.mark.joinEdge': 'Lasche A kommt hinter diese Kante'
 }

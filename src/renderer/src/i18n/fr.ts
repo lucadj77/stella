@@ -8131,12 +8131,13 @@ export const fr: Record<MessageKey, string> = {
   'lexicon.copied': 'Copié',
   'lexicon.count': '{n} {n:chose|choses} à regarder',
   'tuck.menu': 'Boîte pour le paquet…',
-  'tuck.menuHint': 'Un étui à la mesure des cartes d’un set, à imprimer, découper, plier et coller',
+  'tuck.menuHint':
+    "Une boîte à rabat à la mesure des cartes d'un ou plusieurs sets, à imprimer, découper, plier et coller",
   'tuck.title': 'Boîte pour le paquet',
   'tuck.noSets': 'Aucun set avec des composants à mettre dans une boîte.',
-  'tuck.set': 'Cartes de',
+  'tuck.set': 'Sets dans la boîte',
   'tuck.count': 'Combien de cartes',
-  'tuck.countHint': 'Vide = toutes les cartes du set, avec leurs copies',
+  'tuck.countHint': 'Vide = toutes les cartes des sets choisis, avec leurs copies',
   'tuck.thick': 'Épaisseur d’une carte (mm)',
   'tuck.thickHint':
     'Mesurez une pile de dix cartes et divisez par dix : environ 0,3 mm pour du carton, environ 0,6 avec des protège-cartes',
@@ -8147,8 +8148,6 @@ export const fr: Record<MessageKey, string> = {
     'Ajouté à la largeur, la hauteur et la profondeur, pour que les cartes entrent et sortent bien',
   'tuck.front': 'Sur le devant',
   'tuck.back': 'Au dos',
-  'tuck.face.card': 'La première carte',
-  'tuck.face.back': 'Le dos des cartes',
   'tuck.face.none': 'Rien',
   'tuck.face.title': 'Seulement le titre',
   'tuck.titleText': 'Titre',
@@ -8165,7 +8164,7 @@ export const fr: Record<MessageKey, string> = {
   'tuck.size': 'Intérieur : {w} × {h} × {d} mm',
   'tuck.flat': 'à plat : {w} × {h} mm',
   'tuck.tooLarge':
-    'La boîte ne tient pas sur cette feuille : choisissez-en une plus grande, ou « À la taille de la boîte ».',
+    'Même en deux pièces la boîte ne tient pas sur cette feuille. Choisissez une feuille plus grande, ou « Aussi grande que la boîte ».',
   'tuck.how':
     'Imprimez à 100 %, sans « ajuster à la page », sur du carton. Découpez le long du trait plein, pliez le long des pointillés, collez la longue languette à l’intérieur du côté opposé.',
   'tuck.save': 'Enregistrer le PDF',
@@ -8253,5 +8252,34 @@ export const fr: Record<MessageKey, string> = {
     'La bibliothèque a déjà une pièce nommée «{name}» : l’envoi la remplace. Les modèles qui l’ont déjà prise ne changent pas.',
   'pieces.sentHow':
     'Pour l’utiliser : dans n’importe quel modèle, dans ce projet ou un autre qui utilise le dossier {folder}, ouvrez les outils supplémentaires avec › et appuyez sur De la bibliothèque, puis Insérer. Un projet utilise le dossier s’il figure dans Gérer le projet › Images › Dossiers partagés.',
-  'pieces.close': 'Fermer'
+  'pieces.close': 'Fermer',
+  'tuck.face.component': 'Un composant…',
+  'tuck.face.image': 'Une image…',
+  'tuck.face.set': 'De quel set, aussi un document à pages',
+  'tuck.face.row': 'Quel composant',
+  'tuck.face.sideFront': 'Son recto',
+  'tuck.face.sideBack': 'Son verso',
+  'tuck.face.change': 'Changer…',
+  'tuck.fill': 'Remplir tout le côté',
+  'tuck.fillHint':
+    "L'image couvre le côté et ce qui dépasse est coupé ; sinon elle reste entière avec une marge",
+  'tuck.titleHint':
+    'Sur les flancs et le couvercle ; aussi sur le devant quand il ne montre que le titre. Styles et icônes fonctionnent comme dans tout texte',
+  'tuck.font': 'Police',
+  'tuck.font.default': 'Police par défaut',
+  'tuck.textSize.auto': 'auto',
+  'tuck.textSizeHint': 'Corps en points ; vide = le plus grand qui tient sur le côté',
+  'tuck.bold': 'Gras',
+  'tuck.italic': 'Italique',
+  'tuck.mixed':
+    'Les sets ont des tailles différentes : la boîte est faite pour le plus grand, {w} × {h} mm',
+  'tuck.pickSet': 'Choisissez au moins un set.',
+  'tuck.split':
+    'La boîte ne tient pas sur une feuille : elle est imprimée en deux pièces, sur {n} {n:feuille|feuilles}.',
+  'tuck.howSplit':
+    "Découpez les deux pièces le long du trait plein. Collez la languette A de la première pièce derrière le bord gauche de la seconde, là où c'est écrit : le pli de la boîte tombe exactement sur la jonction. Puis pliez le long des pointillés et collez la languette étroite derrière le flanc opposé.",
+  'tuck.mark.glue': 'colle',
+  'tuck.mark.glueEdge': 'la languette de colle va derrière ce flanc',
+  'tuck.mark.join': 'A · colle',
+  'tuck.mark.joinEdge': 'la languette A va derrière ce bord'
 }

@@ -1,5 +1,6 @@
-// Prova della scatola per il mazzo: la finestra calcola la fustella sulle carte di un set, avvisa
-// se non entra nel foglio e salva un PDF con la pagina alla misura scelta.
+// Prova della scatola per il mazzo: la finestra calcola la fustella sulle carte dei set scelti,
+// mette sui lati componenti, immagini e scritte formattate, la divide in due pezzi se non entra
+// nel foglio e salva un PDF con le pagine alla misura scelta.
 //   npx electron-vite build && xvfb-run -a node scripts/e2e/tuckbox.mjs
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -34,17 +35,126 @@ await run(async ({ win, project }) => {
     'a sheet as large as the box takes it'
   )
 
+  step('another component, a picture and formatted texts on the sides')
+  await dialog.locator('[data-tuck=count]').fill('54')
+  await dialog.locator('[data-tuck=sheet]').selectOption('a4')
+  const sets = await dialog.locator('[data-tuck=front-set] option').allInnerTexts()
+  check(sets.length >= 2, 'the front can take a component of any set: ' + sets.join(', '))
+  const other = sets.find((x) => x !== 'Specimens')
+  await dialog.locator('[data-tuck=front-set]').selectOption(other)
+  const rows = await dialog.locator('[data-tuck=front-row] option').count()
+  await dialog.locator('[data-tuck=front-row]').selectOption(String(Math.min(1, rows - 1)))
+  const frontOf = () => preview.locator('image').first().getAttribute('href')
+  const before = await frontOf()
+  check(
+    await until(
+      async () =>
+        (await preview.getAttribute('data-ready')) === 'yes' && (await frontOf()) !== before,
+      20000
+    ),
+    'the front shows the component chosen'
+  )
+  await dialog.locator('[data-tuck=back]').selectOption('image')
+  const tile = win.locator('.asset-tile:has(img)').first()
+  await tile.waitFor()
+  await tile.click()
+  check(
+    await until(() => dialog.locator('[data-tuck=face-back] .tuck-image-name').isVisible(), 10000),
+    'the back takes a picture of the project: ' +
+      (await dialog
+        .locator('[data-tuck=face-back] .tuck-image-name')
+        .innerText()
+        .catch(() => '?'))
+  )
+  await dialog.locator('[data-tuck=back-fill]').check()
+  await dialog.locator('[data-tuck=title]').fill('Marvels')
+  await dialog.locator('[data-tuck=size-title]').fill('14')
+  const fontChoices = await dialog.locator('[data-tuck=font-title] option').count()
+  check(fontChoices >= 2, 'the fonts of the project can be chosen: ' + (fontChoices - 1))
+  await dialog.locator('[data-tuck=font-title]').selectOption({ index: 1 })
+  check(
+    await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000),
+    'the sides are drawn again'
+  )
+  // davanti, dietro, due fianchi, coperchio e fondo: ogni lato è un'immagine
+  check((await preview.locator('image').count()) === 6, 'six sides carry a picture')
+  check((await preview.locator('[data-box=glue]').count()) >= 1, 'the glue flap is hatched')
+  check(
+    (await preview.locator('[data-box=note]').allTextContents()).some((x) => /glue/.test(x)),
+    'and says where the glue goes'
+  )
+  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox.png') })
+
+  step('two sets in the same box')
+  const one = await dialog.locator('[data-tuck=count]').getAttribute('placeholder')
+  const boxes = dialog.locator('[data-tuck=sets] input[type=checkbox]')
+  check((await boxes.count()) >= 2, 'every set with components can go in')
+  await dialog.locator('[data-tuck=count]').fill('')
+  for (let i = 0; i < (await boxes.count()); i++) await boxes.nth(i).check()
+  const all = await dialog.locator('[data-tuck=count]').getAttribute('placeholder')
+  check(Number(all) > Number(one), `the cards add up: ${one} → ${all}`)
+  check(
+    await dialog.locator('[data-tuck=mixed]').isVisible(),
+    'and the window says the box is made for the largest'
+  )
+
+  step('a box too wide for the sheet comes in two pieces')
+  for (let i = 1; i < (await boxes.count()); i++) await boxes.nth(i).uncheck()
+  await dialog.locator('[data-tuck=count]').fill('200')
+  check(
+    await until(() => dialog.locator('[data-tuck=split]').isVisible()),
+    'the window says so: ' +
+      (await dialog
+        .locator('[data-tuck=split]')
+        .innerText()
+        .catch(() => '?'))
+  )
+  check((await preview.locator('[data-tuck-part=tab]').count()) === 1, 'the first piece has tab A')
+  check((await preview.locator('[data-tuck-part=edge]').count()) === 1, 'the second takes it')
+  check((await preview.locator('[data-box=join]').count()) === 1, 'the tab is drawn')
+  check(
+    await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000),
+    'the sides are ready'
+  )
+  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-split.png') })
+  await dialog.locator('[data-tuck=save]').click()
+  check(
+    await until(() => dialog.locator('[data-tuck=saved]').isVisible(), 30000),
+    'the two pieces are saved'
+  )
+  const splitPdf = readFileSync(join(project, 'export', 'Marvels box.pdf')).toString('latin1')
+  const pagesOf = (text) =>
+    Number(
+      /\/Type\s*\/Pages[^>]*\/Count\s+(\d+)/.exec(text)?.[1] ??
+        /\/Count\s+(\d+)/.exec(text)?.[1] ??
+        0
+    )
+  const shownPages = Number(await preview.getAttribute('data-pages'))
+  check(pagesOf(splitPdf) === shownPages, `the PDF has the sheets shown: ${pagesOf(splitPdf)}`)
+
   step('save the PDF')
   await dialog.locator('[data-tuck=count]').fill('54')
   await dialog.locator('[data-tuck=sheet]').selectOption('a4')
   await dialog.locator('[data-tuck=title]').fill('Marvels')
-  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox.png') })
+  check(
+    await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000),
+    'the sides are ready'
+  )
   await dialog.locator('[data-tuck=save]').click()
   check(
-    await until(() => dialog.locator('[data-tuck=saved]').isVisible(), 30000),
+    await until(
+      async () =>
+        /Marvels box 2/.test(
+          await dialog
+            .locator('[data-tuck=saved]')
+            .innerText()
+            .catch(() => '')
+        ),
+      30000
+    ),
     'the window says where it is'
   )
-  const file = join(project, 'export', 'Specimens box.pdf')
+  const file = join(project, 'export', 'Marvels box 2.pdf')
   check(existsSync(file), 'the file is in the export folder')
   const pdf = readFileSync(file)
   check(pdf.subarray(0, 5).toString() === '%PDF-', 'and it is a PDF')

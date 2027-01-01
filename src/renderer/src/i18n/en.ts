@@ -7930,12 +7930,13 @@ export const en = {
   'lexicon.copied': 'Copied',
   'lexicon.count': '{n} {n:thing|things} to look at',
   'tuck.menu': 'Deck box…',
-  'tuck.menuHint': 'A tuck box sized on the cards of a set, to print, cut, fold and glue',
+  'tuck.menuHint':
+    'A tuck box sized on the cards of one or more sets, to print, cut, fold and glue',
   'tuck.title': 'Deck box',
   'tuck.noSets': 'There is no set with components to put in a box.',
-  'tuck.set': 'Cards of',
+  'tuck.set': 'Sets in the box',
   'tuck.count': 'How many cards',
-  'tuck.countHint': 'Empty = all the cards of the set, with their copies',
+  'tuck.countHint': 'Empty = all the cards of the chosen sets, with their copies',
   'tuck.thick': 'Thickness of one card (mm)',
   'tuck.thickHint':
     'Measure a pile of ten cards and divide by ten: about 0.3 mm for card stock, about 0.6 with sleeves',
@@ -7945,8 +7946,6 @@ export const en = {
   'tuck.slackHint': 'Added to width, height and depth, so the cards go in and out easily',
   'tuck.front': 'On the front',
   'tuck.back': 'On the back',
-  'tuck.face.card': 'The first card',
-  'tuck.face.back': 'The back of the cards',
   'tuck.face.none': 'Nothing',
   'tuck.face.title': 'Only the title',
   'tuck.titleText': 'Title',
@@ -7962,7 +7961,7 @@ export const en = {
   'tuck.size': 'Inside: {w} × {h} × {d} mm',
   'tuck.flat': 'flat: {w} × {h} mm',
   'tuck.tooLarge':
-    'The box does not fit on this sheet: choose a larger one, or “As large as the box”.',
+    'Even in two pieces the box does not fit this sheet. Choose a larger sheet, or “As large as the box”.',
   'tuck.how':
     'Print at 100%, without “fit to page”, on card stock. Cut along the solid line, fold along the dashed ones, glue the long flap inside the opposite side.',
   'tuck.save': 'Save the PDF',
@@ -8049,7 +8048,35 @@ export const en = {
     'The library already has a piece called «{name}»: sending replaces it. The templates that already took it do not change.',
   'pieces.sentHow':
     'To use it: in any template, in this project or in another one that uses the folder {folder}, open the extra tools with › and press From library, then Insert. A project uses the folder if it is listed in Manage the project › Images › Shared folders.',
-  'pieces.close': 'Close'
+  'pieces.close': 'Close',
+  'tuck.face.component': 'A component…',
+  'tuck.face.image': 'An image…',
+  'tuck.face.set': 'From which set, also a document with pages',
+  'tuck.face.row': 'Which component',
+  'tuck.face.sideFront': 'Its front',
+  'tuck.face.sideBack': 'Its back',
+  'tuck.face.change': 'Change…',
+  'tuck.fill': 'Fill the whole side',
+  'tuck.fillHint':
+    'The picture covers the side and what sticks out is cut; without, it stays whole with a margin',
+  'tuck.titleHint':
+    'On the sides and on the lid; on the front too when it shows only the title. Styles and icons work as in any text',
+  'tuck.font': 'Font',
+  'tuck.font.default': 'Default font',
+  'tuck.textSize.auto': 'auto',
+  'tuck.textSizeHint': 'Size in points; empty = as large as the side allows',
+  'tuck.bold': 'Bold',
+  'tuck.italic': 'Italic',
+  'tuck.mixed': 'The sets have different sizes: the box is made for the largest, {w} × {h} mm',
+  'tuck.pickSet': 'Choose at least one set.',
+  'tuck.split':
+    'The box does not fit in one sheet: it is printed in two pieces, on {n} {n:sheet|sheets}.',
+  'tuck.howSplit':
+    'Cut the two pieces along the solid line. Glue tab A of the first piece behind the left edge of the second, where it says so: the fold of the box falls exactly on the joint. Then fold along the dashed lines and glue the narrow flap behind the opposite side.',
+  'tuck.mark.glue': 'glue',
+  'tuck.mark.glueEdge': 'the glue flap goes behind this side',
+  'tuck.mark.join': 'A · glue',
+  'tuck.mark.joinEdge': 'tab A goes behind this edge'
 }
 
 export type MessageKey = keyof typeof en
