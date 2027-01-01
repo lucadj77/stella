@@ -20288,9 +20288,19 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .work-page .promo-main {
   min-height: 0;
 }
+/* l'immagine prende l'altezza che resta: i pulsanti sotto stanno sempre in vista */
 .work-page .promo-preview,
 .work-page .promo-shot {
-  max-height: calc(100vh - 200px);
+  flex: 1 1 0;
+  height: 0;
+  min-height: 120px;
+  max-height: none;
+  background: transparent;
+}
+.work-page .promo-tabs,
+.work-page .promo-piece,
+.work-page .promo-out {
+  flex: none;
 }
 
 /* La fustella di una scatola nell'editor dei template: guida fissa sopra i livelli */
@@ -20349,4 +20359,8 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 
 .box-art-bar {
   flex-wrap: wrap;
+}
+
+.promo-piece > .muted {
+  flex: 1 1 100%;
 }

@@ -3,6 +3,7 @@ import {
   artName,
   artTemplate,
   fitArt,
+  netLines,
   netOf,
   netSize,
   onPanel,
@@ -90,5 +91,25 @@ describe('box artwork as a template', () => {
   it('names the template after the box, without taking a name in use', () => {
     expect(artName('Deck box', ['Cards'])).toBe('Deck box')
     expect(artName('Cards', ['Cards'])).not.toBe('Cards')
+  })
+
+  it('offers the folds and the straight cuts as lines to snap to', () => {
+    const net = netOf(
+      [
+        {
+          ...piece('tuck', 100, 80),
+          cut: 'M0 0H100V80h-40l-10 -5H0Z',
+          folds: [
+            [30, 0, 30, 80],
+            [0, 40, 100, 40]
+          ]
+        }
+      ],
+      'Box'
+    )
+    const lines = netLines(net)
+    expect(lines.x).toEqual([0, 30, 100])
+    // il tratto obliquo della linguetta non aggancia
+    expect(lines.y).toEqual([0, 40, 75, 80])
   })
 })

@@ -1,3 +1,4 @@
+import { netLines } from '../../../shared/model/boxArt'
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useCoarsePointer } from '../shell/useWidthClass'
 import {
@@ -307,7 +308,12 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
     // la grafica di una scatola si aggancia ai lati della fustella
     for (const q of tpl.net?.pieces ?? []) areas.push(...q.panels)
     const lines = linesOf([...boxes, ...areas])
-    return { x: [...lines.x, ...(tpl.guides?.x ?? [])], y: [...lines.y, ...(tpl.guides?.y ?? [])] }
+    // e alle sue pieghe e ai tagli dritti, linguette comprese
+    const net = tpl.net ? netLines(tpl.net) : { x: [], y: [] }
+    return {
+      x: [...lines.x, ...net.x, ...(tpl.guides?.x ?? [])],
+      y: [...lines.y, ...net.y, ...(tpl.guides?.y ?? [])]
+    }
   }
 
   // forma di cui si modificano i punti, già come tracciato: diventa un tracciato davvero solo

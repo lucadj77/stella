@@ -295,3 +295,63 @@ function sliceOf(r: BoxRect, turn: number, from: number, to: number): BoxRect {
   if (t === 90) return { x: r.x + r.w * (1 - to), y: r.y, w: r.w * (to - from), h: r.h }
   return { x: r.x + r.w * from, y: r.y, w: r.w * (to - from), h: r.h }
 }
+
+/**
+ * Le linee dritte della fustella a cui agganciare i livelli: le pieghe e i tratti orizzontali e
+ * verticali del contorno, nelle coordinate del template. Curve e tratti obliqui non agganciano.
+ */
+export function netLines(net: TemplateNet): { x: number[]; y: number[] } {
+  const xs = new Set<number>()
+  const ys = new Set<number>()
+  // quanti numeri prende ogni comando, e dove sta il punto d'arrivo
+  const ARITY: Record<string, number> = {
+    M: 2,
+    L: 2,
+    H: 1,
+    V: 1,
+    A: 7,
+    Q: 4,
+    C: 6,
+    S: 4,
+    T: 2,
+    Z: 0
+  }
+  for (const q of net.pieces) {
+    for (const d of [q.cut, q.folds]) {
+      let x = 0
+      let y = 0
+      let sx = 0
+      let sy = 0
+      const seg = (nx: number, ny: number, straight: boolean): void => {
+        if (straight && Math.hypot(nx - x, ny - y) > 0.5) {
+          if (Math.abs(nx - x) < 0.01) xs.add(r2(q.x + x))
+          if (Math.abs(ny - y) < 0.01) ys.add(r2(q.y + y))
+        }
+        x = nx
+        y = ny
+      }
+      for (const m of d.matchAll(/([MLHVAQCSTZ])([^MLHVAQCSTZ]*)/gi)) {
+        const c = m[1].toUpperCase()
+        const rel = m[1] !== c
+        const v = (m[2].match(/-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []).map(Number)
+        const n = ARITY[c]
+        if (c === 'Z') {
+          seg(sx, sy, true)
+          continue
+        }
+        for (let i = 0; i + n <= v.length; i += n) {
+          const a = v.slice(i, i + n)
+          // dopo il primo punto un M prosegue come L
+          const cmd = c === 'M' && i > 0 ? 'L' : c
+          const ex = cmd === 'V' ? x : (rel ? x : 0) + (cmd === 'H' ? a[0] : a[n - 2])
+          const ey = cmd === 'H' ? y : (rel ? y : 0) + a[n - 1]
+          if (cmd === 'M') {
+            x = sx = ex
+            y = sy = ey
+          } else seg(ex, ey, cmd === 'L' || cmd === 'H' || cmd === 'V')
+        }
+      }
+    }
+  }
+  return { x: [...xs].sort((a, b) => a - b), y: [...ys].sort((a, b) => a - b) }
+}

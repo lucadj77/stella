@@ -91,6 +91,12 @@ function readSaved(project: LoadedProject): Saved | null {
   }
 }
 
+/** Quanto è larga l'immagine dentro la sua tela: la tela può essere più larga, con fasce ai lati */
+function shownWidth(el: HTMLCanvasElement): number {
+  const ratio = el.width / Math.max(1, el.height)
+  return Math.max(1, Math.min(el.clientWidth, el.clientHeight * ratio))
+}
+
 export default function PromoDialog({
   project,
   position,
@@ -544,7 +550,7 @@ export default function PromoDialog({
     // poi, se la finestra è più grande di così (schermi grandi e Retina), quella a misura piena
     const full = (): number => {
       const el = shot.current
-      const px = el ? Math.round(el.clientWidth * (window.devicePixelRatio || 1)) : 0
+      const px = el ? Math.round(shownWidth(el) * (window.devicePixelRatio || 1)) : 0
       return Math.min(px, 3200)
     }
     const draft = requestAnimationFrame(() => void show(520, true))
@@ -934,7 +940,7 @@ export default function PromoDialog({
                 if (!o) return
                 if (o.pan) {
                   // la scena segue il puntatore: il punto guardato va dalla parte opposta
-                  const mm = size.width / e.currentTarget.clientWidth / opt.zoom
+                  const mm = size.width / shownWidth(e.currentTarget) / opt.zoom
                   const a = (opt.turn * Math.PI) / 180
                   const dx = (e.clientX - o.x) * mm
                   const dy =
@@ -1089,20 +1095,26 @@ export default function PromoDialog({
             </svg>
           )}
           <div className="promo-piece">
-            {current ? (
+            <button disabled={!current} title="Q" onClick={() => act.turn(-15)}>
+              ⟲ {t('promo.piece.left')}
+            </button>
+            <button disabled={!current} title="E" onClick={() => act.turn(15)}>
+              ⟳ {t('promo.piece.right')}
+            </button>
+            <button disabled={!current} title="F" data-promo="flip" onClick={act.flip}>
+              {t('promo.piece.flip')}
+            </button>
+            <button disabled={!current} onClick={act.front}>
+              {t('promo.piece.front')}
+            </button>
+            <button disabled={!current} onClick={act.back}>
+              {t('promo.piece.back')}
+            </button>
+            <button disabled={!current} onClick={act.copy}>
+              {t('promo.piece.copy')}
+            </button>
+            {current && (
               <>
-                <button title="Q" onClick={() => act.turn(-15)}>
-                  ⟲ {t('promo.piece.left')}
-                </button>
-                <button title="E" onClick={() => act.turn(15)}>
-                  ⟳ {t('promo.piece.right')}
-                </button>
-                <button title="F" data-promo="flip" onClick={act.flip}>
-                  {t('promo.piece.flip')}
-                </button>
-                <button onClick={act.front}>{t('promo.piece.front')}</button>
-                <button onClick={act.back}>{t('promo.piece.back')}</button>
-                <button onClick={act.copy}>{t('promo.piece.copy')}</button>
                 <label className="promo-inline" title={t('promo.piece.asHint')}>
                   {t('promo.piece.as')}
                   <select
@@ -1130,11 +1142,12 @@ export default function PromoDialog({
                     {t('promo.piece.align')}
                   </button>
                 )}
-                <button data-promo="remove" onClick={act.remove}>
-                  {t('promo.piece.remove')}
-                </button>
               </>
-            ) : (
+            )}
+            <button disabled={!current} data-promo="remove" onClick={act.remove}>
+              {t('promo.piece.remove')}
+            </button>
+            {!current && (
               <span className="muted small">
                 {t(view === 'shot' ? 'promo.shotHint' : 'promo.pieceHint')}
               </span>
