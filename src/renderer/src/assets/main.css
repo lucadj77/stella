@@ -19817,11 +19817,12 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+/* fuori vista ma non nascosto: la conversione in immagine salta i testi con visibility: hidden */
 .tuck-stage {
   position: fixed;
   left: -20000px;
   top: 0;
-  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Un componente da immagini già pronte */
