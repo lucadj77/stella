@@ -3,7 +3,7 @@ import { hingedNet, lidBoxNets } from '../boxNets'
 import { resolveSide, SIDE_IDS, withSide } from '../boxSides'
 import { bookSize, boxContent, newBoxSpec, withBooks } from '../boxSpec'
 import { joinLetter, tileGrid, tilesFor, tileSvg } from '../boxTiles'
-import { backgroundArea, backgroundSvg, slice } from '../tuckBox'
+import { backgroundArea, backgroundSvg, face, slice } from '../tuckBox'
 
 const ctx = { firstSet: 'Cards', firstHasBack: true, title: 'My game', note: '54 cards' }
 
@@ -233,5 +233,35 @@ describe('a background image', () => {
     )
     expect(svg).toContain('clipPath id="bg"')
     expect(svg).toContain('data-box="background"')
+  })
+})
+
+describe('a picture beyond its side', () => {
+  it('keeps its spread and offset in the side', () => {
+    const spec = withSide(newBoxSpec(['Cards']), 'front', { spread: ['left'], dx: 4, dy: -2 })
+    const side = resolveSide(spec, 'front', {
+      firstSet: 'Cards',
+      firstHasBack: false,
+      title: 'T',
+      note: ''
+    })
+    expect(side.spread).toEqual(['left'])
+    expect([side.dx, side.dy]).toEqual([4, -2])
+    const plain = resolveSide(newBoxSpec(['Cards']), 'front', {
+      firstSet: 'Cards',
+      firstHasBack: false,
+      title: 'T',
+      note: ''
+    })
+    expect(plain.spread).toEqual([])
+    expect([plain.dx, plain.dy]).toEqual([0, 0])
+  })
+  it('moves the image by its offset and keeps its real size when free', () => {
+    const pic = { href: 'x', w: 50, h: 100, cover: true }
+    const rect = { x: 0, y: 0, w: 100, h: 100 }
+    expect(face(pic, rect, 0)).toContain('x="0" y="0" width="100" height="100"')
+    const moved = face({ ...pic, free: true, dx: 5, dy: 3 }, rect, 0)
+    // a riempire, 50 × 100 diventa 100 × 200, centrata e poi spostata
+    expect(moved).toContain('x="5" y="-47" width="100" height="200"')
   })
 })

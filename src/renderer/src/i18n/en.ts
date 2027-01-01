@@ -8191,7 +8191,21 @@ export const en = {
   'proto.gapX': 'Columns',
   'proto.gapY': 'Rows',
   'proto.zoom.in': 'Zoom in (also ⌘ or Ctrl with the wheel)',
-  'proto.zoom.out': 'Zoom out'
+  'proto.zoom.out': 'Zoom out',
+  'tuck.textColor': 'Colour of this text',
+  'tuck.outline': 'Outline around the letters',
+  'tuck.outlineColor': 'Colour of the outline',
+  'tuck.spread': 'The picture covers',
+  'tuck.spreadHint':
+    'A picture can run from its side onto the ones next to it, or over the whole piece. The pictures and texts of the other sides stay above it.',
+  'tuck.spread.own': 'This side only',
+  'tuck.spread.sides': 'This side and others…',
+  'tuck.spread.all': 'The whole piece, flaps included',
+  'tuck.offset': 'Move the picture (mm)',
+  'tuck.offsetHint':
+    'Shifts the picture from the centre, as you read it upright: to the right and down with positive numbers',
+  'tuck.offset.x': 'Sideways',
+  'tuck.offset.y': 'Down'
 }
 
 export type MessageKey = keyof typeof en

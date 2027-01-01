@@ -50,6 +50,7 @@ import {
   innerSize,
   tuckBox,
   tuckBoxSvg,
+  TURN as BOX_TURN,
   BOX_SHEETS,
   NOTE_ROOM,
   type BoxBackground,
@@ -112,11 +113,14 @@ function FormatRow({
   value,
   fonts,
   name,
+  ink,
   onChange
 }: {
   value: TextFormat
   fonts: string[]
   name: string
+  /** Il colore delle scritte che non ne hanno uno proprio */
+  ink: string
   onChange(v: TextFormat): void
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -162,6 +166,33 @@ function FormatRow({
       >
         <i>I</i>
       </button>
+      <input
+        type="color"
+        className="tuck-swatch"
+        title={t('tuck.textColor')}
+        data-tuck={`color-${name}`}
+        value={value.color || ink}
+        onChange={(e) => onChange({ ...value, color: e.target.value })}
+      />
+      <button
+        type="button"
+        className={value.outline ? 'tuck-toggle on' : 'tuck-toggle'}
+        title={t('tuck.outline')}
+        data-tuck={`outline-${name}`}
+        onClick={() => onChange({ ...value, outline: value.outline ? '' : '#ffffff' })}
+      >
+        <span className="tuck-outline-mark">A</span>
+      </button>
+      {value.outline ? (
+        <input
+          type="color"
+          className="tuck-swatch"
+          title={t('tuck.outlineColor')}
+          data-tuck={`outline-color-${name}`}
+          value={value.outline}
+          onChange={(e) => onChange({ ...value, outline: e.target.value })}
+        />
+      ) : null}
     </span>
   )
 }
@@ -319,41 +350,81 @@ export default function TuckBoxDialog({
     setSaved('')
   }
 
+  // i pezzi del disegno con i loro lati: dove stanno e in che verso si leggono
+  const pieces: {
+    piece: string
+    outline: string
+    w: number
+    h: number
+    panels: { id: string; rect: BoxRect; base: number }[]
+  }[] = box
+    ? [
+        {
+          piece: 'tuck',
+          outline: box.cut,
+          w: box.width,
+          h: box.height,
+          panels: (Object.keys(box.panels) as (keyof typeof box.panels)[]).map((id) => ({
+            id: id as string,
+            rect: box.panels[id],
+            base: BOX_TURN[id]
+          }))
+        }
+      ]
+    : nets.map((net) => ({
+        piece: net.name as string,
+        outline: net.cut,
+        w: net.width,
+        h: net.height,
+        panels: net.panels.map((q) => ({ id: `${net.name}.${q.key}`, rect: q.rect, base: q.turn }))
+      }))
   // dove si stende lo sfondo, pezzo per pezzo
   const bgTurn = spec.background?.turn ?? 0
   const bgAreas: { piece: string; rect: BoxRect; clip: string }[] = []
-  if (spec.background?.src) {
-    const over = spec.background.over
-    const pieces = box
-      ? [
-          {
-            piece: 'tuck',
-            outline: box.cut,
-            w: box.width,
-            h: box.height,
-            panels: (Object.keys(box.panels) as (keyof typeof box.panels)[]).map((id) => ({
-              id: id as string,
-              rect: box.panels[id]
-            }))
-          }
-        ]
-      : nets.map((net) => ({
-          piece: net.name as string,
-          outline: net.cut,
-          w: net.width,
-          h: net.height,
-          panels: net.panels.map((q) => ({ id: `${net.name}.${q.key}`, rect: q.rect }))
-        }))
+  if (spec.background?.src)
     for (const q of pieces) {
-      const area = backgroundArea(over, q.outline, q.w, q.h, q.panels)
+      const area = backgroundArea(spec.background.over, q.outline, q.w, q.h, q.panels)
       if (area) bgAreas.push({ piece: q.piece, ...area })
     }
-  }
+  // le figure che escono dal loro lato: stese su altri lati, su tutto il pezzo, o spostate
+  const spreadAreas: { id: string; piece: string; rect: BoxRect; clip: string; base: number }[] = []
+  for (const q of pieces)
+    for (const own of q.panels) {
+      const sd = resolveSide(spec, own.id, sideCtx)
+      if (sd.picture.kind === 'none') continue
+      const wide = sd.spread === 'all' || sd.spread.length > 0
+      if (!wide && !sd.dx && !sd.dy) continue
+      const area = backgroundArea(
+        sd.spread === 'all' ? 'all' : [own.id, ...sd.spread],
+        q.outline,
+        q.w,
+        q.h,
+        q.panels
+      )
+      if (area) spreadAreas.push({ id: own.id, piece: q.piece, base: own.base, ...area })
+    }
   const bgOf = (piece: string): BoxBackground | undefined => {
     const a = bgAreas.find((x) => x.piece === piece)
     const pic = faces[`@bg-${piece}`]?.[0]
     return a && pic ? { pic, rect: a.rect, clip: a.clip } : undefined
   }
+  const spreadsOf = (piece: string): BoxBackground[] =>
+    spreadAreas
+      .filter((a) => a.piece === piece)
+      .flatMap((a) => {
+        const pic = faces[`@sp-${a.id}`]?.[0]
+        const sd = resolveSide(spec, a.id, sideCtx)
+        return pic
+          ? [
+              {
+                pic: { ...pic, cover: sd.fill, free: true, dx: sd.dx, dy: sd.dy },
+                rect: a.rect,
+                clip: a.clip,
+                base: a.base
+              }
+            ]
+          : []
+      })
 
   // ogni lato è uno o due piccoli template: la figura, e le scritte sopra o sulla figura
   const build = (): Job[] => {
@@ -374,7 +445,24 @@ export default function TuckBoxDialog({
       const band = above ? Math.min(0.5, Math.max(title && sub ? 0.32 : 0.22, 8 / h)) : 0
       const where = { on: p.id, turn: s.turn }
       const c = s.picture
-      if (c.kind === 'image')
+      // una figura stesa o spostata si disegna nel riquadro di tutti i suoi lati, ritagliata
+      const wideArea = spreadAreas.find((a) => a.id === p.id)
+      const picOn = wideArea ? { on: `@sp-${p.id}`, turn: s.turn } : where
+      const part = wideArea ? {} : above ? { from: band, to: 1 } : {}
+      if (c.kind === 'image' && wideArea) {
+        // l'immagine intera, alla misura del riquadro: la scala e il ritaglio li fa il disegno
+        const odd = Math.abs(wideArea.base + s.turn) % 180 !== 0
+        const aw = odd ? wideArea.rect.h : wideArea.rect.w
+        const ah = odd ? wideArea.rect.w : wideArea.rect.h
+        out.push({
+          ...picOn,
+          panel: `${p.id}-pic`,
+          key: `wide|${aw}|${ah}|${c.src}|${s.fill}`,
+          template: imageFace(aw, ah, c.src, s.fill),
+          side: 'front',
+          cover: true
+        })
+      } else if (c.kind === 'image')
         out.push({
           ...where,
           panel: `${p.id}-pic`,
@@ -390,7 +478,7 @@ export default function TuckBoxDialog({
         const row = set?.data?.rows[c.row]
         if (set?.data && tpl && row)
           out.push({
-            ...where,
+            ...picOn,
             panel: `${p.id}-pic`,
             key: `card|${c.set}|${c.row}|${c.side}|${s.fill}`,
             template: bindRow(set.data.headers, row, tpl, templates, {
@@ -399,12 +487,12 @@ export default function TuckBoxDialog({
             }).template,
             side: c.side,
             cover: s.fill,
-            ...(above ? { from: band, to: 1 } : {})
+            ...part
           })
       }
       if (hasText) {
         const words = (text: string, f: TextFormat): BoxText | null =>
-          text ? { ...f, text, color: ink } : null
+          text ? { ...f, text, color: f.color || ink } : null
         const own = spec.sides?.[p.id]
         const a = words(title, own?.titleFormat ?? (isNoted(p.id) ? noteFormat : titleFormat))
         const b = words(sub, own?.subtitleFormat ?? noteFormat)
@@ -442,8 +530,9 @@ export default function TuckBoxDialog({
   // il verso e la fascia fanno parte della chiave: girare un lato senza cambiare che cosa mostra
   // deve comunque rifare il suo posto sul disegno
   const jobsKey = built
-    .map((j) => `${j.panel}:${j.key}:${j.turn}:${j.from ?? ''}:${j.to ?? ''}`)
+    .map((j) => `${j.on}:${j.panel}:${j.key}:${j.turn}:${j.from ?? ''}:${j.to ?? ''}`)
     .join('\n')
+  const [zoom, setZoom] = useState(1)
   const [held, setHeld] = useState<{ key: string; jobs: Job[] }>({ key: '', jobs: [] })
   if (held.key !== jobsKey) setHeld({ key: jobsKey, jobs: built })
   const jobs = held.key === jobsKey ? held.jobs : built
@@ -567,6 +656,7 @@ export default function TuckBoxDialog({
       folds,
       faces,
       background: bgOf('tuck'),
+      spreads: spreadsOf('tuck'),
       notes: {
         glue: t('tuck.mark.glue'),
         glueEdge: t('tuck.mark.glueEdge'),
@@ -619,6 +709,7 @@ export default function TuckBoxDialog({
             folds,
             faces,
             background: bgOf(nets[net].name),
+            spreads: spreadsOf(nets[net].name),
             glueNote: t('tuck.mark.glue'),
             pieceNote: nets.length > 1 ? t(`tuck.piece.${nets[net].name}` as 'tuck.piece.lid') : ''
           }),
@@ -640,6 +731,7 @@ export default function TuckBoxDialog({
             folds,
             faces,
             background: bgOf(net.name),
+            spreads: spreadsOf(net.name),
             glueNote: t('tuck.mark.glue'),
             pieceNote: many ? t(`tuck.piece.${net.name}` as 'tuck.piece.lid') : ''
           }),
@@ -709,6 +801,10 @@ export default function TuckBoxDialog({
     const pick = (c: FaceChoice): void => setSide({ picture: c })
     const from = value.kind === 'card' ? withRows.find((s) => s.name === value.set) : undefined
     const hasText = !!(side.title.trim() || side.subtitle.trim())
+    // gli altri lati dello stesso pezzo: una figura non passa da un pezzo all'altro
+    const samePiece = (pieces.find((q) => q.panels.some((x) => x.id === sideId))?.panels ?? [])
+      .map((x) => x.id)
+      .filter((id) => id !== sideId && SIDE_IDS[kind].includes(id))
     return (
       <div className="tuck-face" data-tuck="side-fields">
         <label title={t('tuck.sideHint')}>
@@ -800,6 +896,74 @@ export default function TuckBoxDialog({
             {t('tuck.fill')}
           </label>
         )}
+        {value.kind !== 'none' && (
+          <>
+            <label title={t('tuck.spreadHint')}>
+              {t('tuck.spread')}
+              <select
+                value={side.spread === 'all' ? 'all' : side.spread.length ? 'sides' : 'own'}
+                data-tuck="spread"
+                onChange={(e) => {
+                  const v = e.target.value
+                  setSide({
+                    spread: v === 'all' ? 'all' : v === 'sides' ? samePiece.slice(0, 1) : []
+                  })
+                }}
+              >
+                <option value="own">{t('tuck.spread.own')}</option>
+                <option value="sides">{t('tuck.spread.sides')}</option>
+                <option value="all">{t('tuck.spread.all')}</option>
+              </select>
+            </label>
+            {side.spread !== 'all' && side.spread.length > 0 && (
+              <div className="tuck-sets" data-tuck="spread-sides">
+                {samePiece.map((id) => {
+                  const list = side.spread as string[]
+                  return (
+                    <label key={id} className="tuck-check">
+                      <input
+                        type="checkbox"
+                        checked={list.includes(id)}
+                        data-tuck-spread-side={id}
+                        onChange={(e) =>
+                          setSide({
+                            spread: e.target.checked ? [...list, id] : list.filter((x) => x !== id)
+                          })
+                        }
+                      />
+                      {sideName(id)}
+                    </label>
+                  )
+                })}
+              </div>
+            )}
+            <span className="tuck-label" title={t('tuck.offsetHint')}>
+              {t('tuck.offset')}
+            </span>
+            <span className="tuck-inline">
+              <label>
+                {t('tuck.offset.x')}
+                <input
+                  type="number"
+                  step={0.5}
+                  value={side.dx}
+                  data-tuck="offset-x"
+                  onChange={(e) => setSide({ dx: Number(e.target.value) || 0 })}
+                />
+              </label>
+              <label>
+                {t('tuck.offset.y')}
+                <input
+                  type="number"
+                  step={0.5}
+                  value={side.dy}
+                  data-tuck="offset-y"
+                  onChange={(e) => setSide({ dy: Number(e.target.value) || 0 })}
+                />
+              </label>
+            </span>
+          </>
+        )}
         <label>
           {t('tuck.sideTitle')}
           <input
@@ -812,6 +976,7 @@ export default function TuckBoxDialog({
               spec.sides?.[sideId]?.titleFormat ?? (isNoted(sideId) ? noteFormat : titleFormat)
             }
             fonts={fonts}
+            ink={ink}
             name="sideTitle"
             onChange={(v) => setSide({ titleFormat: v })}
           />
@@ -826,6 +991,7 @@ export default function TuckBoxDialog({
           <FormatRow
             value={spec.sides?.[sideId]?.subtitleFormat ?? noteFormat}
             fonts={fonts}
+            ink={ink}
             name="sideSubtitle"
             onChange={(v) => setSide({ subtitleFormat: v })}
           />
@@ -1102,6 +1268,7 @@ export default function TuckBoxDialog({
               <FormatRow
                 value={titleFormat}
                 fonts={fonts}
+                ink={ink}
                 name="title"
                 onChange={(v) => change({ titleFormat: v })}
               />
@@ -1112,97 +1279,100 @@ export default function TuckBoxDialog({
               <FormatRow
                 value={noteFormat}
                 fonts={fonts}
+                ink={ink}
                 name="note"
                 onChange={(v) => change({ noteFormat: v })}
               />
             </label>
             {sideFields()}
-            <div className="tuck-face" data-tuck="background" title={t('tuck.bgHint')}>
-              <span className="tuck-bg-head">
-                {t('tuck.bg')}
-                <button type="button" data-tuck="bg-choose" onClick={() => setPicking('@bg')}>
-                  {t('tuck.bg.choose')}
-                </button>
-                {spec.background && (
-                  <button
-                    type="button"
-                    data-tuck="bg-remove"
-                    onClick={() => change({ background: undefined })}
-                  >
-                    {t('tuck.bg.remove')}
+            {spec.background && (
+              <div className="tuck-face" data-tuck="background" title={t('tuck.bgHint')}>
+                <span className="tuck-bg-head">
+                  {t('tuck.bg')}
+                  <button type="button" data-tuck="bg-choose" onClick={() => setPicking('@bg')}>
+                    {t('tuck.bg.choose')}
                   </button>
-                )}
-              </span>
-              {spec.background && (
-                <>
-                  <span className="tuck-image-name" title={spec.background.src}>
-                    {spec.background.src.split('/').pop()}
-                  </span>
-                  <label>
-                    {t('tuck.bg.over')}
-                    <select
-                      value={spec.background.over === 'all' ? 'all' : 'sides'}
-                      data-tuck="bg-over"
-                      onChange={(e) =>
-                        change({
-                          background: {
-                            ...spec.background!,
-                            over: e.target.value === 'all' ? 'all' : [sideId]
-                          }
-                        })
-                      }
+                  {spec.background && (
+                    <button
+                      type="button"
+                      data-tuck="bg-remove"
+                      onClick={() => change({ background: undefined })}
                     >
-                      <option value="all">{t('tuck.bg.all')}</option>
-                      <option value="sides">{t('tuck.bg.sides')}</option>
-                    </select>
-                  </label>
-                  {spec.background.over !== 'all' && (
-                    <div className="tuck-sets" data-tuck="bg-sides">
-                      {SIDE_IDS[kind].map((id) => {
-                        const list = spec.background!.over as string[]
-                        return (
-                          <label key={id} className="tuck-check">
-                            <input
-                              type="checkbox"
-                              checked={list.includes(id)}
-                              data-tuck-bg-side={id}
-                              onChange={(e) =>
-                                change({
-                                  background: {
-                                    ...spec.background!,
-                                    over: e.target.checked
-                                      ? [...list, id]
-                                      : list.filter((x) => x !== id)
-                                  }
-                                })
-                              }
-                            />
-                            {sideName(id)}
-                          </label>
-                        )
-                      })}
-                    </div>
+                      {t('tuck.bg.remove')}
+                    </button>
                   )}
-                  <label>
-                    {t('tuck.turn')}
-                    <select
-                      value={spec.background.turn ?? 0}
-                      data-tuck="bg-turn"
-                      onChange={(e) =>
-                        change({
-                          background: { ...spec.background!, turn: Number(e.target.value) }
-                        })
-                      }
-                    >
-                      <option value={0}>{t('tuck.turn.0')}</option>
-                      <option value={90}>{t('tuck.turn.90')}</option>
-                      <option value={180}>{t('tuck.turn.180')}</option>
-                      <option value={270}>{t('tuck.turn.270')}</option>
-                    </select>
-                  </label>
-                </>
-              )}
-            </div>
+                </span>
+                {spec.background && (
+                  <>
+                    <span className="tuck-image-name" title={spec.background.src}>
+                      {spec.background.src.split('/').pop()}
+                    </span>
+                    <label>
+                      {t('tuck.bg.over')}
+                      <select
+                        value={spec.background.over === 'all' ? 'all' : 'sides'}
+                        data-tuck="bg-over"
+                        onChange={(e) =>
+                          change({
+                            background: {
+                              ...spec.background!,
+                              over: e.target.value === 'all' ? 'all' : [sideId]
+                            }
+                          })
+                        }
+                      >
+                        <option value="all">{t('tuck.bg.all')}</option>
+                        <option value="sides">{t('tuck.bg.sides')}</option>
+                      </select>
+                    </label>
+                    {spec.background.over !== 'all' && (
+                      <div className="tuck-sets" data-tuck="bg-sides">
+                        {SIDE_IDS[kind].map((id) => {
+                          const list = spec.background!.over as string[]
+                          return (
+                            <label key={id} className="tuck-check">
+                              <input
+                                type="checkbox"
+                                checked={list.includes(id)}
+                                data-tuck-bg-side={id}
+                                onChange={(e) =>
+                                  change({
+                                    background: {
+                                      ...spec.background!,
+                                      over: e.target.checked
+                                        ? [...list, id]
+                                        : list.filter((x) => x !== id)
+                                    }
+                                  })
+                                }
+                              />
+                              {sideName(id)}
+                            </label>
+                          )
+                        })}
+                      </div>
+                    )}
+                    <label>
+                      {t('tuck.turn')}
+                      <select
+                        value={spec.background.turn ?? 0}
+                        data-tuck="bg-turn"
+                        onChange={(e) =>
+                          change({
+                            background: { ...spec.background!, turn: Number(e.target.value) }
+                          })
+                        }
+                      >
+                        <option value={0}>{t('tuck.turn.0')}</option>
+                        <option value={90}>{t('tuck.turn.90')}</option>
+                        <option value={180}>{t('tuck.turn.180')}</option>
+                        <option value={270}>{t('tuck.turn.270')}</option>
+                      </select>
+                    </label>
+                  </>
+                )}
+              </div>
+            )}
             <span className="tuck-inline">
               <label className="tuck-color">
                 {t('tuck.color')}
@@ -1211,10 +1381,6 @@ export default function TuckBoxDialog({
                   value={color}
                   onChange={(e) => change({ color: e.target.value })}
                 />
-              </label>
-              <label className="tuck-color">
-                {t('tuck.ink')}
-                <input type="color" value={ink} onChange={(e) => change({ ink: e.target.value })} />
               </label>
             </span>
             <label>
@@ -1260,41 +1426,72 @@ export default function TuckBoxDialog({
                     {t('tuck.split', { n: sheets.pages.length })}
                   </p>
                 ) : null}
+                <div className="proto-zoom-bar">
+                  <button
+                    type="button"
+                    title={t('proto.zoom.out')}
+                    data-tuck="zoom-out"
+                    disabled={zoom <= 1}
+                    onClick={() => setZoom((z) => Math.max(1, z / 1.5))}
+                  >
+                    −
+                  </button>
+                  <button type="button" data-tuck="zoom-fit" onClick={() => setZoom(1)}>
+                    {Math.round(zoom * 100)}%
+                  </button>
+                  <button
+                    type="button"
+                    title={t('proto.zoom.in')}
+                    data-tuck="zoom-in"
+                    disabled={zoom >= 8}
+                    onClick={() => setZoom((z) => Math.min(8, z * 1.5))}
+                  >
+                    +
+                  </button>
+                </div>
                 <div
                   className="tuck-sheets"
                   data-tuck="preview"
                   data-ready={ready ? 'yes' : 'no'}
                   data-pages={sheets.pages.length}
+                  onWheel={(e) => {
+                    // con ⌘ o Ctrl la rotella ingrandisce
+                    if (!e.ctrlKey && !e.metaKey) return
+                    setZoom((z) => Math.min(8, Math.max(1, z * (e.deltaY < 0 ? 1.2 : 1 / 1.2))))
+                  }}
                 >
-                  {sheets.pages.map((page, i) => (
-                    <div
-                      key={i}
-                      className="tuck-sheet"
-                      style={{
-                        aspectRatio: `${sheets.w} / ${sheets.h}`,
-                        flex: 'none',
-                        height: 'auto',
-                        // una riga alta quanto l'anteprima; i fogli di un pezzo a fette stanno
-                        // in righe e colonne come vanno rimontati, due righe in vista
-                        width: `min(${Math.floor(100 / (sheets.perRow ?? Math.min(4, sheets.pages.length))) - 1}%, calc((min(100vh - 350px, 620px) - 26px) * ${(sheets.w / sheets.h / Math.min(2, sheets.rows ?? 1)).toFixed(4)}))`
-                      }}
-                    >
-                      {page.map((it) => (
-                        <div
-                          key={it.id}
-                          className="tuck-part"
-                          data-tuck-part={it.join ?? it.id}
-                          style={{
-                            left: `${((it.x - 0.5) / sheets.w) * 100}%`,
-                            top: `${((it.y - 0.5) / sheets.h) * 100}%`,
-                            width: `${(it.w / sheets.w) * 100}%`,
-                            height: `${(it.h / sheets.h) * 100}%`
-                          }}
-                          dangerouslySetInnerHTML={{ __html: it.svg }}
-                        />
-                      ))}
-                    </div>
-                  ))}
+                  {/* larga quanto il riquadro prima dell'ingrandimento: così i fogli crescono davvero */}
+                  <div className="tuck-sheets-in" style={{ zoom, width: `${zoom * 100}%` }}>
+                    {sheets.pages.map((page, i) => (
+                      <div
+                        key={i}
+                        className="tuck-sheet"
+                        style={{
+                          aspectRatio: `${sheets.w} / ${sheets.h}`,
+                          flex: 'none',
+                          height: 'auto',
+                          // una riga alta quanto l'anteprima; i fogli di un pezzo a fette stanno
+                          // in righe e colonne come vanno rimontati, due righe in vista
+                          width: `min(${Math.floor(100 / (sheets.perRow ?? Math.min(4, sheets.pages.length))) - 1}%, calc((min(100vh - 350px, 620px) - 26px) * ${(sheets.w / sheets.h / Math.min(2, sheets.rows ?? 1)).toFixed(4)}))`
+                        }}
+                      >
+                        {page.map((it) => (
+                          <div
+                            key={it.id}
+                            className="tuck-part"
+                            data-tuck-part={it.join ?? it.id}
+                            style={{
+                              left: `${((it.x - 0.5) / sheets.w) * 100}%`,
+                              top: `${((it.y - 0.5) / sheets.h) * 100}%`,
+                              width: `${(it.w / sheets.w) * 100}%`,
+                              height: `${(it.h / sheets.h) * 100}%`
+                            }}
+                            dangerouslySetInnerHTML={{ __html: it.svg }}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 <p className="muted tuck-how">
                   {t(

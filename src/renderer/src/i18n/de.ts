@@ -8395,5 +8395,19 @@ export const de: Record<MessageKey, string> = {
   'proto.gapX': 'Spalten',
   'proto.gapY': 'Zeilen',
   'proto.zoom.in': 'Vergrößern (auch ⌘ oder Strg mit dem Mausrad)',
-  'proto.zoom.out': 'Verkleinern'
+  'proto.zoom.out': 'Verkleinern',
+  'tuck.textColor': 'Farbe dieses Textes',
+  'tuck.outline': 'Kontur um die Buchstaben',
+  'tuck.outlineColor': 'Farbe der Kontur',
+  'tuck.spread': 'Das Bild bedeckt',
+  'tuck.spreadHint':
+    'Ein Bild kann von seiner Seite auf die Nachbarseiten laufen oder das ganze Teil bedecken. Bilder und Texte der anderen Seiten bleiben darüber.',
+  'tuck.spread.own': 'Nur diese Seite',
+  'tuck.spread.sides': 'Diese Seite und weitere…',
+  'tuck.spread.all': 'Das ganze Teil, mit Laschen',
+  'tuck.offset': 'Bild verschieben (mm)',
+  'tuck.offsetHint':
+    'Verschiebt das Bild aus der Mitte, so wie man es aufrecht liest: nach rechts und nach unten mit positiven Zahlen',
+  'tuck.offset.x': 'Seitlich',
+  'tuck.offset.y': 'Nach unten'
 }

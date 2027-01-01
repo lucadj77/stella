@@ -14,7 +14,13 @@ export interface BoxText {
   bold: boolean
   italic: boolean
   color: string
+  /** Il colore del contorno delle lettere; vuoto o assente = senza contorno */
+  outline?: string
 }
+
+/** Il contorno delle lettere: sottile, in proporzione al corpo */
+const outlineOf = (t: BoxText): { stroke?: { color: string; width: string } } =>
+  t.outline ? { stroke: { color: t.outline, width: '7%' } } : {}
 
 /** Un lato largo `w` e alto `h` mm (letto dritto) con una scritta al centro */
 export function textFace(w: number, h: number, t: BoxText): Template {
@@ -42,6 +48,7 @@ export function textFace(w: number, h: number, t: BoxText): Template {
         weight: t.bold ? 700 : 400,
         italic: t.italic,
         color: t.color,
+        ...outlineOf(t),
         align: 'center',
         valign: 'middle',
         wrap: true,
@@ -106,6 +113,7 @@ export function textsFace(
     weight: t.bold ? 700 : 400,
     italic: t.italic,
     color: t.color,
+    ...outlineOf(t),
     align: 'center',
     valign,
     wrap: true,

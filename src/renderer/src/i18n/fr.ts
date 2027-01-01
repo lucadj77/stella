@@ -8399,5 +8399,19 @@ export const fr: Record<MessageKey, string> = {
   'proto.gapX': 'Colonnes',
   'proto.gapY': 'Lignes',
   'proto.zoom.in': 'Agrandir (aussi ⌘ ou Ctrl avec la molette)',
-  'proto.zoom.out': 'Réduire'
+  'proto.zoom.out': 'Réduire',
+  'tuck.textColor': 'Couleur de ce texte',
+  'tuck.outline': 'Contour autour des lettres',
+  'tuck.outlineColor': 'Couleur du contour',
+  'tuck.spread': 'L’image couvre',
+  'tuck.spreadHint':
+    'Une image peut sortir de son côté sur les côtés voisins, ou s’étendre sur toute la pièce. Les images et les textes des autres côtés restent au-dessus.',
+  'tuck.spread.own': 'Ce côté seulement',
+  'tuck.spread.sides': 'Ce côté et d’autres…',
+  'tuck.spread.all': 'Toute la pièce, rabats compris',
+  'tuck.offset': 'Déplacer l’image (mm)',
+  'tuck.offsetHint':
+    'Décale l’image depuis le centre, telle qu’on la lit droite : vers la droite et vers le bas avec des nombres positifs',
+  'tuck.offset.x': 'De côté',
+  'tuck.offset.y': 'Vers le bas'
 }

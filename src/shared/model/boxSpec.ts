@@ -26,6 +26,14 @@ export interface SideSpec {
   /** Carattere, corpo, grassetto e corsivo delle scritte di questo lato: senza, quelli della scatola */
   titleFormat?: TextFormat
   subtitleFormat?: TextFormat
+  /**
+   * La figura si stende anche su altri lati dello stesso pezzo (i loro nomi), o su tutto il
+   * pezzo, linguette comprese ('all'): le figure e le scritte degli altri lati le stanno sopra
+   */
+  spread?: 'all' | string[]
+  /** La figura spostata, in millimetri, per chi la legge dritta */
+  dx?: number
+  dy?: number
 }
 
 /** Un'immagine di sfondo: su tutto il pezzo, linguette comprese, o sui lati scelti presi insieme */
@@ -65,7 +73,8 @@ export function boxContent(
   return { cardW: w, cardH: h, count: all, piles: 1 }
 }
 
-export type TextFormat = Omit<BoxText, 'text' | 'color'>
+/** Il colore e il contorno sono della singola scritta: senza colore vale quello della scatola */
+export type TextFormat = Omit<BoxText, 'text' | 'color'> & { color?: string }
 export const PLAIN_FORMAT: TextFormat = { font: '', size: 0, bold: true, italic: false }
 
 export interface BoxSpec {

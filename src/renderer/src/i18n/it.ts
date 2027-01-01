@@ -8286,5 +8286,19 @@ export const it: Record<MessageKey, string> = {
   'proto.gapX': 'Colonne',
   'proto.gapY': 'Righe',
   'proto.zoom.in': 'Ingrandisci (anche ⌘ o Ctrl con la rotella)',
-  'proto.zoom.out': 'Rimpicciolisci'
+  'proto.zoom.out': 'Rimpicciolisci',
+  'tuck.textColor': 'Colore di questa scritta',
+  'tuck.outline': 'Contorno intorno alle lettere',
+  'tuck.outlineColor': 'Colore del contorno',
+  'tuck.spread': 'La figura copre',
+  'tuck.spreadHint':
+    'Una figura può uscire dal suo lato su quelli accanto, o stendersi su tutto il pezzo. Le figure e le scritte degli altri lati le restano sopra.',
+  'tuck.spread.own': 'Solo questo lato',
+  'tuck.spread.sides': 'Questo lato e altri…',
+  'tuck.spread.all': 'Tutto il pezzo, linguette comprese',
+  'tuck.offset': 'Sposta la figura (mm)',
+  'tuck.offsetHint':
+    'Sposta la figura dal centro, per come la leggi dritta: a destra e in basso con i numeri positivi',
+  'tuck.offset.x': 'Di lato',
+  'tuck.offset.y': 'In basso'
 }

@@ -261,6 +261,8 @@ export interface NetArt {
   faces: Record<string, BoxFaces>
   /** Un'immagine sotto i lati, stesa su più lati o su tutto il pezzo */
   background?: BoxBackground
+  /** Le figure dei lati che si stendono su altri lati */
+  spreads?: BoxBackground[]
   /** Scritte per i lati senza immagine, finché le immagini non sono pronte */
   texts?: Record<string, string>
   /** La parola «colla» sulle linguette, e il nome del pezzo scritto accanto */
@@ -281,6 +283,7 @@ export function netSvg(net: BoxNet, art: NetArt): string {
     `<path d="${net.cut}" fill="${esc(art.color || '#ffffff')}" stroke="none" data-box="fill"/>`
   )
   if (art.background) out.push(backgroundSvg(art.background, `net-bg-${net.name}`))
+  ;(art.spreads ?? []).forEach((sp, i) => out.push(backgroundSvg(sp, `net-sp-${net.name}-${i}`)))
   for (const panel of net.panels) {
     const id = `${net.name}.${panel.key}`
     const pic = art.faces[id]

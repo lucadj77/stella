@@ -8327,5 +8327,19 @@ export const es: Record<MessageKey, string> = {
   'proto.gapX': 'Columnas',
   'proto.gapY': 'Filas',
   'proto.zoom.in': 'Ampliar (también ⌘ o Ctrl con la rueda)',
-  'proto.zoom.out': 'Reducir'
+  'proto.zoom.out': 'Reducir',
+  'tuck.textColor': 'Color de este texto',
+  'tuck.outline': 'Contorno alrededor de las letras',
+  'tuck.outlineColor': 'Color del contorno',
+  'tuck.spread': 'La imagen cubre',
+  'tuck.spreadHint':
+    'Una imagen puede salir de su lado hacia los lados contiguos, o extenderse por toda la pieza. Las imágenes y los textos de los otros lados quedan encima.',
+  'tuck.spread.own': 'Solo este lado',
+  'tuck.spread.sides': 'Este lado y otros…',
+  'tuck.spread.all': 'Toda la pieza, solapas incluidas',
+  'tuck.offset': 'Mover la imagen (mm)',
+  'tuck.offsetHint':
+    'Desplaza la imagen desde el centro, tal como se lee derecha: a la derecha y hacia abajo con números positivos',
+  'tuck.offset.x': 'De lado',
+  'tuck.offset.y': 'Hacia abajo'
 }

@@ -312,6 +312,8 @@ export interface BoxArt {
   folds: boolean
   /** Un'immagine sotto i lati, stesa su più lati o su tutto il pezzo */
   background?: BoxBackground
+  /** Le figure dei lati che si stendono su altri lati, sotto le figure e le scritte degli altri */
+  spreads?: BoxBackground[]
   /**
    * Un'immagine già pronta per un lato: prende il posto della scritta o dell'immagine di quel
    * lato. `w` e `h` sono la misura in mm di ciò che mostra, letto dritto
@@ -332,6 +334,11 @@ export interface BoxPicture {
   /** La parte del lato che prende, da 0 (in alto per chi legge) a 1: senza, tutto il lato */
   from?: number
   to?: number
+  /** Spostata di tanti millimetri, per chi la legge dritta: a destra e in basso i positivi */
+  dx?: number
+  dy?: number
+  /** Messa alla sua misura vera dentro un ritaglio, non chiusa nel riquadro: per più lati */
+  free?: boolean
 }
 
 /** Che cosa sta su un lato: un'immagine, o più immagini una sull'altra (figura e scritte) */
@@ -354,6 +361,8 @@ export interface BoxBackground {
   rect: BoxRect
   /** Il ritaglio, come tracciato: il contorno del pezzo, o i riquadri dei lati scelti */
   clip: string
+  /** Il verso di partenza: quello in cui si legge il lato da cui la figura si stende */
+  base?: number
 }
 
 /**
@@ -385,7 +394,7 @@ export function backgroundArea(
 export function backgroundSvg(bg: BoxBackground, id: string): string {
   return (
     `<defs><clipPath id="${id}"><path d="${bg.clip}"/></clipPath></defs>` +
-    `<g clip-path="url(#${id})" data-box="background">${face({ ...bg.pic, cover: true }, bg.rect, 0)}</g>`
+    `<g clip-path="url(#${id})" data-box="background">${face({ ...bg.pic, cover: bg.pic.cover ?? true }, bg.rect, bg.base ?? 0)}</g>`
   )
 }
 
@@ -432,10 +441,12 @@ export function face(pic: BoxPicture, whole: BoxRect, base: number): string {
   const k = pic.cover
     ? Math.max(along / pic.w, across / pic.h)
     : Math.min((along - 2 * pad) / pic.w, (across - 2 * pad) / pic.h)
-  const w = pic.cover ? along : pic.w * k
-  const h = pic.cover ? across : pic.h * k
+  const w = pic.cover && !pic.free ? along : pic.w * k
+  const h = pic.cover && !pic.free ? across : pic.h * k
+  const ox = pic.dx ?? 0
+  const oy = pic.dy ?? 0
   const rot = turn ? ` transform="rotate(${turn} ${cx} ${cy})"` : ''
-  return `<image href="${esc(pic.href)}" x="${r2(cx - w / 2)}" y="${r2(cy - h / 2)}" width="${r2(w)}" height="${r2(h)}" preserveAspectRatio="xMidYMid ${pic.cover ? 'slice' : 'meet'}"${rot}/>`
+  return `<image href="${esc(pic.href)}" x="${r2(cx - w / 2 + ox)}" y="${r2(cy - h / 2 + oy)}" width="${r2(w)}" height="${r2(h)}" preserveAspectRatio="xMidYMid ${pic.cover ? 'slice' : 'meet'}"${rot}/>`
 }
 
 /** Una scritta al centro di un riquadro, girata di `turn` gradi, che non esce dal lato lungo */
@@ -451,7 +462,7 @@ export function label(text: string, r: BoxRect, turn: number, ink: string, max: 
   return `<text x="${cx}" y="${cy}" transform="rotate(${turn} ${cx} ${cy})" font-family="Inter, Helvetica, Arial, sans-serif" font-weight="700" font-size="${size}" fill="${esc(ink)}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`
 }
 
-const TURN: Record<BoxPanel, number> = {
+export const TURN: Record<BoxPanel, number> = {
   back: 0,
   front: 0,
   left: 90,
@@ -503,6 +514,9 @@ export function tuckBoxSvg(
   )
   if (art.background)
     parts.push(backgroundSvg(art.background, `box-bg-${Math.round(part.x0 * 100)}`))
+  ;(art.spreads ?? []).forEach((sp, i) =>
+    parts.push(backgroundSvg(sp, `box-sp-${i}-${Math.round(part.x0 * 100)}`))
+  )
   const shown = (p: BoxPanel): boolean =>
     panels[p].x + panels[p].w / 2 >= part.x0 && panels[p].x + panels[p].w / 2 <= part.x1
   const f = art.faces ?? {}

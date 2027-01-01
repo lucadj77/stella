@@ -19835,14 +19835,30 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   margin: 0;
   font-weight: 600;
 }
-.tuck-sheets {
+.tuck-sheets-in {
   display: flex;
   flex-wrap: wrap;
-  overflow-y: auto;
   align-content: flex-start;
   gap: 12px;
   justify-content: center;
   align-items: flex-start;
+}
+.tuck-swatch {
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  flex: none;
+}
+.tuck-outline-mark {
+  font-weight: 700;
+  color: #fff;
+  -webkit-text-stroke: 1px #333;
+}
+.tuck-label {
+  font-size: 13px;
+}
+.tuck-sheets {
+  overflow: auto;
   height: min(calc(100vh - 350px), 620px);
   background: #e9e9ec;
   border: 1px solid var(--border);

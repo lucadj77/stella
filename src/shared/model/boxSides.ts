@@ -74,6 +74,10 @@ export interface ResolvedSide {
   title: string
   subtitle: string
   place: 'above' | 'over'
+  /** Gli altri lati su cui la figura si stende, o tutto il pezzo */
+  spread: 'all' | string[]
+  dx: number
+  dy: number
 }
 
 /** Che cosa porta un lato: le scelte dell'autore, e dove mancano quelle di partenza */
@@ -99,7 +103,10 @@ export function resolveSide(spec: BoxSpec, id: string, ctx: SideContext): Resolv
     turn: own.turn ?? (ctx.quarter && role ? 90 : 0),
     title: own.title ?? title,
     subtitle: own.subtitle ?? '',
-    place: own.place ?? 'above'
+    place: own.place ?? 'above',
+    spread: own.spread ?? [],
+    dx: own.dx ?? 0,
+    dy: own.dy ?? 0
   }
 }
 

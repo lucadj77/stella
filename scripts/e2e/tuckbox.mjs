@@ -228,35 +228,77 @@ await run(async ({ win, project }) => {
     'the side is drawn again with its own size and weight'
   )
 
-  step('a background image over the whole piece, then over two sides')
-  await dialog.locator('[data-tuck=bg-choose]').click()
-  const bgTile = win.locator('.asset-tile:has(img)').first()
-  await bgTile.waitFor()
-  await bgTile.click()
+  step('the picture of a side runs over other sides, and moves')
+  await dialog.locator('[data-tuck=side]').selectOption('front')
+  await dialog.locator('[data-tuck=picture]').selectOption('card')
+  await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000)
+  const spread = preview.locator('[data-box=background]')
+  check((await spread.count()) === 0, 'a picture on its own side is not cut out')
+  await dialog.locator('[data-tuck=spread]').selectOption('sides')
+  await dialog.locator('[data-tuck-spread-side=left]').check()
+  const clipOf = () => preview.locator('clipPath[id^=box-sp] path').first().getAttribute('d')
   check(
     await until(
-      async () => (await preview.locator('[data-box=background] image').count()) === 1,
+      async () =>
+        (await spread.locator('image').count()) === 1 &&
+        ((await clipOf()) ?? '').split('M').length - 1 >= 2,
       20000
     ),
-    'the background is under the sides'
+    'the picture is drawn once, cut on the sides it covers: ' + (await clipOf())
   )
-  const clipOf = () => preview.locator('clipPath[id^=box-bg] path').first().getAttribute('d')
-  const whole = await clipOf()
-  check((whole ?? '').length > 200, 'cut on the outline of the box, flaps included')
-  await dialog.locator('[data-tuck=bg-over]').selectOption('sides')
-  await dialog.locator('[data-tuck-bg-side=front]').check()
-  await dialog.locator('[data-tuck-bg-side=left]').check()
+  const xOf = async () => Number(await spread.locator('image').first().getAttribute('x'))
+  const x0 = await xOf()
+  await dialog.locator('[data-tuck=offset-x]').fill('7')
+  let x1 = x0
   check(
-    await until(async () => ((await clipOf()) ?? '').split('M').length - 1 === 2, 20000),
-    'then only on the two sides chosen, taken together'
+    await until(async () => Math.abs((x1 = await xOf()) - x0 - 7) < 0.05),
+    'moved sideways by 7 mm: ' + x0 + ' → ' + x1
   )
   await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000)
-  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-background.png') })
-  await dialog.locator('[data-tuck=bg-remove]').click()
+  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-spread.png') })
+  await dialog.locator('[data-tuck=spread]').selectOption('all')
   check(
-    await until(async () => (await preview.locator('[data-box=background]').count()) === 0),
-    'and it can be removed'
+    await until(async () => ((await clipOf()) ?? '').length > 200, 20000),
+    'over the whole piece it is cut on the outline, flaps included'
   )
+  await dialog.locator('[data-tuck=spread]').selectOption('own')
+  check(
+    await until(async () => (await spread.count()) === 1),
+    'back on its side it stays moved, cut on that side'
+  )
+  await dialog.locator('[data-tuck=offset-x]').fill('0')
+  check(await until(async () => (await spread.count()) === 0), 'and back in place it is as before')
+
+  step('a colour and an outline for one text, and the zoom')
+  await dialog.locator('[data-tuck=side]').selectOption('left')
+  const leftImgs = () =>
+    preview.locator('image').evaluateAll((els) => els.map((e) => e.getAttribute('href')).join('|'))
+  const plain = await leftImgs()
+  await dialog.locator('[data-tuck=color-sideTitle]').fill('#c2185b')
+  await dialog.locator('[data-tuck=outline-sideTitle]').click()
+  check(
+    await until(
+      async () =>
+        (await preview.getAttribute('data-ready')) === 'yes' && (await leftImgs()) !== plain,
+      20000
+    ),
+    'the side is drawn again with its colour and outline'
+  )
+  check(
+    await dialog.locator('[data-tuck=outline-color-sideTitle]').isVisible(),
+    'the outline has its own colour'
+  )
+  const sheetBox = () => preview.locator('.tuck-sheet').first().boundingBox()
+  const small = await sheetBox()
+  await dialog.locator('[data-tuck=zoom-in]').click()
+  await dialog.locator('[data-tuck=zoom-in]').click()
+  const big = await sheetBox()
+  check(
+    big.width > small.width * 2,
+    'the preview zooms in: ' + Math.round((big.width / small.width) * 100) + '%'
+  )
+  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-zoom.png') })
+  await dialog.locator('[data-tuck=zoom-fit]').click()
 
   step('the rulebook in the box')
   const insideOf = async () =>
