@@ -8169,10 +8169,10 @@ export const de: Record<MessageKey, string> = {
   'tuck.saved': 'Gespeichert in {file}',
   'proto.menu': 'Komponente aus fertigen Bildern…',
   'proto.menuHint':
-    'Anderswo gezeichnete Karten, eine pro Datei oder mehrere pro Bogen, werden eine Komponente zum Drucken und Spielen',
+    'Mache aus Bildern, die du schon hast, oder aus den Seiten eines PDF eine Komponente: eine Karte pro Bild oder im Raster zerschnittene Bögen',
   'proto.title': 'Komponente aus fertigen Bildern',
   'proto.intro':
-    'Für Karten, die du schon anderswo gezeichnet hast. Stella erstellt eine Komponente mit einer Karte pro Bild: drucken, auf den Spieltisch legen und an Tabletop Simulator senden wie jede andere. Die Vorlage zeigt nur das Bild, Ebenen kannst du später hinzufügen.',
+    'Für Karten, die du schon als Bilder oder als PDF hast: von Hand gezeichnet und gescannt, mit einem anderen Programm gemacht oder ein Bogen mit vielen Karten. Stella erstellt ein Set mit einer Karte pro Bild und eine Vorlage, die es ganz zeigt; Texte und weitere Ebenen fügst du später hinzu.',
   'proto.folder': 'Bilder aus',
   'proto.folderOption': '{folder} ({n} {n:Bild|Bilder})',
   'proto.noFolders': 'Noch keine Bilder im Projekt',
@@ -8278,5 +8278,13 @@ export const de: Record<MessageKey, string> = {
   'tuck.mark.glue': 'Kleber',
   'tuck.mark.glueEdge': 'die Klebelasche kommt hinter diese Seite',
   'tuck.mark.join': 'A · Kleber',
-  'tuck.mark.joinEdge': 'Lasche A kommt hinter diese Kante'
+  'tuck.mark.joinEdge': 'Lasche A kommt hinter diese Kante',
+  'proto.pdf': 'Seiten eines PDF hinzufügen…',
+  'proto.pdfHint':
+    'Jede Seite wird ein Bild des Projekts mit 300 dpi, in einem Ordner mit dem Namen des PDF: eine Karte pro Seite oder ein Bogen zum Zerschneiden im Raster',
+  'proto.pdfOpening': 'PDF wird geöffnet…',
+  'proto.pdfReading': 'Seite {done} von {total} wird gelesen…',
+  'proto.pdfDone': '{n} {n:Seite|Seiten} gelesen, jetzt in {folder}',
+  'proto.pdfCut': 'Nur die ersten {n} Seiten wurden gelesen, jetzt in {folder}',
+  'proto.pdfEmpty': 'Das PDF hat keine Seiten.'
 }

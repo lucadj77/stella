@@ -8171,10 +8171,10 @@ export const fr: Record<MessageKey, string> = {
   'tuck.saved': 'Enregistrée dans {file}',
   'proto.menu': 'Composant à partir d’images prêtes…',
   'proto.menuHint':
-    'Des cartes dessinées ailleurs, une par fichier ou plusieurs par feuille, deviennent un composant à imprimer et jouer',
+    "Transformez des images que vous avez déjà, ou les pages d'un PDF, en composant : une carte par image, ou des feuilles découpées en grille",
   'proto.title': 'Composant à partir d’images prêtes',
   'proto.intro':
-    'Pour les cartes déjà dessinées ailleurs. Stella crée un composant avec une carte par image : vous l’imprimez, le posez sur la table de jeu et l’envoyez vers Tabletop Simulator comme les autres. Le modèle ne montre que l’image, et vous pourrez lui ajouter des calques plus tard.',
+    "Pour les cartes que vous avez déjà en images ou en PDF : dessinées à la main et scannées, faites avec un autre programme, ou une feuille avec beaucoup de cartes. Stella crée un set avec une carte par image et un modèle qui la montre entière ; textes et autres calques s'ajoutent ensuite.",
   'proto.folder': 'Images de',
   'proto.folderOption': '{folder} ({n} {n:image|images})',
   'proto.noFolders': 'Pas encore d’images dans le projet',
@@ -8281,5 +8281,13 @@ export const fr: Record<MessageKey, string> = {
   'tuck.mark.glue': 'colle',
   'tuck.mark.glueEdge': 'la languette de colle va derrière ce flanc',
   'tuck.mark.join': 'A · colle',
-  'tuck.mark.joinEdge': 'la languette A va derrière ce bord'
+  'tuck.mark.joinEdge': 'la languette A va derrière ce bord',
+  'proto.pdf': "Ajouter les pages d'un PDF…",
+  'proto.pdfHint':
+    'Chaque page devient une image du projet à 300 ppp, dans un dossier au nom du PDF : une carte par page, ou une feuille à découper en grille',
+  'proto.pdfOpening': 'Ouverture du PDF…',
+  'proto.pdfReading': 'Lecture de la page {done} sur {total}…',
+  'proto.pdfDone': '{n} {n:page lue|pages lues}, maintenant dans {folder}',
+  'proto.pdfCut': 'Seules les {n} premières pages ont été lues, maintenant dans {folder}',
+  'proto.pdfEmpty': "Le PDF n'a pas de pages."
 }

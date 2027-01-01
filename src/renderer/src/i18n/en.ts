@@ -7968,10 +7968,10 @@ export const en = {
   'tuck.saved': 'Saved in {file}',
   'proto.menu': 'Component from ready images…',
   'proto.menuHint':
-    'Cards drawn elsewhere, one per file or several per sheet, become a component to print and play',
+    'Turn pictures you already have, or the pages of a PDF, into a component: one card per image, or sheets cut in a grid',
   'proto.title': 'Component from ready images',
   'proto.intro':
-    'For cards you already drew elsewhere. Stella makes a component with one card per image: you can print it, put it on the game table and send it to Tabletop Simulator like any other. The template only shows the image, and you can add layers to it later.',
+    'For cards you already have as pictures or as a PDF: drawn by hand and scanned, made with another program, or a sheet with many cards. Stella creates a set with one card per image and a template that shows it whole; you can add texts and other layers later.',
   'proto.folder': 'Images from',
   'proto.folderOption': '{folder} ({n} {n:image|images})',
   'proto.noFolders': 'No images in the project yet',
@@ -8076,7 +8076,15 @@ export const en = {
   'tuck.mark.glue': 'glue',
   'tuck.mark.glueEdge': 'the glue flap goes behind this side',
   'tuck.mark.join': 'A · glue',
-  'tuck.mark.joinEdge': 'tab A goes behind this edge'
+  'tuck.mark.joinEdge': 'tab A goes behind this edge',
+  'proto.pdf': 'Add the pages of a PDF…',
+  'proto.pdfHint':
+    'Every page becomes an image of the project at 300 dpi, in a folder with the name of the PDF: one card per page, or a sheet to cut in a grid',
+  'proto.pdfOpening': 'Opening the PDF…',
+  'proto.pdfReading': 'Reading page {done} of {total}…',
+  'proto.pdfDone': '{n} {n:page|pages} read, now in {folder}',
+  'proto.pdfCut': 'Only the first {n} pages were read, now in {folder}',
+  'proto.pdfEmpty': 'The PDF has no pages.'
 }
 
 export type MessageKey = keyof typeof en

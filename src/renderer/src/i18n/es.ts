@@ -8102,10 +8102,10 @@ export const es: Record<MessageKey, string> = {
   'tuck.saved': 'Guardada en {file}',
   'proto.menu': 'Componente a partir de imágenes listas…',
   'proto.menuHint':
-    'Las cartas dibujadas en otro programa, una por archivo o varias por hoja, se vuelven un componente para imprimir y jugar',
+    'Convierte imágenes que ya tienes, o las páginas de un PDF, en un componente: una carta por imagen, u hojas cortadas en cuadrícula',
   'proto.title': 'Componente a partir de imágenes listas',
   'proto.intro':
-    'Para las cartas que ya dibujaste en otro programa. Stella crea un componente con una carta por imagen: lo imprimes, lo pones en la mesa de juego y lo envías a Tabletop Simulator como cualquier otro. La plantilla solo muestra la imagen, y más adelante puedes añadirle capas.',
+    'Para las cartas que ya tienes como imágenes o como PDF: dibujadas a mano y escaneadas, hechas con otro programa, o una hoja con muchas cartas. Stella crea un set con una carta por imagen y una plantilla que la muestra entera; textos y otras capas los añades después.',
   'proto.folder': 'Imágenes de',
   'proto.folderOption': '{folder} ({n} {n:imagen|imágenes})',
   'proto.noFolders': 'Aún no hay imágenes en el proyecto',
@@ -8210,5 +8210,13 @@ export const es: Record<MessageKey, string> = {
   'tuck.mark.glue': 'cola',
   'tuck.mark.glueEdge': 'la solapa con cola va detrás de este costado',
   'tuck.mark.join': 'A · cola',
-  'tuck.mark.joinEdge': 'la solapa A va detrás de este borde'
+  'tuck.mark.joinEdge': 'la solapa A va detrás de este borde',
+  'proto.pdf': 'Añadir las páginas de un PDF…',
+  'proto.pdfHint':
+    'Cada página se vuelve una imagen del proyecto a 300 ppp, en una carpeta con el nombre del PDF: una carta por página, o una hoja para cortar en cuadrícula',
+  'proto.pdfOpening': 'Abriendo el PDF…',
+  'proto.pdfReading': 'Leyendo la página {done} de {total}…',
+  'proto.pdfDone': '{n} {n:página leída|páginas leídas}, ahora en {folder}',
+  'proto.pdfCut': 'Solo se leyeron las primeras {n} páginas, ahora en {folder}',
+  'proto.pdfEmpty': 'El PDF no tiene páginas.'
 }

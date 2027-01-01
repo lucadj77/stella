@@ -1,9 +1,45 @@
 // Prova del componente da immagini già pronte: una cartella di immagini diventa un set con una
-// carta per immagine e l'ultima come retro; poi le stesse immagini tagliate in griglia.
+// carta per immagine e l'ultima come retro; poi le stesse immagini tagliate in griglia; infine le
+// pagine di un PDF, lette come immagini con la loro misura vera.
 //   npx electron-vite build && xvfb-run -a node scripts/e2e/prototype.mjs
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync
+} from 'node:fs'
 import { join } from 'node:path'
 import { check, run, step, until, MOD } from './lib.mjs'
+
+/** Un PDF di tre pagine grandi come una carta da poker (180 × 252 punti), ognuna col suo colore */
+function cardsPdf() {
+  const colors = ['0.85 0.2 0.2', '0.2 0.55 0.3', '0.2 0.3 0.8']
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${colors.map((_, i) => `${4 + i * 2} 0 R`).join(' ')}] /Count ${colors.length} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
+  ]
+  colors.forEach((rgb, i) => {
+    const body = `${rgb} rg 12 12 156 228 re f 1 1 1 rg BT /F1 40 Tf 70 110 Td (${i + 1}) Tj ET`
+    objects.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 180 252] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>`,
+      `<< /Length ${body.length} >>\nstream\n${body}\nendstream`
+    )
+  })
+  let out = '%PDF-1.4\n'
+  const at = []
+  objects.forEach((o, i) => {
+    at.push(out.length)
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`
+  })
+  const xref = out.length
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  for (const a of at) out += `${String(a).padStart(10, '0')} 00000 n \n`
+  out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  return Buffer.from(out, 'latin1')
+}
 
 await run(
   async ({ win, project }) => {
@@ -78,6 +114,54 @@ await run(
       file().sets.some((s) => s.name === 'Cut'),
       'and the second set is in stella.json'
     )
+
+    step('the pages of a PDF become cards, at their real size')
+    const pdf = join(project, '..', 'Poker cards.pdf')
+    writeFileSync(pdf, cardsPdf())
+    dialog = await open()
+    await dialog.locator('[data-proto=pdf-file]').setInputFiles(pdf)
+    const note = dialog.locator('[data-proto=pdf-note]')
+    check(
+      await until(() => note.isVisible(), 60000),
+      'the pages are read: ' + (await note.innerText().catch(() => 'no note'))
+    )
+    check(
+      (await dialog.locator('[data-proto=folder]').inputValue()) === 'images/Poker cards',
+      'they are in a folder with the name of the PDF'
+    )
+    check((await dialog.locator('[data-proto=mode]').inputValue()) === 'cards', 'one card per page')
+    check(
+      (await dialog.locator('[data-proto=width]').inputValue()) === '63.5',
+      'the width is the one of the page: ' +
+        (await dialog.locator('[data-proto=width]').inputValue())
+    )
+    check(
+      (await dialog.locator('[data-proto=name]').inputValue()) === 'Poker cards',
+      'and the component takes the name of the PDF'
+    )
+    check(
+      await until(async () =>
+        (await summary.innerText().catch(() => '')).startsWith('3 cards of 63.5 × 88.9')
+      ),
+      'three cards of 63.5 × 88.9 mm: ' + (await summary.innerText().catch(() => 'no summary'))
+    )
+    await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'prototype-pdf.png') })
+    await dialog.locator('[data-proto=create]').click()
+    check(await until(async () => !(await dialog.isVisible()), 30000), 'the window closes')
+    check(
+      await until(async () => (await win.locator('.card-grid svg image').count()) >= 3),
+      'the cards show the pages'
+    )
+    await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'prototype-pdf-set.png') })
+    const pagesDir = join(project, 'assets', 'images', 'Poker cards')
+    const pages = existsSync(pagesDir) ? readdirSync(pagesDir) : []
+    check(
+      pages.join(',') === 'page-01.png,page-02.png,page-03.png',
+      'three pictures are in the project: ' + pages.join(', ')
+    )
+    // 180 punti a 300 punti per pollice fanno 750 pixel
+    const png = readFileSync(join(pagesDir, 'page-01.png'))
+    check(png.readUInt32BE(16) === 750 && png.readUInt32BE(20) === 1050, 'at 300 dpi')
   },
   (project) => {
     const from = join(project, 'assets', 'illustrations')

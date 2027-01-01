@@ -1,6 +1,7 @@
 // Un componente da immagini già pronte: una cartella di immagini del progetto (o scelte dal
-// computer) diventa un set, una carta per immagine o per casella di un foglio tagliato in griglia.
-import { useEffect, useMemo, useState } from 'react'
+// computer, o le pagine di un PDF) diventa un set, una carta per immagine o per casella di un
+// foglio tagliato in griglia.
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   heightFor,
   imageFolders,
@@ -18,6 +19,7 @@ import { messageFromError, type Message } from '../../../shared/messages'
 import type { LoadedProject, Sheet } from '../../../shared/project'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
+import { MAX_PDF_PAGES, pdfPages } from './pdfPages'
 
 const num = (text: string, fallback: number): number => {
   const n = Number(text.replace(',', '.'))
@@ -86,6 +88,9 @@ export default function ImagePrototypeDialog({
     null
   )
   const [busy, setBusy] = useState(false)
+  const [reading, setReading] = useState<{ done: number; total: number } | null>(null)
+  const [pdfNote, setPdfNote] = useState('')
+  const pdfInput = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<Message | null>(null)
 
   const images = useMemo(
@@ -178,6 +183,56 @@ export default function ImagePrototypeDialog({
     }
   }
 
+  /** Le pagine di un PDF diventano immagini del progetto, in una cartella con il suo nome */
+  const addPdf = async (file: File): Promise<void> => {
+    setError(null)
+    setPdfNote('')
+    setReading({ done: 0, total: 0 })
+    try {
+      const pages = await pdfPages(new Uint8Array(await file.arrayBuffer()), (done, total) =>
+        setReading({ done, total })
+      )
+      if (pages.length === 0) throw new Error(t('proto.pdfEmpty'))
+      const base =
+        file.name
+          .replace(/\.pdf$/i, '')
+          .replace(/[\\/:*?"<>|]/g, ' ')
+          .trim() || 'pdf'
+      // una cartella nuova a ogni lettura: le pagine di prima non si mescolano
+      let to = `images/${base}`
+      for (let n = 2; folders.some((f) => f.folder === to); n++) to = `images/${base} ${n}`
+      const digits = String(pages.length).length
+      onAssets(
+        await window.api.writeAssetFiles(
+          pages.map((page, i) => ({
+            path: `${to}/page-${String(i + 1).padStart(Math.max(2, digits), '0')}.png`,
+            data: page.data
+          })),
+          [],
+          {}
+        )
+      )
+      setFolder(to)
+      // pagine piccole sono carte, e il PDF ne dice la misura vera; pagine grandi sono fogli
+      const { w: pw } = pages[0]
+      if (pw <= 130) {
+        setMode('cards')
+        setWidth(String(Math.round(pw * 10) / 10))
+      } else setMode('sheets')
+      if (!name.trim() && isValidSheetName(base)) setName(base)
+      setPdfNote(
+        t(pages.length >= MAX_PDF_PAGES ? 'proto.pdfCut' : 'proto.pdfDone', {
+          n: pages.length,
+          folder: to
+        })
+      )
+    } catch (e) {
+      setError(messageFromError(e))
+    } finally {
+      setReading(null)
+    }
+  }
+
   const create = async (): Promise<void> => {
     if (!can) return
     setBusy(true)
@@ -244,6 +299,35 @@ export default function ImagePrototypeDialog({
             <button onClick={() => void add()} title={t('proto.addHint')}>
               {t('proto.add')}
             </button>
+            <button
+              disabled={!!reading}
+              data-proto="pdf"
+              title={t('proto.pdfHint')}
+              onClick={() => pdfInput.current?.click()}
+            >
+              {reading
+                ? reading.total
+                  ? t('proto.pdfReading', reading)
+                  : t('proto.pdfOpening')
+                : t('proto.pdf')}
+            </button>
+            <input
+              ref={pdfInput}
+              type="file"
+              accept="application/pdf,.pdf"
+              hidden
+              data-proto="pdf-file"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (file) void addPdf(file)
+              }}
+            />
+            {pdfNote && (
+              <span className="muted proto-pdf-note" data-proto="pdf-note">
+                {pdfNote}
+              </span>
+            )}
             <label>
               {t('proto.each')}
               <select
@@ -328,6 +412,7 @@ export default function ImagePrototypeDialog({
                 min={5}
                 step={0.5}
                 value={width}
+                data-proto="width"
                 onChange={(e) => setWidth(e.target.value)}
               />
             </label>

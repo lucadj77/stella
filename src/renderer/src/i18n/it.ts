@@ -8065,10 +8065,10 @@ export const it: Record<MessageKey, string> = {
   'tuck.saved': 'Salvata in {file}',
   'proto.menu': 'Componente da immagini già pronte…',
   'proto.menuHint':
-    'Le carte disegnate altrove, una per file o più per foglio, diventano un componente da stampare e giocare',
+    'Trasforma immagini che hai già, o le pagine di un PDF, in un componente: una carta per immagine, oppure fogli tagliati in griglia',
   'proto.title': 'Componente da immagini già pronte',
   'proto.intro':
-    'Per le carte che hai già disegnato altrove. Stella crea un componente con una carta per immagine: lo stampi, lo metti sul tavolo di gioco e lo mandi a Tabletop Simulator come ogni altro. Il template mostra solo l’immagine, e più avanti puoi aggiungergli livelli.',
+    'Per le carte che hai già come immagini o come PDF: disegnate a mano e scansionate, fatte con un altro programma, o un foglio con tante carte. Stella crea un set con una carta per immagine e un template che la mostra intera; testi e altri livelli li aggiungi dopo.',
   'proto.folder': 'Immagini da',
   'proto.folderOption': '{folder} ({n} {n:immagine|immagini})',
   'proto.noFolders': 'Ancora nessuna immagine nel progetto',
@@ -8172,5 +8172,13 @@ export const it: Record<MessageKey, string> = {
   'tuck.mark.glue': 'colla',
   'tuck.mark.glueEdge': 'la linguetta con la colla va dietro questo fianco',
   'tuck.mark.join': 'A · colla',
-  'tuck.mark.joinEdge': 'la linguetta A va dietro questo bordo'
+  'tuck.mark.joinEdge': 'la linguetta A va dietro questo bordo',
+  'proto.pdf': 'Aggiungi le pagine di un PDF…',
+  'proto.pdfHint':
+    "Ogni pagina diventa un'immagine del progetto a 300 punti per pollice, in una cartella con il nome del PDF: una carta per pagina, o un foglio da tagliare in griglia",
+  'proto.pdfOpening': 'Apro il PDF…',
+  'proto.pdfReading': 'Leggo la pagina {done} di {total}…',
+  'proto.pdfDone': '{n} {n:pagina letta|pagine lette}, ora in {folder}',
+  'proto.pdfCut': 'Lette solo le prime {n} pagine, ora in {folder}',
+  'proto.pdfEmpty': 'Il PDF non ha pagine.'
 }
