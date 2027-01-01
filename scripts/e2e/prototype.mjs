@@ -65,6 +65,11 @@ await run(
     )
     await dialog.locator('[data-proto=create]').click()
     check(await until(async () => !(await dialog.isVisible()), 30000), 'the window closes')
+    // le carte mostrano i ritagli: il progetto deve conoscere le immagini appena scritte
+    check(
+      await until(async () => (await win.locator('.card-grid svg image').count()) >= 12),
+      'the cards show the cut pictures: ' + (await win.locator('.card-grid svg image').count())
+    )
     await save()
     const dir = join(project, 'assets', 'images', 'Cut')
     const pieces = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.png')) : []

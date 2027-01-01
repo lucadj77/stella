@@ -2938,12 +2938,17 @@ export function useApp() {
       future: [],
       at: 0
     }))
-    setProject({
-      ...project,
-      file: { ...project.file, sets: [...project.file.sets, def] },
-      sets: [...project.sets, { ...def, data }],
-      templates: [...project.templates, tpl]
-    })
+    // dal progetto com'è adesso: le immagini appena ritagliate sono arrivate un attimo fa, e il
+    // progetto di questo disegno non le ha ancora
+    setProject(
+      (p) =>
+        p && {
+          ...p,
+          file: { ...p.file, sets: [...p.file.sets, def] },
+          sets: [...p.sets, { ...def, data }],
+          templates: [...p.templates, tpl]
+        }
+    )
     setDirtySheets((d) => new Set(d).add(data.name))
     setDirty((d) => new Set(d).add(tpl.name))
     setFileDirty(true)
