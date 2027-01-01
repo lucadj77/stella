@@ -308,6 +308,22 @@ await run(async ({ win, project }) => {
   await bar.locator('[data-box-art-side]').selectOption('left')
   await bar.locator('[data-box-art-text]').click()
   check(await until(async () => (await layers()) > before), 'a text is added on the left side')
+  // la scritta nuova è girata di un quarto sul fianco: tirando un suo lato si aggancia alla piega
+  await win.getByText('left side', { exact: true }).first().click()
+  const handle = win.locator('.handle.h-s').first()
+  check(await until(() => handle.isVisible()), 'the new text is selected, with its handles')
+  const hb = await handle.boundingBox()
+  await win.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2)
+  await win.mouse.down()
+  // il lato «sotto» di un livello girato di un quarto si muove in orizzontale sulla tela: lo
+  // si porta fuori dal fianco, un pixel alla volta, finché una linea della fustella lo prende
+  let snappedNow = false
+  for (let d = 3; d <= 60 && !snappedNow; d++) {
+    await win.mouse.move(hb.x + hb.width / 2 + d, hb.y + hb.height / 2)
+    snappedNow = d > 8 && (await win.locator('.snap-guide').count()) > 0
+  }
+  await win.mouse.up()
+  check(snappedNow, 'resizing a turned layer snaps its side to a line of the net')
   await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-editor.png') })
   await win.keyboard.press('Control+s')
 
