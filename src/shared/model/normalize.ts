@@ -516,6 +516,7 @@ export function denormalizeTemplate(t: Template): RawTemplate {
     ...(t.kind === 'die' && t.die && t.die !== 'd6' ? { die: t.die } : {}),
     width: t.width,
     height: t.height,
+    ...(t.net ? { net: t.net } : {}),
     bleed: t.bleed,
     safeMargin: t.safeMargin,
     cornerRadius: t.cornerRadius,

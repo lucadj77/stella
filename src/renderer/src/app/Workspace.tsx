@@ -1,3 +1,4 @@
+import BoxArtBar from './BoxArtBar'
 import { SyncLine } from '../sync/SyncDialog'
 import { baseOf, variantFamily } from '../../../shared/model/inherit'
 import { isPageSet } from '../../../shared/model/template'
@@ -269,43 +270,52 @@ export function Workspace({ c }: { c: AppCtl }): React.ReactNode {
                       </button>
                     </div>
                   ) : editing ? (
-                    <TemplateEditor
-                      key={`${editing.name}:${editorRev}`}
-                      template={editing}
-                      sets={editorSets}
-                      initialPreview={editorPreview}
-                      onPreviewChange={(p) =>
-                        rememberEditorData(
-                          project.folder,
-                          editing.name,
-                          p && editorSets[p.set]
-                            ? { set: editorSets[p.set].name, row: p.row }
-                            : null
-                        )
-                      }
-                      projectName={project.file}
-                      sharedFolders={project.file.sharedFolders ?? []}
-                      onChange={updateTemplate}
-                      base={baseOf(project.templates, editing)}
-                      onOpen={(name) => setSelected({ kind: 'template', name })}
-                      onDetach={() => detachTemplate(editing.name)}
-                      variants={variantFamily(project.templates, editing).map((x) => x.name)}
-                      onVariants={() => {
-                        const fam = variantFamily(project.templates, editing)
-                        if (fam.length) setVariantsFor(fam[0].name)
-                      }}
-                      // con un set l'intestazione ha già il ⋯ del template
-                      menu={componentSet ? undefined : templateMenu(editing.name)}
-                      restore={editorRestore}
-                      onRestored={clearEditorRestore}
-                      onOpenSet={(i, row) => {
-                        const index = project.sets.indexOf(editorSets[i])
-                        if (index < 0) return
-                        const sel: Selected = { kind: 'set', index }
-                        setOpenRow(row === undefined ? null : { for: sel, row })
-                        setSelected(sel)
-                      }}
-                    />
+                    <div className={editing.net ? 'box-art-wrap' : 'box-art-none'}>
+                      {editing.net && (
+                        <BoxArtBar
+                          template={editing}
+                          onChange={updateTemplate}
+                          onBack={() => homeActions.openBox(editing.net!.box)}
+                        />
+                      )}
+                      <TemplateEditor
+                        key={`${editing.name}:${editorRev}`}
+                        template={editing}
+                        sets={editorSets}
+                        initialPreview={editorPreview}
+                        onPreviewChange={(p) =>
+                          rememberEditorData(
+                            project.folder,
+                            editing.name,
+                            p && editorSets[p.set]
+                              ? { set: editorSets[p.set].name, row: p.row }
+                              : null
+                          )
+                        }
+                        projectName={project.file}
+                        sharedFolders={project.file.sharedFolders ?? []}
+                        onChange={updateTemplate}
+                        base={baseOf(project.templates, editing)}
+                        onOpen={(name) => setSelected({ kind: 'template', name })}
+                        onDetach={() => detachTemplate(editing.name)}
+                        variants={variantFamily(project.templates, editing).map((x) => x.name)}
+                        onVariants={() => {
+                          const fam = variantFamily(project.templates, editing)
+                          if (fam.length) setVariantsFor(fam[0].name)
+                        }}
+                        // con un set l'intestazione ha già il ⋯ del template
+                        menu={componentSet ? undefined : templateMenu(editing.name)}
+                        restore={editorRestore}
+                        onRestored={clearEditorRestore}
+                        onOpenSet={(i, row) => {
+                          const index = project.sets.indexOf(editorSets[i])
+                          if (index < 0) return
+                          const sel: Selected = { kind: 'set', index }
+                          setOpenRow(row === undefined ? null : { for: sel, row })
+                          setSelected(sel)
+                        }}
+                      />
+                    </div>
                   ) : current ? (
                     <SetView
                       key={project.sets.indexOf(current)}

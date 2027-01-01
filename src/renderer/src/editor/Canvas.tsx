@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useCoarsePointer } from '../shell/useWidthClass'
 import {
   findLayer,
@@ -304,6 +304,8 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
     const areas = [cardArea(tpl, 'card')]
     if (guides.safe) areas.push(cardArea(tpl, 'safe'))
     if (guides.bleed && tpl.bleed > 0) areas.push({ x: -tpl.bleed, y: -tpl.bleed, w: vw, h: vh })
+    // la grafica di una scatola si aggancia ai lati della fustella
+    for (const q of tpl.net?.pieces ?? []) areas.push(...q.panels)
     const lines = linesOf([...boxes, ...areas])
     return { x: [...lines.x, ...(tpl.guides?.x ?? [])], y: [...lines.y, ...(tpl.guides?.y ?? [])] }
   }
@@ -903,6 +905,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
                 vectorEffect="non-scaling-stroke"
               />
             )}
+            {tpl.net && <NetGuide net={tpl.net} width={tpl.width} height={tpl.height} />}
             {(['x', 'y'] as const).map((axis) =>
               (tpl.guides?.[axis] ?? []).map((v, index) => {
                 const line =
@@ -1604,4 +1607,44 @@ function stepZoom(current: number, dir: 1 | -1): number {
   const levels = ZOOMS.map((z) => z * 3.78 * 0.25)
   if (dir > 0) return levels.find((z) => z > current + 0.01) ?? levels[levels.length - 1]
   return [...levels].reverse().find((z) => z < current - 0.01) ?? levels[0]
+}
+
+/**
+ * La fustella di una scatola sopra i livelli: ciò che sta fuori dal contorno è velato (in stampa
+ * viene tagliato), il taglio è una linea continua e le pieghe sono tratteggiate. Non si tocca.
+ */
+function NetGuide({
+  net,
+  width,
+  height
+}: {
+  net: NonNullable<Template['net']>
+  width: number
+  height: number
+}): React.JSX.Element {
+  const id = useId()
+  return (
+    <g className="net-guide" data-net={net.box}>
+      <mask id={id}>
+        <rect x={-500} y={-500} width={width + 1000} height={height + 1000} fill="#fff" />
+        {net.pieces.map((q) => (
+          <path key={q.piece} d={q.cut} transform={`translate(${q.x} ${q.y})`} fill="#000" />
+        ))}
+      </mask>
+      <rect
+        className="net-outside"
+        x={0}
+        y={0}
+        width={width}
+        height={height}
+        mask={`url(#${id})`}
+      />
+      {net.pieces.map((q) => (
+        <g key={q.piece} transform={`translate(${q.x} ${q.y})`}>
+          <path className="net-fold" d={q.folds} vectorEffect="non-scaling-stroke" />
+          <path className="net-cut" d={q.cut} vectorEffect="non-scaling-stroke" />
+        </g>
+      ))}
+    </g>
+  )
 }

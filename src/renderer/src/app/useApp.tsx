@@ -2011,9 +2011,31 @@ export function useApp() {
     })
     setFileDirty(true)
   }
+  /** Il template della grafica di una scatola: nuovo nel progetto, o aggiornato se è cambiato */
+  const putArt = (art: Template): void => {
+    const now = project?.templates.find((x) => x.name === art.name)
+    if (now === art) return
+    setProject(
+      (p) =>
+        p && {
+          ...p,
+          templates: p.templates.some((x) => x.name === art.name)
+            ? p.templates.map((x) => (x.name === art.name ? art : x))
+            : [...p.templates, art]
+        }
+    )
+    setDirty((d) => new Set(d).add(art.name))
+  }
   const materials: Materials = {
-    keepBox: (was, name, spec) =>
-      changeMaterials((f) => ({ boxes: keepNamed(f.boxes, was, { name, spec }) })),
+    keepBox: (was, name, spec, art) => {
+      if (art) putArt(art)
+      changeMaterials((f) => ({ boxes: keepNamed(f.boxes, was, { name, spec }) }))
+    },
+    drawBox: (was, name, spec, art) => {
+      putArt(art)
+      changeMaterials((f) => ({ boxes: keepNamed(f.boxes, was, { name, spec }) }))
+      go({ kind: 'template', name: art.name })
+    },
     keepPromo: (was, name, scene) => {
       // il nome con cui resta davvero (un nome già preso riceve un numero), per riaprirla
       const now = project?.file.promos

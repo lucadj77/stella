@@ -334,6 +334,8 @@ export interface BoxPicture {
   /** La parte del lato che prende, da 0 (in alto per chi legge) a 1: senza, tutto il lato */
   from?: number
   to?: number
+  /** La sola figura girata ancora, dentro il suo spazio: 90, 180, 270 gradi */
+  spin?: number
   /** Spostata di tanti millimetri, per chi la legge dritta: a destra e in basso i positivi */
   dx?: number
   dy?: number
@@ -433,8 +435,10 @@ export function face(pic: BoxPicture, whole: BoxRect, base: number): string {
       : whole
   const cx = r2(r.x + r.w / 2)
   const cy = r2(r.y + r.h / 2)
+  // la fascia la decide il verso del lato; la figura può essere girata ancora dentro la sua
+  const rotate = turn + (pic.spin ?? 0)
   // il riquadro visto da chi legge l'immagine dritta
-  const flat = Math.abs(turn) % 180 === 0
+  const flat = Math.abs(rotate) % 180 === 0
   const along = flat ? r.w : r.h
   const across = flat ? r.h : r.w
   const pad = pic.cover ? 0 : Math.min(3, across * 0.12)
@@ -445,7 +449,7 @@ export function face(pic: BoxPicture, whole: BoxRect, base: number): string {
   const h = pic.cover && !pic.free ? across : pic.h * k
   const ox = pic.dx ?? 0
   const oy = pic.dy ?? 0
-  const rot = turn ? ` transform="rotate(${turn} ${cx} ${cy})"` : ''
+  const rot = rotate ? ` transform="rotate(${rotate} ${cx} ${cy})"` : ''
   return `<image href="${esc(pic.href)}" x="${r2(cx - w / 2 + ox)}" y="${r2(cy - h / 2 + oy)}" width="${r2(w)}" height="${r2(h)}" preserveAspectRatio="xMidYMid ${pic.cover ? 'slice' : 'meet'}"${rot}/>`
 }
 

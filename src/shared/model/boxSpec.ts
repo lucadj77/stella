@@ -31,6 +31,8 @@ export interface SideSpec {
    * pezzo, linguette comprese ('all'): le figure e le scritte degli altri lati le stanno sopra
    */
   spread?: 'all' | string[]
+  /** La sola figura girata dentro il lato, senza girare le scritte: 90, 180, 270 gradi */
+  spin?: number
   /** La figura spostata, in millimetri, per chi la legge dritta */
   dx?: number
   dy?: number
@@ -109,6 +111,11 @@ export interface BoxSpec {
   /** Quante pile affiancate, con `arrange: 'piles'` */
   piles?: number
   background?: BoxBackgroundSpec
+  /**
+   * Il template con la grafica della scatola, disegnata nell'editor dei template. Con questo le
+   * scelte lato per lato qui sopra non contano più: sono servite a creare i primi livelli
+   */
+  art?: string
   /** I regolamenti (documenti avanzati) nella scatola, ognuno piegato zero, una o due volte */
   books?: BookSpec[]
   /** Lo spessore di un foglio dei regolamenti, in millimetri (di base 0,1) */

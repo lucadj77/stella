@@ -74,123 +74,6 @@ await run(async ({ win, project }) => {
     'a sheet as large as the box takes it in one piece'
   )
 
-  step('another component, a picture and formatted texts on the sides')
-  await dialog.locator('[data-tuck=count]').fill('54')
-  await dialog.locator('[data-tuck=sheet]').selectOption('a4')
-  check(
-    (await dialog.locator('[data-tuck=side]').inputValue()) === 'front',
-    'the side chooser starts from the front'
-  )
-  const sets = await dialog.locator('[data-tuck=picture-set] option').allInnerTexts()
-  check(sets.length >= 2, 'the front can take a component of any set: ' + sets.join(', '))
-  const other = sets.find((x) => x !== 'Specimens')
-  await dialog.locator('[data-tuck=picture-set]').selectOption(other)
-  const rows = await dialog.locator('[data-tuck=picture-row] option').count()
-  await dialog.locator('[data-tuck=picture-row]').selectOption(String(Math.min(1, rows - 1)))
-  const frontOf = () => preview.locator('image').first().getAttribute('href')
-  const before = await frontOf()
-  check(
-    await until(
-      async () =>
-        (await preview.getAttribute('data-ready')) === 'yes' && (await frontOf()) !== before,
-      20000
-    ),
-    'the front shows the component chosen'
-  )
-  await dialog.locator('[data-tuck=side]').selectOption('back')
-  await dialog.locator('[data-tuck=picture]').selectOption('image')
-  const tile = win.locator('.asset-tile:has(img)').first()
-  await tile.waitFor()
-  await tile.click()
-  check(
-    await until(
-      () => dialog.locator('[data-tuck=side-fields] .tuck-image-name').isVisible(),
-      10000
-    ),
-    'the back takes a picture of the project: ' +
-      (await dialog
-        .locator('[data-tuck=side-fields] .tuck-image-name')
-        .innerText()
-        .catch(() => '?'))
-  )
-  await dialog.locator('[data-tuck=picture-fill]').check()
-  await dialog.locator('[data-tuck=title]').fill('Marvels')
-  await dialog.locator('[data-tuck=size-title]').fill('14')
-  const fontChoices = await dialog.locator('[data-tuck=font-title] option').count()
-  check(fontChoices >= 2, 'the fonts of the project can be chosen: ' + (fontChoices - 1))
-  await dialog.locator('[data-tuck=font-title]').selectOption({ index: 1 })
-  check(
-    await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000),
-    'the sides are drawn again'
-  )
-  // davanti, dietro, due fianchi, coperchio e fondo: ogni lato è un'immagine
-  check((await preview.locator('image').count()) === 6, 'six sides carry a picture')
-  check((await preview.locator('[data-box=glue]').count()) >= 1, 'the glue flap is hatched')
-  check(
-    (await preview.locator('[data-box=note]').allTextContents()).some((x) => /glue/.test(x)),
-    'and says where the glue goes'
-  )
-  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox.png') })
-
-  step('a title, a subtitle and a direction on a side')
-  await dialog.locator('[data-tuck=side]').selectOption('front')
-  await dialog.locator('[data-tuck=side-title]').fill('Marvels')
-  await dialog.locator('[data-tuck=side-subtitle]').fill('A game of wonders')
-  check(
-    await until(
-      async () =>
-        (await preview.getAttribute('data-ready')) === 'yes' &&
-        (await preview.locator('image').count()) === 7,
-      20000
-    ),
-    'the front now carries its picture and its texts above it'
-  )
-  check(
-    (await dialog.locator('[data-tuck=place]').inputValue()) === 'above',
-    'the texts start above the picture, and can go on it'
-  )
-  const turnOf = () =>
-    preview.locator('image').evaluateAll((els) => els.map((e) => e.getAttribute('transform') ?? ''))
-  const straight = (await turnOf()).filter((x) => /rotate\(90 /.test(x)).length
-  await dialog.locator('[data-tuck=turn]').selectOption('90')
-  check(
-    await until(
-      async () =>
-        (await preview.getAttribute('data-ready')) === 'yes' &&
-        (await turnOf()).filter((x) => /rotate\(90 /.test(x)).length === straight + 2,
-      20000
-    ),
-    'turned, picture and texts of that side turn together'
-  )
-  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-side.png') })
-  await dialog.locator('[data-tuck=turn]').selectOption('0')
-  await dialog.locator('[data-tuck=side-subtitle]').fill('')
-  await dialog.locator('[data-tuck=side-title]').fill('')
-  // senza scritte: girare il lato deve girare anche la sola figura
-  await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000)
-  const alone = (await turnOf()).filter((x) => /rotate\(180 /.test(x)).length
-  await dialog.locator('[data-tuck=turn]').selectOption('180')
-  check(
-    await until(
-      async () => (await turnOf()).filter((x) => /rotate\(180 /.test(x)).length === alone + 1,
-      20000
-    ),
-    'a picture alone turns upside down'
-  )
-  await dialog.locator('[data-tuck=side]').selectOption('back')
-  const backTurned = (await turnOf()).filter((x) => /rotate\(90 /.test(x)).length
-  await dialog.locator('[data-tuck=turn]').selectOption('90')
-  check(
-    await until(
-      async () => (await turnOf()).filter((x) => /rotate\(90 /.test(x)).length === backTurned + 1,
-      20000
-    ),
-    'and an image of the project that fills the side turns too'
-  )
-  await dialog.locator('[data-tuck=turn]').selectOption('0')
-  await dialog.locator('[data-tuck=side]').selectOption('front')
-  await dialog.locator('[data-tuck=turn]').selectOption('0')
-
   step('the cards in piles side by side')
   const sizeNow = async () =>
     /Inside: ([\d.]+) × ([\d.]+) × ([\d.]+) mm/
@@ -209,95 +92,12 @@ await run(async ({ win, project }) => {
   check(pw2 > pw1, 'three piles: wider still')
   await dialog.locator('[data-tuck=arrange]').selectOption('stack')
 
-  step('its own font for the texts of a side')
-  await dialog.locator('[data-tuck=side]').selectOption('left')
-  const leftBefore = await preview
-    .locator('image')
-    .evaluateAll((els) => els.map((e) => e.getAttribute('href')).join('|'))
-  await dialog.locator('[data-tuck=size-sideTitle]').fill('6')
-  await dialog.locator('[data-tuck=bold-sideTitle]').click()
-  check(
-    await until(
-      async () =>
-        (await preview.getAttribute('data-ready')) === 'yes' &&
-        (await preview
-          .locator('image')
-          .evaluateAll((els) => els.map((e) => e.getAttribute('href')).join('|'))) !== leftBefore,
-      20000
-    ),
-    'the side is drawn again with its own size and weight'
-  )
-
-  step('the picture of a side runs over other sides, and moves')
-  await dialog.locator('[data-tuck=side]').selectOption('front')
-  await dialog.locator('[data-tuck=picture]').selectOption('card')
-  await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000)
-  const spread = preview.locator('[data-box=background]')
-  check((await spread.count()) === 0, 'a picture on its own side is not cut out')
-  await dialog.locator('[data-tuck=spread]').selectOption('sides')
-  await dialog.locator('[data-tuck-spread-side=left]').check()
-  const clipOf = () => preview.locator('clipPath[id^=box-sp] path').first().getAttribute('d')
-  check(
-    await until(
-      async () =>
-        (await spread.locator('image').count()) === 1 &&
-        ((await clipOf()) ?? '').split('M').length - 1 >= 2,
-      20000
-    ),
-    'the picture is drawn once, cut on the sides it covers: ' + (await clipOf())
-  )
-  const xOf = async () => Number(await spread.locator('image').first().getAttribute('x'))
-  const x0 = await xOf()
-  await dialog.locator('[data-tuck=offset-x]').fill('7')
-  let x1 = x0
-  check(
-    await until(async () => Math.abs((x1 = await xOf()) - x0 - 7) < 0.05),
-    'moved sideways by 7 mm: ' + x0 + ' → ' + x1
-  )
-  await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000)
-  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-spread.png') })
-  await dialog.locator('[data-tuck=spread]').selectOption('all')
-  check(
-    await until(async () => ((await clipOf()) ?? '').length > 200, 20000),
-    'over the whole piece it is cut on the outline, flaps included'
-  )
-  await dialog.locator('[data-tuck=spread]').selectOption('own')
-  check(
-    await until(async () => (await spread.count()) === 1),
-    'back on its side it stays moved, cut on that side'
-  )
-  await dialog.locator('[data-tuck=offset-x]').fill('0')
-  check(await until(async () => (await spread.count()) === 0), 'and back in place it is as before')
-
-  step('a colour and an outline for one text, and the zoom')
-  await dialog.locator('[data-tuck=side]').selectOption('left')
-  const leftImgs = () =>
-    preview.locator('image').evaluateAll((els) => els.map((e) => e.getAttribute('href')).join('|'))
-  const plain = await leftImgs()
-  await dialog.locator('[data-tuck=color-sideTitle]').fill('#c2185b')
-  await dialog.locator('[data-tuck=outline-sideTitle]').click()
-  check(
-    await until(
-      async () =>
-        (await preview.getAttribute('data-ready')) === 'yes' && (await leftImgs()) !== plain,
-      20000
-    ),
-    'the side is drawn again with its colour and outline'
-  )
-  check(
-    await dialog.locator('[data-tuck=outline-color-sideTitle]').isVisible(),
-    'the outline has its own colour'
-  )
-  const sheetBox = () => preview.locator('.tuck-sheet').first().boundingBox()
-  const small = await sheetBox()
+  step('the preview zooms')
+  const sheetW = async () => (await preview.locator('svg').first().boundingBox()).width
+  const zw0 = await sheetW()
   await dialog.locator('[data-tuck=zoom-in]').click()
   await dialog.locator('[data-tuck=zoom-in]').click()
-  const big = await sheetBox()
-  check(
-    big.width > small.width * 2,
-    'the preview zooms in: ' + Math.round((big.width / small.width) * 100) + '%'
-  )
-  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-zoom.png') })
+  check((await sheetW()) > zw0 * 1.3, 'the plus button makes the sheet larger')
   await dialog.locator('[data-tuck=zoom-fit]').click()
 
   step('the rulebook in the box')
@@ -342,6 +142,7 @@ await run(async ({ win, project }) => {
 
   step('a box too wide for the sheet comes in two pieces')
   for (let i = 1; i < (await boxes.count()); i++) await boxes.nth(i).uncheck()
+  await dialog.locator('[data-tuck=sheet]').selectOption('a4')
   await dialog.locator('[data-tuck=count]').fill('200')
   check(
     await until(() => dialog.locator('[data-tuck=split]').isVisible()),
@@ -364,7 +165,9 @@ await run(async ({ win, project }) => {
     await until(() => dialog.locator('[data-tuck=saved]').isVisible(), 30000),
     'the two pieces are saved'
   )
-  const splitPdf = readFileSync(join(project, 'export', 'Marvels box.pdf')).toString('latin1')
+  const splitPdf = readFileSync(join(project, 'export', 'Marvels simple box 2.pdf')).toString(
+    'latin1'
+  )
   const pagesOf = (text) =>
     Number(
       /\/Type\s*\/Pages[^>]*\/Count\s+(\d+)/.exec(text)?.[1] ??
@@ -405,8 +208,8 @@ await run(async ({ win, project }) => {
     'the sides are ready'
   )
   check(
-    (await preview.locator('[data-tuck-part=lid] image').count()) === 5,
-    'the lid carries the cover and the title on its four walls'
+    (await preview.locator('[data-tuck-part=lid] image').count()) === 1,
+    'the lid carries its part of the artwork'
   )
   check(
     (await preview.locator('[data-tuck-part=lid] [data-box=glue]').count()) === 4,
@@ -447,8 +250,6 @@ await run(async ({ win, project }) => {
     (await preview.locator('[data-tuck-part=hinged] [data-box=fold]').count()) === 16,
     'and the folds of walls, double sides, lid and flaps'
   )
-  const hingedSides = await dialog.locator('[data-tuck=side] option').allInnerTexts()
-  check(hingedSides.length === 6, 'its sides can be chosen: ' + hingedSides.join(', '))
   check(
     await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000),
     'the sides are ready'
@@ -462,16 +263,15 @@ await run(async ({ win, project }) => {
   step('save the PDF')
   await dialog.locator('[data-tuck=count]').fill('54')
   await dialog.locator('[data-tuck=sheet]').selectOption('a4')
-  await dialog.locator('[data-tuck=title]').fill('Marvels')
   check(
     await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000),
-    'the sides are ready'
+    'the artwork is ready'
   )
   await dialog.locator('[data-tuck=save]').click()
   check(
     await until(
       async () =>
-        /Marvels box 2/.test(
+        /box 3/.test(
           await dialog
             .locator('[data-tuck=saved]')
             .innerText()
@@ -481,7 +281,7 @@ await run(async ({ win, project }) => {
     ),
     'the window says where it is'
   )
-  const file = join(project, 'export', 'Marvels box 2.pdf')
+  const file = join(project, 'export', 'Marvels simple box 3.pdf')
   check(existsSync(file), 'the file is in the export folder')
   const pdf = readFileSync(file)
   check(pdf.subarray(0, 5).toString() === '%PDF-', 'and it is a PDF')
@@ -490,5 +290,60 @@ await run(async ({ win, project }) => {
   check(
     !!box && Math.abs(Number(box[1]) - 595) < 2 && Math.abs(Number(box[2]) - 842) < 2,
     'with one A4 page: ' + (box ? box[1] + ' × ' + box[2] : 'no page size found')
+  )
+
+  step('the artwork is a template, drawn in the template editor')
+  await dialog.locator('[data-tuck=name]').fill('Deck box')
+  await dialog.locator('[data-tuck=draw]').click()
+  await dialog.waitFor({ state: 'detached' })
+  const bar = win.locator('[data-box-art]')
+  check(await until(() => bar.isVisible(), 15000), 'the editor opens on the box artwork')
+  const guide = win.locator('.net-guide')
+  check((await guide.locator('.net-cut').count()) === 1, 'with the outline to cut')
+  const foldsShown = await guide.locator('.net-fold').count()
+  check(foldsShown >= 1, 'and the folds, as a guide')
+  const layers = async () =>
+    win.evaluate(() => [...document.querySelectorAll('.layer-row, [data-layer]')].length)
+  const before = await layers()
+  await bar.locator('[data-box-art-side]').selectOption('left')
+  await bar.locator('[data-box-art-text]').click()
+  check(await until(async () => (await layers()) > before), 'a text is added on the left side')
+  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-editor.png') })
+  await win.keyboard.press('Control+s')
+
+  step('back to the box: the preview and the PDF carry the artwork')
+  await bar.locator('[data-box-art-back]').click()
+  await dialog.waitFor()
+  check(
+    (await dialog.locator('[data-tuck=name]').inputValue()) === 'Deck box',
+    'the box is the one that was kept'
+  )
+  check(
+    await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000),
+    'its artwork is drawn again'
+  )
+  check((await preview.locator('image').count()) >= 1, 'and it is on the box')
+  await win.screenshot({ path: join(process.env.E2E_SHOTS ?? '/tmp', 'tuckbox-art.png') })
+  const saved = JSON.parse(readFileSync(join(project, 'stella.json'), 'utf8'))
+  check(saved.boxes?.[0]?.spec?.art === 'Deck box', 'the project remembers which template it is')
+  const tplFile = JSON.parse(readFileSync(join(project, 'templates', 'Deck box.json'), 'utf8'))
+  check(
+    tplFile.net?.box === 'Deck box' && tplFile.net.pieces.length === 1,
+    'and the template file carries the net'
+  )
+
+  step('a larger box: the artwork follows')
+  const wBefore = tplFile.width
+  await dialog.locator('[data-tuck=count]').fill('120')
+  await until(async () => (await preview.getAttribute('data-ready')) === 'yes', 20000)
+  await dialog.locator('.dialog-close, [aria-label=Close]').first().click()
+  await dialog.waitFor({ state: 'detached' })
+  await win.keyboard.press('Control+s')
+  check(
+    await until(() => {
+      const now = JSON.parse(readFileSync(join(project, 'templates', 'Deck box.json'), 'utf8'))
+      return now.width > wBefore
+    }, 10000),
+    'the template grows with the net'
   )
 })

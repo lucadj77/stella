@@ -8205,7 +8205,34 @@ export const en = {
   'tuck.offsetHint':
     'Shifts the picture from the centre, as you read it upright: to the right and down with positive numbers',
   'tuck.offset.x': 'Sideways',
-  'tuck.offset.y': 'Down'
+  'tuck.offset.y': 'Down',
+  'tuck.spin': 'Turn the picture',
+  'tuck.spinHint':
+    'Turns only the picture inside its side: the texts stay as they are. To turn picture and texts together, use Direction.',
+  'tuck.spin.0': 'Not turned',
+  'tuck.spin.90': 'A quarter turn to the right',
+  'tuck.spin.180': 'Upside down',
+  'tuck.spin.270': 'A quarter turn to the left',
+  'tuck.group.box': 'Box',
+  'tuck.group.content': 'What goes inside',
+  'tuck.group.texts': 'Texts of the box',
+  'tuck.group.side': 'Side by side',
+  'tuck.group.sheet': 'Colour and sheet',
+  'tuck.group.art': 'Artwork',
+  'tuck.art.none':
+    'The artwork is a template as large as the flat box: texts, images and components go on it as layers, in the template editor. It starts with the first card on the front and the title on the sides.',
+  'tuck.art.has':
+    'The artwork is the template “{name}”. If you change the box, its layers follow the side they sit on; check the ones that cover several sides.',
+  'tuck.art.draw': 'Draw the box…',
+  'tuck.art.back': 'Back to the box',
+  'tuck.art.hint':
+    'Box artwork: solid lines are cut, dashed lines are folded. What falls outside the outline is cut away.',
+  'tuck.art.side': 'Add on a side',
+  'tuck.art.sideHint':
+    'Adds a text or an image already placed and turned the way that side is read',
+  'tuck.art.newText': 'Text',
+  'tuck.art.addText': 'Text',
+  'tuck.art.addImage': 'Image…'
 }
 
 export type MessageKey = keyof typeof en

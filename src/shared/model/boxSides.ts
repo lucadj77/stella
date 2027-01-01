@@ -76,6 +76,7 @@ export interface ResolvedSide {
   place: 'above' | 'over'
   /** Gli altri lati su cui la figura si stende, o tutto il pezzo */
   spread: 'all' | string[]
+  spin: number
   dx: number
   dy: number
 }
@@ -105,6 +106,7 @@ export function resolveSide(spec: BoxSpec, id: string, ctx: SideContext): Resolv
     subtitle: own.subtitle ?? '',
     place: own.place ?? 'above',
     spread: own.spread ?? [],
+    spin: own.spin ?? 0,
     dx: own.dx ?? 0,
     dy: own.dy ?? 0
   }

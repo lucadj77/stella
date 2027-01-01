@@ -8300,5 +8300,32 @@ export const it: Record<MessageKey, string> = {
   'tuck.offsetHint':
     'Sposta la figura dal centro, per come la leggi dritta: a destra e in basso con i numeri positivi',
   'tuck.offset.x': 'Di lato',
-  'tuck.offset.y': 'In basso'
+  'tuck.offset.y': 'In basso',
+  'tuck.spin': 'Gira la figura',
+  'tuck.spinHint':
+    'Gira solo la figura dentro il suo lato: le scritte restano come sono. Per girare figura e scritte insieme usa Verso.',
+  'tuck.spin.0': 'Non girata',
+  'tuck.spin.90': 'Un quarto di giro a destra',
+  'tuck.spin.180': 'Capovolta',
+  'tuck.spin.270': 'Un quarto di giro a sinistra',
+  'tuck.group.box': 'Scatola',
+  'tuck.group.content': 'Che cosa contiene',
+  'tuck.group.texts': 'Scritte della scatola',
+  'tuck.group.side': 'Lato per lato',
+  'tuck.group.sheet': 'Colore e foglio',
+  'tuck.group.art': 'Grafica',
+  'tuck.art.none':
+    "La grafica è un template grande quanto la scatola stesa: scritte, immagini e componenti si mettono come livelli, nell'editor dei template. Parte con la prima carta sul davanti e il titolo sui fianchi.",
+  'tuck.art.has':
+    'La grafica è il template «{name}». Se cambi la scatola, i livelli seguono il lato su cui stanno; controlla quelli che coprono più lati.',
+  'tuck.art.draw': 'Disegna la scatola…',
+  'tuck.art.back': 'Torna alla scatola',
+  'tuck.art.hint':
+    'Grafica della scatola: le linee continue si tagliano, quelle tratteggiate si piegano. Quello che esce dal contorno viene tagliato via.',
+  'tuck.art.side': 'Aggiungi su un lato',
+  'tuck.art.sideHint':
+    "Aggiunge una scritta o un'immagine già al posto e nel verso in cui quel lato si legge",
+  'tuck.art.newText': 'Testo',
+  'tuck.art.addText': 'Scritta',
+  'tuck.art.addImage': 'Immagine…'
 }

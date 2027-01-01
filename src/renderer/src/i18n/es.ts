@@ -8341,5 +8341,32 @@ export const es: Record<MessageKey, string> = {
   'tuck.offsetHint':
     'Desplaza la imagen desde el centro, tal como se lee derecha: a la derecha y hacia abajo con números positivos',
   'tuck.offset.x': 'De lado',
-  'tuck.offset.y': 'Hacia abajo'
+  'tuck.offset.y': 'Hacia abajo',
+  'tuck.spin': 'Girar la imagen',
+  'tuck.spinHint':
+    'Gira solo la imagen dentro de su lado: los textos quedan como están. Para girar imagen y textos juntos usa Sentido.',
+  'tuck.spin.0': 'Sin girar',
+  'tuck.spin.90': 'Un cuarto de vuelta a la derecha',
+  'tuck.spin.180': 'Boca abajo',
+  'tuck.spin.270': 'Un cuarto de vuelta a la izquierda',
+  'tuck.group.box': 'Caja',
+  'tuck.group.content': 'Qué contiene',
+  'tuck.group.texts': 'Textos de la caja',
+  'tuck.group.side': 'Lado por lado',
+  'tuck.group.sheet': 'Color y hoja',
+  'tuck.group.art': 'Gráfica',
+  'tuck.art.none':
+    'La gráfica es una plantilla tan grande como la caja desplegada: textos, imágenes y componentes se añaden como capas, en el editor de plantillas. Empieza con la primera carta en el frente y el título en los lados.',
+  'tuck.art.has':
+    'La gráfica es la plantilla «{name}». Si cambias la caja, sus capas siguen el lado en el que están; revisa las que cubren varios lados.',
+  'tuck.art.draw': 'Dibujar la caja…',
+  'tuck.art.back': 'Volver a la caja',
+  'tuck.art.hint':
+    'Gráfica de la caja: las líneas continuas se cortan, las discontinuas se pliegan. Lo que sale del contorno se recorta.',
+  'tuck.art.side': 'Añadir en un lado',
+  'tuck.art.sideHint':
+    'Añade un texto o una imagen ya colocados y girados en el sentido en que se lee ese lado',
+  'tuck.art.newText': 'Texto',
+  'tuck.art.addText': 'Texto',
+  'tuck.art.addImage': 'Imagen…'
 }

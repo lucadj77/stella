@@ -8409,5 +8409,32 @@ export const de: Record<MessageKey, string> = {
   'tuck.offsetHint':
     'Verschiebt das Bild aus der Mitte, so wie man es aufrecht liest: nach rechts und nach unten mit positiven Zahlen',
   'tuck.offset.x': 'Seitlich',
-  'tuck.offset.y': 'Nach unten'
+  'tuck.offset.y': 'Nach unten',
+  'tuck.spin': 'Bild drehen',
+  'tuck.spinHint':
+    'Dreht nur das Bild in seiner Seite: die Texte bleiben, wie sie sind. Um Bild und Texte zusammen zu drehen, Richtung verwenden.',
+  'tuck.spin.0': 'Nicht gedreht',
+  'tuck.spin.90': 'Vierteldrehung nach rechts',
+  'tuck.spin.180': 'Auf dem Kopf',
+  'tuck.spin.270': 'Vierteldrehung nach links',
+  'tuck.group.box': 'Schachtel',
+  'tuck.group.content': 'Was hineinkommt',
+  'tuck.group.texts': 'Texte der Schachtel',
+  'tuck.group.side': 'Seite für Seite',
+  'tuck.group.sheet': 'Farbe und Bogen',
+  'tuck.group.art': 'Gestaltung',
+  'tuck.art.none':
+    'Die Gestaltung ist eine Vorlage so groß wie die flache Schachtel: Texte, Bilder und Komponenten kommen als Ebenen dazu, im Vorlageneditor. Sie beginnt mit der ersten Karte vorn und dem Titel an den Seiten.',
+  'tuck.art.has':
+    'Die Gestaltung ist die Vorlage „{name}“. Wenn du die Schachtel änderst, folgen die Ebenen der Seite, auf der sie liegen; prüfe die, die mehrere Seiten bedecken.',
+  'tuck.art.draw': 'Schachtel gestalten…',
+  'tuck.art.back': 'Zurück zur Schachtel',
+  'tuck.art.hint':
+    'Gestaltung der Schachtel: durchgezogene Linien werden geschnitten, gestrichelte gefalzt. Was über den Umriss hinausgeht, wird abgeschnitten.',
+  'tuck.art.side': 'Auf einer Seite hinzufügen',
+  'tuck.art.sideHint':
+    'Fügt einen Text oder ein Bild hinzu, schon platziert und in Leserichtung dieser Seite gedreht',
+  'tuck.art.newText': 'Text',
+  'tuck.art.addText': 'Text',
+  'tuck.art.addImage': 'Bild…'
 }

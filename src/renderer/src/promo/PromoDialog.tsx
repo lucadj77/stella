@@ -604,7 +604,7 @@ export default function PromoDialog({
   }
 
   return (
-    <Dialog title={t('promo.title')} onClose={onClose}>
+    <Dialog title={t('promo.title')} onClose={onClose} className="work-page">
       <div
         className="promo-dialog"
         onPointerDownCapture={touch}

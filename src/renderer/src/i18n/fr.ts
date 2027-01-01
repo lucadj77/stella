@@ -8413,5 +8413,32 @@ export const fr: Record<MessageKey, string> = {
   'tuck.offsetHint':
     'Décale l’image depuis le centre, telle qu’on la lit droite : vers la droite et vers le bas avec des nombres positifs',
   'tuck.offset.x': 'De côté',
-  'tuck.offset.y': 'Vers le bas'
+  'tuck.offset.y': 'Vers le bas',
+  'tuck.spin': 'Tourner l’image',
+  'tuck.spinHint':
+    'Tourne seulement l’image dans son côté : les textes restent tels quels. Pour tourner image et textes ensemble, utilisez Sens.',
+  'tuck.spin.0': 'Non tournée',
+  'tuck.spin.90': 'Un quart de tour à droite',
+  'tuck.spin.180': 'À l’envers',
+  'tuck.spin.270': 'Un quart de tour à gauche',
+  'tuck.group.box': 'Boîte',
+  'tuck.group.content': 'Ce qu’elle contient',
+  'tuck.group.texts': 'Textes de la boîte',
+  'tuck.group.side': 'Côté par côté',
+  'tuck.group.sheet': 'Couleur et feuille',
+  'tuck.group.art': 'Graphisme',
+  'tuck.art.none':
+    "Le graphisme est un modèle grand comme la boîte à plat : textes, images et composants s'ajoutent comme calques, dans l'éditeur de modèles. Il part avec la première carte sur le devant et le titre sur les côtés.",
+  'tuck.art.has':
+    'Le graphisme est le modèle « {name} ». Si vous changez la boîte, ses calques suivent le côté sur lequel ils se trouvent ; vérifiez ceux qui couvrent plusieurs côtés.',
+  'tuck.art.draw': 'Dessiner la boîte…',
+  'tuck.art.back': 'Retour à la boîte',
+  'tuck.art.hint':
+    'Graphisme de la boîte : les traits pleins se coupent, les pointillés se plient. Ce qui dépasse du contour est coupé.',
+  'tuck.art.side': 'Ajouter sur un côté',
+  'tuck.art.sideHint':
+    'Ajoute un texte ou une image déjà placés et tournés dans le sens de lecture de ce côté',
+  'tuck.art.newText': 'Texte',
+  'tuck.art.addText': 'Texte',
+  'tuck.art.addImage': 'Image…'
 }
