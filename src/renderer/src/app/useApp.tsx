@@ -2045,6 +2045,47 @@ export function useApp() {
       changeMaterials((f) => ({ promos: keepNamed(f.promos, was, { name, scene }) }))
     }
   }
+  /** Elimina una scatola e, con lei, il template della sua grafica se non serve ad altro */
+  const deleteBox = (name: string): void => {
+    if (!project) return
+    const boxes = project.file.boxes ?? []
+    const artOf = boxes.find((x) => x.name === name)?.spec.art
+    const art = project.templates.find((x) => x.name === artOf && x.net)
+    // una scatola duplicata disegna sullo stesso template: resta finché una lo usa
+    const alone =
+      art &&
+      !boxes.some((x) => x.name !== name && x.spec.art === art.name) &&
+      !project.sets.some((x) => x.template === art.name)
+    setHistory((h) => ({
+      past: [
+        ...h.past.slice(-99),
+        { sets: project.sets, file: project.file, templates: project.templates }
+      ],
+      future: [],
+      at: 0
+    }))
+    if (art && alone) {
+      setTrashedTemplates((list) => [...list, { file: diskFile(art), tpl: art }])
+      setDirty((d) => {
+        const next = new Set(d)
+        next.delete(art.name)
+        return next
+      })
+      if (selected.kind === 'template' && selected.name === art.name)
+        setSelected({ kind: 'set', index: 0 })
+    }
+    setProject((p) => {
+      if (!p) return p
+      const file = { ...p.file, boxes: p.file.boxes?.filter((x) => x.name !== name) }
+      if (!file.boxes?.length) delete file.boxes
+      return {
+        ...p,
+        file,
+        templates: art && alone ? p.templates.filter((x) => x !== art) : p.templates
+      }
+    })
+    setFileDirty(true)
+  }
   /** «Immagine promozionale…» dai menu riapre l'ultima su cui si è lavorato; una nuova nasce in Materiali */
   const openLastPromo = (): void => {
     const all = project?.file.promos ?? []
@@ -2072,11 +2113,8 @@ export function useApp() {
       onClick: () =>
         void confirmKey(t, 'materials.deleteConfirm', { name }, { danger: true }).then((ok) => {
           if (!ok) return
-          changeMaterials((f) =>
-            kind === 'boxes'
-              ? { boxes: f.boxes?.filter((x) => x.name !== name) }
-              : { promos: f.promos?.filter((x) => x.name !== name) }
-          )
+          if (kind === 'boxes') return deleteBox(name)
+          changeMaterials((f) => ({ promos: f.promos?.filter((x) => x.name !== name) }))
         })
     }
   ]
@@ -3803,7 +3841,9 @@ export function useApp() {
     (current
       ? isPageSet(current, project?.templates ?? [])
       : !!editing && kindOf(editing) === 'page')
-  const shownArea = pagesOpen ? 'documents' : area
+  // la grafica di una scatola è un template, ma si lavora da Materiali
+  const boxArtOpen = !areaHome && area === 'components' && !current && !!editing?.net
+  const shownArea = pagesOpen ? 'documents' : boxArtOpen ? 'materials' : area
   /** Le voci del menu sul nome di un documento: i documenti semplici e quelli avanzati */
   const documentSwitch = (open: string | undefined): MenuItem[] =>
     project

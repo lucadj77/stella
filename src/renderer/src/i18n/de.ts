@@ -8320,7 +8320,7 @@ export const de: Record<MessageKey, string> = {
   'materials.nameHint': 'Der Name, unter dem es im Projekt bleibt, unter Material',
   'materials.deleteConfirm.title': '«{name}» löschen?',
   'materials.deleteConfirm':
-    'Bereits exportierte Dateien bleiben, wo sie sind. Rückgängig holt es zurück.',
+    'Bereits exportierte Dateien bleiben, wo sie sind; die Grafik einer Schachtel wird mit ihr gelöscht. Rückgängig holt es zurück.',
   'materials.deleteConfirm.ok': 'Löschen',
   'tuck.side': 'Seite',
   'tuck.sideHint': 'Jede Seite hat ihr Bild, ihren Titel, ihren Untertitel und ihre Richtung',
@@ -8365,7 +8365,7 @@ export const de: Record<MessageKey, string> = {
     'Schneide entlang der Kontur und schneide die sechs kurzen Schlitze im Boden. Falte an den gestrichelten Linien. Stelle Vorder- und Rückwand auf und falte ihre vier Ohren an die Seiten. Schlage jede Seitenwand über die Ohren und stecke ihre zwei Laschen in die Schlitze: die Schachtel hält ohne Kleber. Zum Schließen die drei Laschen des Deckels nach unten falten, in die Wände stecken und die zwei Laschen der vorderen Lasche in ihre Schlitze drücken.',
   'tuck.books': 'Regelhefte in der Schachtel',
   'tuck.booksHint':
-    'Die erweiterten Dokumente des Projekts. Jedes nimmt die Größe seiner Seite, gefaltet wie angegeben, und halb so viele Blätter wie Seiten; die Schachtel wächst, damit es mit den Karten hineinpasst.',
+    'Die Dokumente des Projekts, erweiterte und einfache. Jedes nimmt die Größe seiner Seite, gefaltet wie angegeben, und halb so viele Blätter wie Seiten; die Schachtel wächst, damit es zu den Karten passt.',
   'tuck.book.fold': 'Wie es gefaltet ist',
   'tuck.book.fold.0': 'Flach',
   'tuck.book.fold.1': 'Einmal gefaltet',
@@ -8436,5 +8436,13 @@ export const de: Record<MessageKey, string> = {
     'Fügt einen Text oder ein Bild hinzu, schon platziert und in Leserichtung dieser Seite gedreht',
   'tuck.art.newText': 'Text',
   'tuck.art.addText': 'Text',
-  'tuck.art.addImage': 'Bild…'
+  'tuck.art.addImage': 'Bild…',
+  'promo.group.pieces': 'Teile',
+  'promo.group.picture': 'Bild',
+  'promo.group.ground': 'Untergrund und Licht',
+  'tuck.setFoldHint':
+    'Ein Spielplan oder ein Blatt kann gefaltet hinein: jede Faltung halbiert die längere Seite und verdoppelt die Dicke.',
+  'tuck.book.pages': 'Seiten',
+  'tuck.book.pagesHint':
+    'Wie viele Seiten dieses Dokument hat. Stella schätzt es aus dem Text: trage die echte Zahl ein, sobald du es gedruckt hast.'
 }

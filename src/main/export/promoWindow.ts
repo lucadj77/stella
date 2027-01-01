@@ -25,7 +25,8 @@ export const promoFaceKey = (f: PromoFaceRef): string =>
 export async function renderPromo(
   project: LoadedProject,
   options: PromoOptions,
-  faces: (refs: PromoFaceRef[]) => Promise<Record<string, string>>
+  faces: (refs: PromoFaceRef[]) => Promise<Record<string, string>>,
+  saved?: { size: { width: number; height: number }; items: unknown[] }
 ): Promise<{ png: Uint8Array; pieces: number }> {
   const win = new BrowserWindow({
     show: false,
@@ -61,7 +62,7 @@ export async function renderPromo(
       `new Promise((r) => { const t = () => (window.stellaPromo ? r(true) : setTimeout(t, 50)); t() })`
     )
     const plan = await run<{ faces: PromoFaceRef[]; pieces: number }>(
-      `window.stellaPromo.plan(${JSON.stringify(project)}, ${JSON.stringify(options)})`
+      `window.stellaPromo.plan(${JSON.stringify(project)}, ${JSON.stringify(options)}, ${JSON.stringify(saved ?? null)} ?? undefined)`
     )
     if (!plan.pieces) return { png: new Uint8Array(), pieces: 0 }
     const images = await faces(plan.faces)

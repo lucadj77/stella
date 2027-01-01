@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { fieldMath } from '../../../shared/fieldMath'
 
 // Campo per un numero che si scrive liberamente: finché ha il fuoco mostra ciò che si digita
 // (anche vuoto, "1," o un valore fuori dai limiti), e passa a onChange solo i numeri completi.
 // Uscendo dal campo torna a mostrare il valore vero. Prima era un input type="number"
 // controllato: cancellando tutto o scrivendo una cifra in più il valore veniva corretto subito e
 // le cifre non si lasciavano cambiare.
+// Accetta anche un conto («60*3», «210/2 - 5»): uscendo dal campo o con Invio diventa il risultato.
 
 type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> & {
   value: number | string
@@ -32,6 +34,7 @@ export default function NumInput({
   min,
   max,
   step,
+  className,
   ...rest
 }: Props): React.JSX.Element {
   const [draft, setDraft] = useState<string | null>(null)
@@ -48,12 +51,21 @@ export default function NumInput({
       {...rest}
       type="text"
       inputMode="decimal"
+      className={className ? `${className} num-input` : 'num-input'}
       value={draft ?? String(value)}
       onFocus={(e) => {
         setDraft(String(value))
         onFocus?.(e)
       }}
       onBlur={(e) => {
+        if (draft !== null && parse(draft) === null) {
+          let sum = fieldMath(draft)
+          if (sum !== null) {
+            if (min !== undefined && min !== '') sum = Math.max(Number(min), sum)
+            if (max !== undefined && max !== '') sum = Math.min(Number(max), sum)
+            onChange({ target: { value: String(round(sum)) } })
+          }
+        }
         setDraft(null)
         onBlur?.(e)
       }}

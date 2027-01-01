@@ -8323,7 +8323,7 @@ export const fr: Record<MessageKey, string> = {
   'materials.nameHint': 'Le nom sous lequel il reste dans le projet, dans Matériel',
   'materials.deleteConfirm.title': 'Supprimer « {name} » ?',
   'materials.deleteConfirm':
-    'Les fichiers déjà exportés restent où ils sont. Annuler le fait revenir.',
+    "Les fichiers déjà exportés restent où ils sont ; le graphisme d'une boîte part avec elle. Annuler le fait revenir.",
   'materials.deleteConfirm.ok': 'Supprimer',
   'tuck.side': 'Côté',
   'tuck.sideHint': 'Chaque côté a son image, son titre, son sous-titre et son sens',
@@ -8369,7 +8369,7 @@ export const fr: Record<MessageKey, string> = {
     "Découpez le long du contour et découpez les six fentes courtes dans le fond. Pliez sur les lignes en tirets. Relevez les parois avant et arrière et pliez leurs quatre oreilles le long des côtés. Rabattez chaque paroi latérale par-dessus les oreilles et glissez ses deux languettes dans les fentes : la boîte tient sans colle. Pour la fermer, rabattez les trois rabats du couvercle, glissez-les à l'intérieur des parois et poussez les deux languettes du rabat avant dans leurs fentes.",
   'tuck.books': 'Livrets de règles dans la boîte',
   'tuck.booksHint':
-    'Les documents avancés du projet. Chacun prend la taille de sa page, pliée comme vous le dites, et moitié moins de feuilles que de pages ; la boîte grandit pour le contenir avec les cartes.',
+    'Les documents du projet, avancés et simples. Chacun prend la taille de sa page, pliée comme vous le dites, et moitié moins de feuilles que de pages ; la boîte grandit pour le contenir avec les cartes.',
   'tuck.book.fold': 'Comment il est plié',
   'tuck.book.fold.0': 'À plat',
   'tuck.book.fold.1': 'Plié en deux',
@@ -8440,5 +8440,13 @@ export const fr: Record<MessageKey, string> = {
     'Ajoute un texte ou une image déjà placés et tournés dans le sens de lecture de ce côté',
   'tuck.art.newText': 'Texte',
   'tuck.art.addText': 'Texte',
-  'tuck.art.addImage': 'Image…'
+  'tuck.art.addImage': 'Image…',
+  'promo.group.pieces': 'Pièces',
+  'promo.group.picture': 'Image',
+  'promo.group.ground': 'Surface et lumière',
+  'tuck.setFoldHint':
+    'Un plateau ou une feuille peut entrer plié : chaque pli divise par deux son côté le plus long et double son épaisseur.',
+  'tuck.book.pages': 'Pages',
+  'tuck.book.pagesHint':
+    "Combien de pages a ce document. Stella l'estime d'après le texte : écrivez le vrai nombre une fois imprimé."
 }

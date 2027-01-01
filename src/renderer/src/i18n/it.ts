@@ -8213,7 +8213,8 @@ export const it: Record<MessageKey, string> = {
   'materials.name': 'Nome',
   'materials.nameHint': 'Il nome con cui resta nel progetto, in Materiali',
   'materials.deleteConfirm.title': 'Eliminare «{name}»?',
-  'materials.deleteConfirm': 'I file già esportati restano dove sono. Con Annulla torna indietro.',
+  'materials.deleteConfirm':
+    'I file già esportati restano dove sono; la grafica di una scatola si elimina con lei. Con Annulla torna indietro.',
   'materials.deleteConfirm.ok': 'Elimina',
   'tuck.side': 'Lato',
   'tuck.sideHint': 'Ogni lato ha la sua figura, il suo titolo, il suo sottotitolo e il suo verso',
@@ -8257,7 +8258,7 @@ export const it: Record<MessageKey, string> = {
     "Taglia lungo il contorno e taglia le sei fessure corte nel fondo. Piega sulle linee tratteggiate. Alza le pareti davanti e dietro e piega le loro quattro orecchie lungo i fianchi. Ribalta ogni fianco sopra le orecchie e infila le sue due linguette nelle fessure: la scatola tiene senza colla. Per chiuderla, piega in giù le tre alette del coperchio e infilale dentro le pareti; piega all'indietro le due linguette ai lati dell'aletta davanti e infilale nelle fessure agli angoli davanti dei fianchi.",
   'tuck.books': 'Regolamenti nella scatola',
   'tuck.booksHint':
-    'I documenti avanzati del progetto. Ognuno prende la misura della sua pagina, piegata come dici, e la metà di fogli rispetto alle pagine; la scatola cresce per farlo stare con le carte.',
+    'I documenti del progetto, avanzati e semplici. Ognuno prende la misura della sua pagina, piegata come dici, e metà fogli rispetto alle pagine; la scatola cresce per farlo stare con le carte.',
   'tuck.book.fold': 'Come è piegato',
   'tuck.book.fold.0': 'Disteso',
   'tuck.book.fold.1': 'Piegato a metà',
@@ -8327,5 +8328,13 @@ export const it: Record<MessageKey, string> = {
     "Aggiunge una scritta o un'immagine già al posto e nel verso in cui quel lato si legge",
   'tuck.art.newText': 'Testo',
   'tuck.art.addText': 'Scritta',
-  'tuck.art.addImage': 'Immagine…'
+  'tuck.art.addImage': 'Immagine…',
+  'promo.group.pieces': 'Pezzi',
+  'promo.group.picture': 'Immagine',
+  'promo.group.ground': 'Piano e luce',
+  'tuck.setFoldHint':
+    'Una plancia o un foglio possono entrare piegati: ogni piega dimezza il lato più lungo e raddoppia lo spessore.',
+  'tuck.book.pages': 'Pagine',
+  'tuck.book.pagesHint':
+    'Quante pagine ha questo documento. Stella le stima dal testo: scrivi il numero vero quando lo hai stampato.'
 }

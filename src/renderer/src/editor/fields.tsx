@@ -1,3 +1,4 @@
+import { fieldMath } from '../../../shared/fieldMath'
 import type { MessageKey } from '../i18n/en'
 import NumInput from '../components/NumInput'
 import HelpTip from '../components/HelpTip'
@@ -240,6 +241,16 @@ export function NumberField({
         disabled={disabled}
         title={bound !== undefined ? t('field.boundHint') : undefined}
         {...live.bind}
+        onBlur={() => {
+          // un conto scritto nel campo («60*3») diventa il suo risultato uscendo o con Invio
+          const sum =
+            parseNumber(live.text) === null && !isBound(live.text) ? fieldMath(live.text) : null
+          if (sum !== null) {
+            const v = clamp(round(sum))
+            if (v !== value || bound !== undefined) onChange(v)
+          }
+          live.bind.onBlur()
+        }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
             e.preventDefault()

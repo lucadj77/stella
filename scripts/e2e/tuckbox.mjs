@@ -165,7 +165,7 @@ await run(async ({ win, project }) => {
     await until(() => dialog.locator('[data-tuck=saved]').isVisible(), 30000),
     'the two pieces are saved'
   )
-  const splitPdf = readFileSync(join(project, 'export', 'Marvels simple box 2.pdf')).toString(
+  const splitPdf = readFileSync(join(project, 'export', 'Marvels simple box.pdf')).toString(
     'latin1'
   )
   const pagesOf = (text) =>
@@ -271,7 +271,7 @@ await run(async ({ win, project }) => {
   check(
     await until(
       async () =>
-        /box 3/.test(
+        /box\.pdf/.test(
           await dialog
             .locator('[data-tuck=saved]')
             .innerText()
@@ -281,7 +281,7 @@ await run(async ({ win, project }) => {
     ),
     'the window says where it is'
   )
-  const file = join(project, 'export', 'Marvels simple box 3.pdf')
+  const file = join(project, 'export', 'Marvels simple box.pdf')
   check(existsSync(file), 'the file is in the export folder')
   const pdf = readFileSync(file)
   check(pdf.subarray(0, 5).toString() === '%PDF-', 'and it is a PDF')

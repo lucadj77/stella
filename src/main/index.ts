@@ -1362,8 +1362,8 @@ function registerIpc(): void {
         .replace(/[\\/:*?"<>|]/g, ' ')
         .trim() || 'deck'
     } box`
-    let file = join(dir, `${base}.pdf`)
-    for (let n = 2; existsSync(file); n++) file = join(dir, `${base} ${n}.pdf`)
+    // sempre lo stesso file per la stessa scatola: chi la rifà vuole il PDF aggiornato
+    const file = join(dir, `${base}.pdf`)
     await writeFile(file, await htmlToPdf(html))
     return file
   })

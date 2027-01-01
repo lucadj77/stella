@@ -116,8 +116,10 @@ export interface BoxSpec {
    * scelte lato per lato qui sopra non contano più: sono servite a creare i primi livelli
    */
   art?: string
-  /** I regolamenti (documenti avanzati) nella scatola, ognuno piegato zero, una o due volte */
+  /** I regolamenti nella scatola (documenti avanzati o semplici), piegati zero, una o due volte */
   books?: BookSpec[]
+  /** I set che entrano piegati (una plancia, un foglio): il nome del set e quante pieghe a metà */
+  setFolds?: Record<string, 1 | 2>
   /** Lo spessore di un foglio dei regolamenti, in millimetri (di base 0,1) */
   paper?: number
 }
@@ -150,6 +152,46 @@ export function newBoxSpec(sets: string[]): BoxSpec {
 export interface BookSpec {
   name: string
   fold: 0 | 1 | 2
+  /** Di un documento semplice, quante pagine ha: senza, si stima dal testo */
+  pages?: number
+}
+
+/**
+ * Un pezzo piegato a metà `fold` volte sul lato più lungo, senza cambiare come è girato: la sua
+ * misura e quanti strati fa.
+ */
+export function foldedPiece(
+  w: number,
+  h: number,
+  fold: number
+): { w: number; h: number; layers: number } {
+  let layers = 1
+  for (let i = 0; i < fold; i++) {
+    if (h >= w) h = h / 2
+    else w = w / 2
+    layers *= 2
+  }
+  const r = (n: number): number => Math.round(n * 100) / 100
+  return { w: r(w), h: r(h), layers }
+}
+
+/**
+ * Quante pagine fa, a occhio, un documento semplice: il testo senza la testa, su pagine di
+ * `w` × `h` mm con quel margine e quel corpo, riempite per tre quarti (titoli, figure, spazi).
+ */
+export function simplePages(
+  text: string,
+  w: number,
+  h: number,
+  margin: number,
+  size: number,
+  lineHeight: number
+): number {
+  const body = text.replace(/^---\n[\s\S]*?\n---\n/, '')
+  const PT = 0.3528
+  const perChar = size * PT * 0.5 * (size * PT * lineHeight)
+  const room = Math.max(1, (w - 2 * margin) * (h - 2 * margin)) * 0.75
+  return Math.max(1, Math.ceil((body.length * perChar) / room))
 }
 
 export const DEFAULT_PAPER = 0.1

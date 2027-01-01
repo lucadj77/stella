@@ -8253,7 +8253,7 @@ export const es: Record<MessageKey, string> = {
   'materials.nameHint': 'El nombre con el que queda en el proyecto, en Materiales',
   'materials.deleteConfirm.title': '¿Eliminar «{name}»?',
   'materials.deleteConfirm':
-    'Los archivos ya exportados se quedan donde están. Deshacer lo recupera.',
+    'Los archivos ya exportados se quedan donde están; el diseño de una caja se elimina con ella. Deshacer lo recupera.',
   'materials.deleteConfirm.ok': 'Eliminar',
   'tuck.side': 'Lado',
   'tuck.sideHint': 'Cada lado tiene su imagen, su título, su subtítulo y su sentido',
@@ -8298,7 +8298,7 @@ export const es: Record<MessageKey, string> = {
     'Recorta por el contorno y corta las seis ranuras cortas del fondo. Dobla por las líneas discontinuas. Levanta las paredes delantera y trasera y dobla sus cuatro orejas a lo largo de los lados. Vuelca cada pared lateral sobre las orejas y mete sus dos pestañas en las ranuras: la caja se sostiene sin pegamento. Para cerrarla, dobla hacia abajo las tres solapas de la tapa, mételas dentro de las paredes y empuja las dos pestañas de la solapa delantera en sus ranuras.',
   'tuck.books': 'Reglamentos en la caja',
   'tuck.booksHint':
-    'Los documentos avanzados del proyecto. Cada uno ocupa el tamaño de su página, doblada como indiques, y la mitad de hojas que de páginas; la caja crece para que quepa con las cartas.',
+    'Los documentos del proyecto, avanzados y simples. Cada uno toma el tamaño de su página, doblada como indiques, y la mitad de hojas que de páginas; la caja crece para que quepa con las cartas.',
   'tuck.book.fold': 'Cómo está doblado',
   'tuck.book.fold.0': 'Sin doblar',
   'tuck.book.fold.1': 'Doblado por la mitad',
@@ -8368,5 +8368,13 @@ export const es: Record<MessageKey, string> = {
     'Añade un texto o una imagen ya colocados y girados en el sentido en que se lee ese lado',
   'tuck.art.newText': 'Texto',
   'tuck.art.addText': 'Texto',
-  'tuck.art.addImage': 'Imagen…'
+  'tuck.art.addImage': 'Imagen…',
+  'promo.group.pieces': 'Piezas',
+  'promo.group.picture': 'Imagen',
+  'promo.group.ground': 'Superficie y luz',
+  'tuck.setFoldHint':
+    'Un tablero o una hoja pueden entrar doblados: cada pliegue reduce a la mitad su lado más largo y duplica su grosor.',
+  'tuck.book.pages': 'Páginas',
+  'tuck.book.pagesHint':
+    'Cuántas páginas tiene este documento. Stella lo estima a partir del texto: escribe el número real cuando lo hayas impreso.'
 }
