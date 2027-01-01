@@ -8295,5 +8295,5 @@ export const es: Record<MessageKey, string> = {
   'tuck.side.wallRight': 'borde derecho',
   'tuck.kind.hinged': 'Caja automontable (tapa unida, sin pegamento)',
   'tuck.howHinged':
-    'Recorta por el contorno y corta las cuatro ranuras cortas del fondo. Dobla por las líneas discontinuas. Levanta las paredes delantera y trasera y dobla sus cuatro orejas a lo largo de los lados. Vuelca cada pared lateral sobre las orejas y mete sus dos pestañas en las ranuras: la caja se sostiene sin pegamento. Para cerrarla, dobla hacia abajo las tres solapas de la tapa y mételas dentro de las paredes.'
+    'Recorta por el contorno y corta las seis ranuras cortas del fondo. Dobla por las líneas discontinuas. Levanta las paredes delantera y trasera y dobla sus cuatro orejas a lo largo de los lados. Vuelca cada pared lateral sobre las orejas y mete sus dos pestañas en las ranuras: la caja se sostiene sin pegamento. Para cerrarla, dobla hacia abajo las tres solapas de la tapa, mételas dentro de las paredes y empuja las dos pestañas de la solapa delantera en sus ranuras.'
 }

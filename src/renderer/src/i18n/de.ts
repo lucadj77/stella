@@ -8362,5 +8362,5 @@ export const de: Record<MessageKey, string> = {
   'tuck.side.wallRight': 'rechter Rand',
   'tuck.kind.hinged': 'Versandschachtel (Deckel angesetzt, ohne Kleber)',
   'tuck.howHinged':
-    'Schneide entlang der Kontur und schneide die vier kurzen Schlitze im Boden. Falte an den gestrichelten Linien. Stelle Vorder- und Rückwand auf und falte ihre vier Ohren an die Seiten. Schlage jede Seitenwand über die Ohren und stecke ihre zwei Laschen in die Schlitze: die Schachtel hält ohne Kleber. Zum Schließen die drei Laschen des Deckels nach unten falten und in die Wände stecken.'
+    'Schneide entlang der Kontur und schneide die sechs kurzen Schlitze im Boden. Falte an den gestrichelten Linien. Stelle Vorder- und Rückwand auf und falte ihre vier Ohren an die Seiten. Schlage jede Seitenwand über die Ohren und stecke ihre zwei Laschen in die Schlitze: die Schachtel hält ohne Kleber. Zum Schließen die drei Laschen des Deckels nach unten falten, in die Wände stecken und die zwei Laschen der vorderen Lasche in ihre Schlitze drücken.'
 }

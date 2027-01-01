@@ -8366,5 +8366,5 @@ export const fr: Record<MessageKey, string> = {
   'tuck.side.wallRight': 'bord droit',
   'tuck.kind.hinged': "Boîte d'expédition (couvercle attaché, sans colle)",
   'tuck.howHinged':
-    "Découpez le long du contour et découpez les quatre fentes courtes dans le fond. Pliez sur les lignes en tirets. Relevez les parois avant et arrière et pliez leurs quatre oreilles le long des côtés. Rabattez chaque paroi latérale par-dessus les oreilles et glissez ses deux languettes dans les fentes : la boîte tient sans colle. Pour la fermer, rabattez les trois rabats du couvercle et glissez-les à l'intérieur des parois."
+    "Découpez le long du contour et découpez les six fentes courtes dans le fond. Pliez sur les lignes en tirets. Relevez les parois avant et arrière et pliez leurs quatre oreilles le long des côtés. Rabattez chaque paroi latérale par-dessus les oreilles et glissez ses deux languettes dans les fentes : la boîte tient sans colle. Pour la fermer, rabattez les trois rabats du couvercle, glissez-les à l'intérieur des parois et poussez les deux languettes du rabat avant dans leurs fentes."
 }

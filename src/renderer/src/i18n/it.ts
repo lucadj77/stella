@@ -8254,5 +8254,5 @@ export const it: Record<MessageKey, string> = {
   'tuck.side.wallRight': 'bordo destro',
   'tuck.kind.hinged': 'Scatola automontante (coperchio unito, senza colla)',
   'tuck.howHinged':
-    'Taglia lungo il contorno e taglia le quattro fessure corte nel fondo. Piega sulle linee tratteggiate. Alza le pareti davanti e dietro e piega le loro quattro orecchie lungo i fianchi. Ribalta ogni fianco sopra le orecchie e infila le sue due linguette nelle fessure: la scatola tiene senza colla. Per chiuderla, piega in giù le tre alette del coperchio e infilale dentro le pareti.'
+    "Taglia lungo il contorno e taglia le sei fessure corte nel fondo. Piega sulle linee tratteggiate. Alza le pareti davanti e dietro e piega le loro quattro orecchie lungo i fianchi. Ribalta ogni fianco sopra le orecchie e infila le sue due linguette nelle fessure: la scatola tiene senza colla. Per chiuderla, piega in giù le tre alette del coperchio, infilale dentro le pareti e spingi le due linguette dell'aletta davanti nelle loro fessure."
 }

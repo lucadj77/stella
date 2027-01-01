@@ -112,7 +112,9 @@ export function lidBoxNets(W: number, H: number, D: number): BoxNet[] {
  * pareti alte `D` e il coperchio unito alla parete di dietro. Le pareti davanti e dietro portano
  * alle estremità due orecchie che si piegano lungo i fianchi; ogni fianco è doppio: si ribalta
  * sopra le orecchie e le sue due linguette entrano nelle fessure tagliate nel fondo, così tutto
- * resta fermo. Il coperchio ha tre alette, davanti e ai lati, che scendono dentro le pareti.
+ * resta fermo. Il coperchio ha tre alette, davanti e ai lati, che scendono dentro le pareti;
+ * quella davanti arriva al fondo e le sue due linguette entrano in altre due fessure, così il
+ * coperchio resta chiuso.
  */
 export function hingedNet(W: number, H: number, D: number): BoxNet {
   // la parete ribaltata: un filo meno alta, per arrivare al fondo senza forzare
@@ -124,17 +126,28 @@ export function hingedNet(W: number, H: number, D: number): BoxNet {
   const e = r2(Math.max(5, Math.min(H / 2 - 1, Math.max(D * 1.5, 12))))
   // le alette del coperchio: un filo meno alte delle pareti, per entrare senza forzare
   const f = r2(Math.max(4, D - 1.5))
+  // l'aletta davanti arriva fino al fondo, dove entrano le sue linguette
+  const ff = r2(Math.max(4, D - 0.5))
+  const Lf = r2(Math.max(6, Math.min(16, W / 5)))
   const M = Math.max(D + Di + T, e, f)
   const x0 = M
   const x1 = M + W
-  const yL0 = f
-  const yL1 = f + H
+  const yL0 = T + ff
+  const yL1 = yL0 + H
   const yB0 = yL1 + D
   const yB1 = yB0 + H
   const yEnd = yB1 + D
   const width = W + 2 * M
   const s = Math.min(1.5, D / 4)
   const k = Math.min(2.5, f / 2)
+  // le linguette dell'aletta davanti e le loro fessure, un millimetro dentro la piega davanti
+  const lidTabs = [x0 + W * 0.25 - Lf / 2, x0 + W * 0.75 - Lf / 2]
+  const top = lidTabs
+    .map((x) => `L${p(x, T)} L${p(x + 1, 0)} L${p(x + Lf - 1, 0)} L${p(x + Lf, T)} `)
+    .join('')
+  const lidSlots = lidTabs
+    .map((x) => `M${p(x - 0.5, yB1 - 1)} L${p(x + Lf + 0.5, yB1 - 1)}`)
+    .join(' ')
   // dove stanno le due linguette lungo il fianco
   const tabs = [yB0 + H * 0.25 - L / 2, yB0 + H * 0.75 - L / 2]
   const xr = x1 + D + Di
@@ -151,7 +164,7 @@ export function hingedNet(W: number, H: number, D: number): BoxNet {
     .flatMap((y) => [x0 + 1, x1 - 1].map((x) => `M${p(x, y - 0.5)} L${p(x, y + L + 0.5)}`))
     .join(' ')
   const cut =
-    `M${p(x0 + k, 0)} L${p(x1 - k, 0)} L${p(x1, yL0)} ` +
+    `M${p(x0 + k, T)} ${top}L${p(x1 - k, T)} L${p(x1, yL0)} ` +
     `L${p(x1 + f, yL0 + k)} L${p(x1 + f, yL1 - k)} L${p(x1, yL1)} ` +
     `L${p(x1 + e, yL1 + s)} L${p(x1 + e, yB0 - s)} L${p(x1, yB0)} ` +
     `L${p(xr, yB0)} ${right}L${p(xr, yB1)} L${p(x1, yB1)} ` +
@@ -161,7 +174,9 @@ export function hingedNet(W: number, H: number, D: number): BoxNet {
     `L${p(xl, yB1)} ${left}L${p(xl, yB0)} L${p(x0, yB0)} ` +
     `L${p(x0 - e, yB0 - s)} L${p(x0 - e, yL1 + s)} L${p(x0, yL1)} ` +
     `L${p(x0 - f, yL1 - k)} L${p(x0 - f, yL0 + k)} L${p(x0, yL0)} Z ` +
-    slots
+    slots +
+    ' ' +
+    lidSlots
   const folds: BoxNet['folds'] = [
     [x0, yL0, x1, yL0],
     [x0, yL0, x0, yL1],
