@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixed
+
+- **`stella box` writes over its PDF.** Running the command again on the same box left the old `export/NAME box.pdf` and saved a new `NAME box 2.pdf` beside it; now the file is always the same one, up to date. The window in the app still numbers its files.
+
+### Italiano
+
+#### Corretto
+
+- **`stella box` riscrive il suo PDF.** Rilanciando il comando sulla stessa scatola restava il vecchio `export/NOME box.pdf` e ne nasceva uno nuovo, `NOME box 2.pdf`; ora il file è sempre lo stesso, aggiornato. La finestra nell'app continua a numerare i file.
+
 ## 1.23.0-beta.2
 
 ### English

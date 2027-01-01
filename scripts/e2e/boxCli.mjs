@@ -59,6 +59,11 @@ try {
     'and keeps the layer added by hand'
   )
   check(json('stella.json').boxes.length === 1, 'there is still one box')
+  r = stella('Deck box')
+  check(
+    r.status === 0 && existsSync(pdf) && !existsSync(join(project, 'export', 'Deck box box 2.pdf')),
+    'and the PDF is written again over the same file'
+  )
 
   console.log('· other kinds, and wrong choices')
   r = stella(
