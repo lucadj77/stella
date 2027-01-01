@@ -22,6 +22,7 @@ import { boxArtwork, boxSheets, boxShape } from '../../../shared/model/boxBuild'
 import { type BoxPicture, type BoxSheet } from '../../../shared/model/tuckBox'
 import { messageFromError, type Message } from '../../../shared/messages'
 import type { LoadedProject } from '../../../shared/project'
+import { projectSystem } from '../../../shared/model/system'
 import { Dialog } from '../editor/dialogs'
 import { cardPng } from '../export/documentExport'
 import { settle } from '../export/settle'
@@ -189,12 +190,16 @@ export default function TuckBoxDialog({
   const [drawnHeld, setDrawnHeld] = useState<{
     art: Template | null
     ctx: typeof ctx | null
+    file: LoadedProject['file'] | null
     drawn: Template | null
-  }>({ art: null, ctx: null, drawn: null })
+  }>({ art: null, ctx: null, file: null, drawn: null })
   let drawn = drawnHeld.drawn
-  if (drawnHeld.art !== art || drawnHeld.ctx !== ctx) {
-    drawn = art ? bindRow([], [], art, templates, ctx).template : null
-    setDrawnHeld({ art, ctx, drawn })
+  if (drawnHeld.art !== art || drawnHeld.ctx !== ctx || drawnHeld.file !== project.file) {
+    // con i dati del progetto: senza, {project.name} e {project.author} restavano vuoti nel PDF
+    drawn = art
+      ? bindRow([], [], art, templates, { ...ctx, system: projectSystem(project.file) }).template
+      : null
+    setDrawnHeld({ art, ctx, file: project.file, drawn })
   }
   const built: Job[] =
     art && drawn

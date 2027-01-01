@@ -10,12 +10,14 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Fixed
 
+- **Box texts missing from the PDF.** In the artwork of a box, texts written with `{project.name}`, `{project.author}` or `{project.version}` showed in the template editor but came out empty in the preview and in the PDF made by the app. The `stella box` command was not affected.
 - **`stella box` writes over its PDF.** Running the command again on the same box left the old `export/NAME box.pdf` and saved a new `NAME box 2.pdf` beside it; now the file is always the same one, up to date. The window in the app still numbers its files.
 
 ### Italiano
 
 #### Corretto
 
+- **Scritte della scatola assenti dal PDF.** Nella grafica di una scatola, le scritte con `{project.name}`, `{project.author}` o `{project.version}` si vedevano nell'editor del template ma uscivano vuote nell'anteprima e nel PDF fatto dall'app. Il comando `stella box` non aveva il difetto.
 - **`stella box` riscrive il suo PDF.** Rilanciando il comando sulla stessa scatola restava il vecchio `export/NOME box.pdf` e ne nasceva uno nuovo, `NOME box 2.pdf`; ora il file è sempre lo stesso, aggiornato. La finestra nell'app continua a numerare i file.
 
 ## 1.23.0-beta.2
