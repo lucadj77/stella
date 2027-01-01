@@ -1226,9 +1226,8 @@ async function boxCommand(p: Parsed): Promise<number> {
     if (typeof p.flags.out === 'string') file = resolve(p.flags.out)
     else {
       const base = `${boxName.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'deck'} box`
+      // sempre lo stesso file: chi rilancia il comando vuole il PDF aggiornato, non una copia
       file = join(project.folder, 'export', `${base}.pdf`)
-      for (let n = 2; existsSync(file); n++)
-        file = join(project.folder, 'export', `${base} ${n}.pdf`)
     }
     await mkdir(dirname(file), { recursive: true })
     await writeFile(file, await htmlToPdf(sheetsHtml(sheets.pages, sheets.w, sheets.h, boxName)))
