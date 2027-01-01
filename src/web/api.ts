@@ -1,3 +1,4 @@
+import { writePoints } from '../main/project/points'
 import { assetsUpdate } from '../main/library/sources'
 import { downloadSkill } from '../shared/skill'
 import { setProjectShared } from '../main/project/sharedFolders'
@@ -433,12 +434,16 @@ export const webApi: Api = {
     const out = await copySharedToProject(projectFolder(), paths, to)
     return { update: await assetsUpdate(projectFolder()), paths: out }
   },
+  savePoints: (points) => writePoints(projectFolder(), points),
   savePromoImage: async (data) => {
     const dir = join(projectFolder(), 'export')
     await mkdir(dir, { recursive: true })
     const file = join(dir, 'promo.png')
     await writeFile(file, data)
     return file
+  },
+  saveTuckBox: async () => {
+    throw new MessageError(msg('web.desktopOnly'))
   },
   saveCredits: async (text) => {
     const dir = join(projectFolder(), 'export')

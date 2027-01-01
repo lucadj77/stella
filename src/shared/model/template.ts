@@ -650,8 +650,33 @@ export interface ManualGuides {
   locked?: boolean
 }
 
+/**
+ * La fustella di un pezzo di scatola: il template con questo campo è la grafica di quel pezzo.
+ * L'editor la disegna sopra i livelli come guida fissa; in stampa il contorno ritaglia.
+ */
+export interface TemplateNet {
+  /** Il nome della scatola in Materiali */
+  box: string
+  /** I pezzi della fustella, affiancati nel template: uno, o due per fondo e coperchio */
+  pieces: {
+    piece: string
+    /** Dove sta il pezzo nel template, e quanto è grande, in mm */
+    x: number
+    y: number
+    width: number
+    height: number
+    /** Contorno da tagliare e pieghe, come tracciati SVG nelle misure del pezzo */
+    cut: string
+    folds: string
+    /** I lati: riquadro nel template e verso in cui si leggono (gradi) */
+    panels: { id: string; x: number; y: number; w: number; h: number; turn: number }[]
+  }[]
+}
+
 export interface Template {
   name: string
+  /** La fustella, se il template è la grafica di un pezzo di scatola */
+  net?: TemplateNet
   /** Nome del file in templates/ senza estensione, se diverso dal nome; non si salva */
   file?: string
   /** File in templates/ prima di una rinomina non ancora salvata; non si salva */

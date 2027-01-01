@@ -544,6 +544,22 @@ export function parseInlineAt(src: string): Inline[] {
 
 /** Analizza il testo di un livello in paragrafi */
 export function parseMarkup(src: string): ParsedMarkup {
+  // un testo lungo che continua su più pagine si analizza più volte per pagina (problemi,
+  // rimandi, font) a ogni lettera scritta: lo stesso testo si analizza una volta sola
+  if (src.length < LONG_TEXT) return parseMarkupNow(src)
+  const hit = parsedLong.get(src)
+  if (hit) return hit
+  const parsed = parseMarkupNow(src)
+  if (parsedLong.size >= 12) parsedLong.delete(parsedLong.keys().next().value as string)
+  parsedLong.set(src, parsed)
+  return parsed
+}
+
+/** Da quanti caratteri l'analisi di un testo si ricorda */
+const LONG_TEXT = 2000
+const parsedLong = new Map<string, ParsedMarkup>()
+
+function parseMarkupNow(src: string): ParsedMarkup {
   const blocks: Block[] = []
   const problems: MarkupProblem[] = []
   const parser = new InlineParser(src)

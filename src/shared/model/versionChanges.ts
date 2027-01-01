@@ -124,6 +124,7 @@ function pairRenamed(d: DataChanges, before: PlaytestData, now: PlaytestData): D
       kind: 'changed',
       name: c.name,
       row: c.row,
+      fromRow: best.removed.row,
       fields: columns
         .map((column) => ({ column, from: value(a, ra, column), to: value(b, rb, column) }))
         .filter((f) => f.from !== f.to)
@@ -273,4 +274,68 @@ export function versionChangeText(c: VersionChanges, lang: 'it' | 'en', heading:
   if (!sections.length) L.push(TEXT[lang].none)
   for (const s of sections) L.push(`${s.title}`, ...s.lines.map((l) => `- ${l}`), '')
   return L.join('\n').trimEnd() + '\n'
+}
+
+/** Un componente da mostrare com'era e com'è: una carta cambiata, nuova, tolta, o l'esempio di un template */
+export interface CardPair {
+  set: string
+  name: string
+  kind: 'changed' | 'added' | 'removed' | 'template'
+  /** La riga (da 1) nella versione di prima e in quella di adesso, se c'è */
+  before?: number
+  after?: number
+  /** I campi cambiati, per le carte cambiate */
+  fields?: { column: string; from: string; to: string }[]
+  /** I livelli da segnare sulla carta: quelli dei campi o del template cambiati */
+  layers: string[]
+  /** Per `template`: il template cambiato */
+  template?: string
+}
+
+/**
+ * I componenti da guardare prima e dopo: le carte con i dati cambiati, e per ogni template
+ * cambiato la prima carta di ogni set che lo usa (se non è già fra le carte cambiate)
+ */
+export function cardPairs(
+  c: VersionChanges,
+  before: ProjectVersion,
+  now: ProjectVersion
+): CardPair[] {
+  const out: CardPair[] = []
+  const layerOf = (column: string): string => column.split('.')[0].split('@')[0]
+  for (const d of c.data.changes) {
+    if (d.kind === 'changed')
+      out.push({
+        set: d.set,
+        name: d.name,
+        kind: 'changed',
+        before: d.fromRow ?? d.row,
+        after: d.row,
+        fields: d.fields,
+        layers: [...new Set((d.fields ?? []).map((f) => layerOf(f.column)))]
+      })
+    else if (d.kind === 'added')
+      out.push({ set: d.set, name: d.name, kind: 'added', after: d.row, layers: [] })
+    else out.push({ set: d.set, name: d.name, kind: 'removed', before: d.row, layers: [] })
+  }
+  const base = (p: ProjectVersion, name: string): string | undefined =>
+    p.templates.find((t) => t.name === name)?.name
+  for (const t of c.templates.changed) {
+    for (const set of now.sets) {
+      if (set.template !== t.name || !set.data?.rows.length) continue
+      const old = before.sets.find((s) => s.name === set.name)
+      if (!old?.data?.rows.length || !base(before, old.template)) continue
+      if (out.some((p) => p.set === set.name && p.after === 1 && p.kind === 'changed')) continue
+      out.push({
+        set: set.name,
+        name: t.name,
+        kind: 'template',
+        before: 1,
+        after: 1,
+        layers: [...t.layers.changed, ...t.layers.added],
+        template: t.name
+      })
+    }
+  }
+  return out
 }

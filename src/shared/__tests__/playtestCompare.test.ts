@@ -100,6 +100,7 @@ describe('compare games', () => {
         kind: 'changed',
         name: 'Fabbro',
         row: 1,
+        fromRow: 1,
         fields: [{ column: 'costo', from: '3', to: '4' }]
       }
     ])

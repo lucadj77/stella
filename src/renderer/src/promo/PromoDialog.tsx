@@ -26,6 +26,8 @@ import {
 } from '../../../shared/promo'
 import { genericOf, type TableState } from '../../../shared/table'
 import { backRows } from '../../../shared/tableFilter'
+import type { PromoSaved, SavedPromo } from '../../../shared/materials'
+import { useMaterials } from '../app/materials'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 import { useBindContext } from '../render/assets'
@@ -40,10 +42,7 @@ import { isPale, paintGround, paintLight, shadowOf } from './surface'
 type Mode = PromoMode
 type Options = PromoOptions
 
-interface Saved extends Options {
-  size: { width: number; height: number }
-  items: PromoItem[]
-}
+type Saved = PromoSaved
 
 const SURFACES: PromoSurface[] = [
   'wood',
@@ -74,26 +73,38 @@ const WIDTHS = [1600, 2400, 3840]
 
 const storeKey = (project: LoadedProject): string => `stella.promo.${project.file.name}`
 
+/** Una disposizione salvata, senza i pezzi di set che non ci sono più o di righe tolte */
+function usable(project: LoadedProject, v: Saved | null | undefined): Saved | null {
+  if (!v || !Array.isArray(v.items) || !v.size) return null
+  const items = v.items.filter((it) => {
+    const set = project.sets.find((s) => s.name === it.card?.set)
+    return !!set?.data && it.card.row >= 1 && it.card.row <= set.data.rows.length
+  })
+  return items.length ? { ...LATER, ...v, items } : null
+}
+
 function readSaved(project: LoadedProject): Saved | null {
   try {
-    const v = JSON.parse(localStorage.getItem(storeKey(project)) ?? 'null') as Saved | null
-    if (!v || !Array.isArray(v.items) || !v.size) return null
-    // i pezzi di set che non ci sono più, o di righe tolte, si lasciano cadere
-    const items = v.items.filter((it) => {
-      const set = project.sets.find((s) => s.name === it.card?.set)
-      return !!set?.data && it.card.row >= 1 && it.card.row <= set.data.rows.length
-    })
-    return items.length ? { ...LATER, ...v, items } : null
+    return usable(project, JSON.parse(localStorage.getItem(storeKey(project)) ?? 'null') as Saved)
   } catch {
     return null
   }
 }
 
+/** Quanto è larga l'immagine dentro la sua tela: la tela può essere più larga, con fasce ai lati */
+function shownWidth(el: HTMLCanvasElement): number {
+  const ratio = el.width / Math.max(1, el.height)
+  return Math.max(1, Math.min(el.clientWidth, el.clientHeight * ratio))
+}
+
 export default function PromoDialog({
   project,
   position,
-  onClose
+  saved: kept,
+  onClose: shut
 }: {
+  /** Un'immagine tenuta nel progetto, da riaprire */
+  saved?: SavedPromo
   project: LoadedProject
   /** Aperta dal tavolo di gioco: la disposizione che si vede in quel momento */
   position?: TableState
@@ -162,7 +173,12 @@ export default function PromoDialog({
     composePromo(project, o, (n) => t('table.seat', { n: n + 1 }), position)
 
   const [start] = useState(() => {
-    const saved = position ? null : readSaved(project)
+    // quella riaperta; altrimenti, finché il progetto non ne tiene nessuna, l'ultima fatta qui
+    const saved = kept
+      ? usable(project, kept.scene)
+      : position || project.file.promos?.length
+        ? null
+        : readSaved(project)
     if (saved) return saved
     const first = tables[0]
     const o: Options = {
@@ -183,6 +199,13 @@ export default function PromoDialog({
     }
     return { ...o, ...compose(o) }
   })
+  const materials = useMaterials()
+  const [name, setName] = useState(kept?.name ?? '')
+  /** Qualcosa è stato fatto nella finestra: chiudendo, l'immagine resta nel progetto */
+  const touched = useRef(false)
+  const touch = (): void => {
+    touched.current = true
+  }
   const [opt, setOpt] = useState<Options>(start)
   const [size, setSize] = useState(start.size)
   const [items, setItems] = useState<PromoItem[]>(start.items)
@@ -197,17 +220,26 @@ export default function PromoDialog({
   const [error, setError] = useState<Message | null>(null)
 
   // la disposizione resta per la prossima volta (non quella presa dal tavolo aperto)
+  // si scrive quando ci si ferma, non a ogni passo di un trascinamento; chiudendo, subito
+  const unsaved = useRef<(() => void) | null>(null)
   useEffect(() => {
     if (position) return
-    try {
-      localStorage.setItem(
-        storeKey(project),
-        JSON.stringify({ ...opt, size, items } satisfies Saved)
-      )
-    } catch {
-      // senza memoria locale la disposizione non si ricorda: non è un errore da mostrare
+    const write = (): void => {
+      unsaved.current = null
+      try {
+        localStorage.setItem(
+          storeKey(project),
+          JSON.stringify({ ...opt, size, items } satisfies Saved)
+        )
+      } catch {
+        // senza memoria locale la disposizione non si ricorda: non è un errore da mostrare
+      }
     }
+    unsaved.current = write
+    const timer = setTimeout(write, 300)
+    return () => clearTimeout(timer)
   }, [opt, size, items, position, project])
+  useEffect(() => () => unsaved.current?.(), [])
 
   /** Cambia una scelta; quelle che decidono la posa la rifanno */
   const change = (patch: Partial<Options>, redo = false): void => {
@@ -411,20 +443,33 @@ export default function PromoDialog({
     drag.current = { from: point(e), add: more ? picked : [] }
     svg.current?.setPointerCapture(e.pointerId)
   }
+  /** Si stanno trascinando dei pezzi: le loro ombre sfumate, care da ridisegnare, aspettano */
+  const [dragging, setDragging] = useState(false)
+  const moveTo = useRef<{ x: number; y: number } | null>(null)
+  const moveFrame = useRef<number | null>(null)
   const move = (e: React.PointerEvent): void => {
     const d = drag.current
     if (!d) return
     const p = point(e)
     const origin = d.origin
     if (origin) {
-      setItems((list) =>
-        list.map((it) => {
-          const o = origin.get(it.id)
-          return o ? { ...it, x: o.x + p.x - d.from.x, y: o.y + p.y - d.from.y } : it
+      // un ridisegno per fotogramma: il puntatore manda più posizioni di quante se ne vedano
+      moveTo.current = p
+      if (!dragging) setDragging(true)
+      if (moveFrame.current === null)
+        moveFrame.current = requestAnimationFrame(() => {
+          moveFrame.current = null
+          const q = moveTo.current
+          if (!q) return
+          setItems((list) =>
+            list.map((it) => {
+              const o = origin.get(it.id)
+              return o ? { ...it, x: o.x + q.x - d.from.x, y: o.y + q.y - d.from.y } : it
+            })
+          )
+          setSaved(null)
+          setCopied(false)
         })
-      )
-      setSaved(null)
-      setCopied(false)
       return
     }
     const box = {
@@ -445,6 +490,7 @@ export default function PromoDialog({
   const up = (): void => {
     drag.current = null
     setMarquee(null)
+    setDragging(false)
   }
   const key = (e: React.KeyboardEvent): void => {
     const k = e.key.toLowerCase()
@@ -489,20 +535,37 @@ export default function PromoDialog({
   useEffect(() => {
     if (view !== 'shot') return
     let off = false
-    const timer = setTimeout(() => {
-      void drawScene(scene, faceOf, 1200, opt.seed, opt.format)
+    const show = (width: number, fast: boolean): Promise<void> =>
+      drawScene(scene, faceOf, width, opt.seed, opt.format, fast, fast ? undefined : () => !off)
         .then((canvas) => {
           const el = shot.current
           if (off || !el) return
           el.width = canvas.width
           el.height = canvas.height
           el.getContext('2d')?.drawImage(canvas, 0, 0)
-          setDrawn((n) => n + 1)
+          if (!fast) setDrawn((n) => n + 1)
         })
         .catch((e) => setError(messageFromError(e)))
-    }, 60)
+    // subito una bozza piccola, che segue il movimento; quando ci si ferma, l'immagine fine
+    // poi, se la finestra è più grande di così (schermi grandi e Retina), quella a misura piena
+    const full = (): number => {
+      const el = shot.current
+      const px = el ? Math.round(shownWidth(el) * (window.devicePixelRatio || 1)) : 0
+      return Math.min(px, 3200)
+    }
+    const draft = requestAnimationFrame(() => void show(520, true))
+    const timer = setTimeout(
+      () =>
+        void show(1200, false).then(() => {
+          const width = full()
+          if (!off && width > 1400) return show(width, false)
+          return undefined
+        }),
+      220
+    )
     return () => {
       off = true
+      cancelAnimationFrame(draft)
       clearTimeout(timer)
     }
     // la scena è nella chiave: l'oggetto rinasce a ogni disegno
@@ -536,11 +599,38 @@ export default function PromoDialog({
   const seats = tableSource?.kind === 'table' ? tableSource.schema.players : { min: 1, max: 4 }
   const height = Math.round((opt.width * size.height) / size.width)
 
+  const onClose = (): void => {
+    if (materials && items.length > 0 && (kept || touched.current))
+      materials.keepPromo(kept?.name ?? null, name.trim() || t('promo.title'), {
+        ...opt,
+        size,
+        items
+      })
+    shut()
+  }
+
   return (
-    <Dialog title={t('promo.title')} onClose={onClose}>
-      <div className="promo-dialog">
+    <Dialog title={t('promo.title')} onClose={onClose} className="work-page">
+      <div
+        className="promo-dialog"
+        onPointerDownCapture={touch}
+        onKeyDownCapture={touch}
+        onWheelCapture={touch}
+        onChangeCapture={touch}
+        onInputCapture={touch}
+      >
         <div className="promo-side dialog-form">
           <p className="muted small">{t('promo.intro')}</p>
+          <label title={t('materials.nameHint')}>
+            {t('materials.name')}
+            <input
+              type="text"
+              value={name}
+              placeholder={t('promo.title')}
+              data-promo="name"
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
           {position ? (
             <p className="small">{t('promo.mode.position')}</p>
           ) : (
@@ -850,7 +940,7 @@ export default function PromoDialog({
                 if (!o) return
                 if (o.pan) {
                   // la scena segue il puntatore: il punto guardato va dalla parte opposta
-                  const mm = size.width / e.currentTarget.clientWidth / opt.zoom
+                  const mm = size.width / shownWidth(e.currentTarget) / opt.zoom
                   const a = (opt.turn * Math.PI) / 180
                   const dx = (e.clientX - o.x) * mm
                   const dy =
@@ -958,7 +1048,7 @@ export default function PromoDialog({
                     data-promo-item={`${it.card.set}:${it.card.row}`}
                     className={chosen(it) ? 'promo-item selected' : 'promo-item'}
                     transform={`translate(${it.x} ${it.y})`}
-                    filter={opt.shadow ? filter : undefined}
+                    filter={opt.shadow && !(dragging && chosen(it)) ? filter : undefined}
                     onPointerDown={(e) => down(e, it)}
                     onDoubleClick={() =>
                       setPicked(items.filter((x) => x.card.set === it.card.set).map((x) => x.id))
@@ -1005,20 +1095,26 @@ export default function PromoDialog({
             </svg>
           )}
           <div className="promo-piece">
-            {current ? (
+            <button disabled={!current} title="Q" onClick={() => act.turn(-15)}>
+              ⟲ {t('promo.piece.left')}
+            </button>
+            <button disabled={!current} title="E" onClick={() => act.turn(15)}>
+              ⟳ {t('promo.piece.right')}
+            </button>
+            <button disabled={!current} title="F" data-promo="flip" onClick={act.flip}>
+              {t('promo.piece.flip')}
+            </button>
+            <button disabled={!current} onClick={act.front}>
+              {t('promo.piece.front')}
+            </button>
+            <button disabled={!current} onClick={act.back}>
+              {t('promo.piece.back')}
+            </button>
+            <button disabled={!current} onClick={act.copy}>
+              {t('promo.piece.copy')}
+            </button>
+            {current && (
               <>
-                <button title="Q" onClick={() => act.turn(-15)}>
-                  ⟲ {t('promo.piece.left')}
-                </button>
-                <button title="E" onClick={() => act.turn(15)}>
-                  ⟳ {t('promo.piece.right')}
-                </button>
-                <button title="F" data-promo="flip" onClick={act.flip}>
-                  {t('promo.piece.flip')}
-                </button>
-                <button onClick={act.front}>{t('promo.piece.front')}</button>
-                <button onClick={act.back}>{t('promo.piece.back')}</button>
-                <button onClick={act.copy}>{t('promo.piece.copy')}</button>
                 <label className="promo-inline" title={t('promo.piece.asHint')}>
                   {t('promo.piece.as')}
                   <select
@@ -1046,17 +1142,33 @@ export default function PromoDialog({
                     {t('promo.piece.align')}
                   </button>
                 )}
-                <button data-promo="remove" onClick={act.remove}>
-                  {t('promo.piece.remove')}
-                </button>
               </>
-            ) : (
+            )}
+            <button disabled={!current} data-promo="remove" onClick={act.remove}>
+              {t('promo.piece.remove')}
+            </button>
+            {!current && (
               <span className="muted small">
                 {t(view === 'shot' ? 'promo.shotHint' : 'promo.pieceHint')}
               </span>
             )}
           </div>
           <div className="promo-out">
+            {/* i messaggi stanno nella riga dei pulsanti: sotto finirebbero fuori dalla finestra */}
+            <span className="promo-said small">
+              {error ? (
+                <span className="playtest-bad">✗ {t(error)}</span>
+              ) : saved ? (
+                <span className="promo-saved" data-size={`${opt.width}x${height}`}>
+                  {t('promo.saved', { file: saved })}{' '}
+                  <button className="link-button" onClick={() => void window.api.showFolder(saved)}>
+                    {t('promo.show')}
+                  </button>
+                </span>
+              ) : waiting && items.length > 0 ? (
+                <span className="muted">{t('promo.waiting')}</span>
+              ) : null}
+            </span>
             <label className="promo-inline">
               {t('promo.width')}
               <select value={opt.width} onChange={(e) => change({ width: Number(e.target.value) })}>
@@ -1079,16 +1191,6 @@ export default function PromoDialog({
               {t('promo.save')}
             </button>
           </div>
-          {waiting && items.length > 0 && <p className="muted small">{t('promo.waiting')}</p>}
-          {saved && (
-            <p className="small promo-saved" data-size={`${opt.width}x${height}`}>
-              {t('promo.saved', { file: saved })}{' '}
-              <button className="link-button" onClick={() => void window.api.showFolder(saved)}>
-                {t('promo.show')}
-              </button>
-            </p>
-          )}
-          {error && <p className="playtest-bad">✗ {t(error)}</p>}
         </div>
       </div>
       <FaceBitmapBaker

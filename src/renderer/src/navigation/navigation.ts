@@ -6,7 +6,7 @@ import type { Place } from '../history'
 // e lo cambiano allo stesso modo.
 
 /** Le aree dell'app: ogni schermata appartiene a una sola */
-export type Area = 'project' | 'components' | 'documents' | 'playtest'
+export type Area = 'project' | 'components' | 'documents' | 'playtest' | 'materials'
 
 /** Finestra «Gestisci il progetto»: la scheda e la voce da mostrare */
 export interface Managing<Tab extends string = string> {

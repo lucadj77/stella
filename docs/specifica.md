@@ -267,7 +267,7 @@ Una cartella condivisa è una cartella del computer con immagini usate da più p
 
 ### 3.5 Libreria di stili, variabili e template
 
-Una cartella condivisa (3.4) può avere alla radice `stella-library.json`, la libreria di stili e variabili da riusare in più progetti (`shared/model/sharedLibrary.ts`, `main/project/sharedLibrary.ts`):
+Una cartella condivisa (3.4) può avere alla radice `stella-library.json`, la libreria di stili e variabili da riusare in più progetti (`shared/model/sharedLibrary.ts`, `main/project/sharedLibrary.ts`): Lo stesso file può avere `pieces`: per nome, `{ "layers": [...] }` con livelli nel formato dei template, da incollare in copia in un template (senza legame con la libreria).
 
 ```json
 {

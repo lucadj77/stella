@@ -3,6 +3,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -23,7 +24,17 @@ import {
   VariablesContext
 } from './assets'
 import { useI18n } from '../i18n/context'
-import { setFlowHeadings, setFlowSplits, useFlowVersion, withFlowPages } from './flowStore'
+import {
+  claimFlowMeasure,
+  flowMeasure,
+  isFlowMeasurer,
+  releaseFlowMeasure,
+  setFlowHeadings,
+  setFlowMeasure,
+  setFlowSplits,
+  useFlowVersion,
+  withFlowPages
+} from './flowStore'
 import { blockSplits } from '../../../shared/model/textFlow'
 import { plainText } from '../../../shared/model/markup'
 import type { WrapObstacle } from '../../../shared/model/textWrap'
@@ -74,7 +85,6 @@ export default function DocTextLayer({
     }
   }, [cards, assets, styles, variables, localization])
   const blocks = useMemo(() => parseDocument(l.text), [l.text])
-  const pads = l.paddingSides ?? [l.padding, l.padding, l.padding, l.padding]
   const { width, height, settings } = useMemo(() => docLayerBox(l), [l])
   const empty = !l.text.trim()
   const piece = l.flowPiece
@@ -86,7 +96,42 @@ export default function DocTextLayer({
     () => (boxes && !wrapped ? [...new Set(boxes.map((b) => b.w))] : []),
     [boxes, wrapped]
   )
-  const [measured, setSplit] = useState<{ starts: number[]; more: number } | null>(null)
+  const flowVersion = useFlowVersion()
+  // la misura del testo intero si fa una volta per filo: la chiave dice quale filo e con quale
+  // testo, riquadri e carattere (le miniature delle varianti hanno riquadri loro)
+  const pads = l.paddingSides ?? [l.padding, l.padding, l.padding, l.padding]
+  const padsKey = pads.join()
+  const shareKey = useMemo(() => {
+    if (!piece || !boxes || wrapped || !l.text.trim() || depth >= MAX_DOC_LAYER_DEPTH) return ''
+    const sign = JSON.stringify([
+      l.text,
+      boxes,
+      l.font,
+      l.size,
+      l.weight,
+      l.italic,
+      l.lineHeight,
+      l.paragraphSpacing,
+      l.align,
+      pads
+    ])
+    let h = 5381
+    for (let i = 0; i < sign.length; i++) h = ((h << 5) + h + sign.charCodeAt(i)) | 0
+    return `${piece.field}:${piece.start}|${sign.length}:${h}`
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pads nasce a ogni disegno: contano i suoi numeri
+  }, [piece, boxes, wrapped, depth, l, padsKey])
+  const drawId = useId()
+  useLayoutEffect(() => {
+    if (!shareKey) return undefined
+    return () => releaseFlowMeasure(shareKey, drawId)
+  }, [shareKey, drawId])
+  useLayoutEffect(() => {
+    // a ogni misura che cambia si riprova: chi misurava può essersene andato
+    if (shareKey) claimFlowMeasure(shareKey, drawId)
+  }, [shareKey, drawId, flowVersion])
+  // letti a ogni disegno: flowVersion ridisegna quando cambiano
+  const measurer = !!shareKey && isFlowMeasurer(shareKey, drawId)
+  const measured = shareKey ? (flowMeasure(shareKey) ?? null) : null
   // i float dei livelli che il testo evita: in questa pagina, e in ogni pagina del filo
   // i livelli arrivano nuovi a ogni disegno della carta: conta solo se cambiano davvero
   const wrapKey = JSON.stringify(wrap ?? [])
@@ -156,7 +201,6 @@ export default function DocTextLayer({
     const to = piece.last ? blocks.length : (split.starts[piece.column + 1] ?? blocks.length)
     return blocks.slice(from, to)
   }, [blocks, boxes, piece, split])
-  const flowVersion = useFlowVersion()
   const pageIndex = useMemo(
     () => (l.pageIndex ? { ...l.pageIndex, entries: withFlowPages(l.pageIndex.entries) } : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- le misure cambiano con flowVersion
@@ -196,6 +240,14 @@ export default function DocTextLayer({
       if (piece && boxes) {
         // spazi diversi da una pagina all'altra: le copie nascoste, una per larghezza, dicono
         // dove comincia e finisce ogni blocco; i blocchi passano interi alla pagina dopo
+        if (!measurer) {
+          // la misura la fa un altro disegno dello stesso filo: qui si legge soltanto
+          if (!measured) return
+          const missing = !empty && piece.last ? measured.more : 0
+          setOver(missing > 0)
+          setMore(missing)
+          return
+        }
         const copies = [...el.querySelectorAll<HTMLElement>(':scope > .doc-flow-measure')]
         if (copies.length !== widths.length) return
         const tops: number[][] = []
@@ -224,9 +276,7 @@ export default function DocTextLayer({
           bottoms,
           blocks.map((x) => x.kind === 'heading')
         )
-        setSplit((old) =>
-          old && old.more === res.more && old.starts.join() === res.starts.join() ? old : res
-        )
+        setFlowMeasure(shareKey, res)
         const missing = !empty && piece.last ? res.more : 0
         setOver(missing > 0)
         setMore(missing)
@@ -274,7 +324,7 @@ export default function DocTextLayer({
     ro.observe(el)
     el.querySelectorAll(':scope > .doc-flow-measure').forEach((c) => ro.observe(c))
     return () => ro.disconnect()
-  }, [empty, l.h, l.w, piece, boxes, widths, blocks, wrapped, split])
+  }, [empty, l.h, l.w, piece, boxes, widths, blocks, wrapped, split, measurer, measured, shareKey])
 
   const s = DOC_UNIT
   const deep = depth >= MAX_DOC_LAYER_DEPTH
@@ -390,7 +440,7 @@ export default function DocTextLayer({
                 </DocLayerDepthContext.Provider>
               </div>
             ) : null}
-            {boxes && !wrapped && !empty && !deep
+            {boxes && !wrapped && !empty && !deep && measurer
               ? widths.map((w) => (
                   // copie nascoste del testo intero, una per larghezza delle pagine del filo
                   <div

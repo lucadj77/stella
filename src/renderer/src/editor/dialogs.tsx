@@ -47,7 +47,22 @@ export function Dialog({
   const drag = useRef<{ id: number; x: number; y: number; from: { x: number; y: number } } | null>(
     null
   )
-  const moved = at.x !== 0 || at.y !== 0
+  /**
+   * Una pagina di lavoro: non una finestra ma tutto il corpo dell'app sotto la barra, come
+   * l'editor dei template. Non si sposta e non si arrotola.
+   */
+  const page = !!className?.split(' ').includes('work-page')
+  const [pageTop, setPageTop] = useState(0)
+  useLayoutEffect(() => {
+    if (!page) return
+    const measure = (): void =>
+      setPageTop(document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0)
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [page])
+  const fixed = docked || page
+  const moved = !page && (at.x !== 0 || at.y !== 0)
   /** Il bordo alto prima di arrotolare o srotolare: dopo resta lì, così il titolo non scappa */
   const topBefore = useRef<number | null>(null)
   const roll = (): void => {
@@ -77,10 +92,11 @@ export function Dialog({
     <div
       className={
         'dialog-backdrop' +
-        (docked ? ' docked' : '') +
+        (fixed && !page ? ' docked' : '') +
         (rolled ? ' rolled' : '') +
         (className ? ' ' + className : '')
       }
+      style={page ? { top: pageTop } : undefined}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return
         // una finestra aperta sopra un'altra si chiude da sola
@@ -97,11 +113,10 @@ export function Dialog({
         style={moved ? { transform: `translate(${at.x}px, ${at.y}px)` } : undefined}
       >
         <h2
-          className={docked ? undefined : 'dialog-grip'}
-          title={docked ? undefined : t('dialog.move')}
+          className={fixed ? undefined : 'dialog-grip'}
+          title={fixed ? undefined : t('dialog.move')}
           onPointerDown={(e) => {
-            if (docked || e.button !== 0 || (e.target as Element).closest('button, a, input'))
-              return
+            if (fixed || e.button !== 0 || (e.target as Element).closest('button, a, input')) return
             drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: at }
             e.currentTarget.setPointerCapture(e.pointerId)
           }}
@@ -123,7 +138,7 @@ export function Dialog({
           onPointerUp={() => (drag.current = null)}
           onPointerCancel={() => (drag.current = null)}
           onDoubleClick={(e) => {
-            if (docked || (e.target as Element).closest('button, a, input')) return
+            if (fixed || (e.target as Element).closest('button, a, input')) return
             roll()
           }}
         >
@@ -141,7 +156,7 @@ export function Dialog({
               ?
             </a>
           )}
-          {!docked && (
+          {!fixed && (
             <button
               type="button"
               className="dialog-roll"

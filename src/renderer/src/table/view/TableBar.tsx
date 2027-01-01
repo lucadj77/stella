@@ -327,6 +327,8 @@ export function TableBar({ c }: { c: TableCtl }): React.ReactNode {
                 {savedGames.map((g) => (
                   <option key={g.name} value={g.name}>
                     {g.name}
+                    {g.turn ? ` · ${t('table.game.turnOf', { name: g.turn })}` : ''}
+                    {g.moves !== undefined ? ` · ${t('table.game.moves', { n: g.moves })}` : ''}
                   </option>
                 ))}
               </select>

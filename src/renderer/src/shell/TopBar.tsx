@@ -10,6 +10,7 @@ import {
   DocumentsIcon,
   ExitIcon,
   HomeIcon,
+  MaterialsIcon,
   PanelIcon,
   SearchIcon,
   SetsIcon,
@@ -28,7 +29,8 @@ const AREA_ICONS: Record<Area, () => React.JSX.Element> = {
   project: HomeIcon,
   components: SetsIcon,
   documents: DocumentsIcon,
-  playtest: TablesIcon
+  playtest: TablesIcon,
+  materials: MaterialsIcon
 }
 
 interface Props {

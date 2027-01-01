@@ -8,7 +8,13 @@ import {
   libraryUpdates,
   linkTemplate,
   parseLibrary,
+  pieceClipboard,
+  pieceImages,
+  pieceOfClipboard,
+  pieceSize,
   projectImagesOf,
+  removePiece,
+  sendPiece,
   sendToLibrary,
   takeFromLibrary,
   templateEntries,
@@ -152,5 +158,45 @@ describe('library of a shared folder', () => {
     expect(templatePrint({ templates: [1], variables: {}, styles: {} })).not.toBe(
       templatePrint({ templates: [2], variables: {}, styles: {} })
     )
+  })
+
+  describe('pieces', () => {
+    const clip = JSON.stringify({
+      stella: 'layers',
+      template: 'Card',
+      layers: [
+        {
+          type: 'group',
+          name: 'cost',
+          children: [
+            { type: 'image', name: 'coin', src: 'icons/coin' },
+            { type: 'text', name: 'icons/coin', text: '3' }
+          ]
+        }
+      ]
+    })
+    it('takes a piece from the layers copied in the editor, and gives them back to paste', () => {
+      const piece = pieceOfClipboard(clip)!
+      expect(pieceSize(piece)).toBe(3)
+      expect(JSON.parse(pieceClipboard(piece))).toMatchObject({ stella: 'layers', template: '' })
+      expect(pieceOfClipboard('hello')).toBeNull()
+      expect(pieceOfClipboard(null)).toBeNull()
+      expect(pieceOfClipboard('{"stella":"layers","layers":[]}')).toBeNull()
+    })
+    it('keeps the pieces in the library file, and leaves the key out when there are none', () => {
+      const piece = pieceOfClipboard(clip)!
+      const lib = sendPiece(emptyLibrary(), 'Cost', piece)
+      expect(parseLibrary(libraryJson(lib)).pieces).toEqual({ Cost: piece })
+      const none = removePiece(lib, 'Cost')
+      expect(none.pieces).toBeUndefined()
+      expect(libraryJson(none)).not.toContain('pieces')
+    })
+    it('lists the images of the project a piece needs, only from image layers', () => {
+      const piece = pieceOfClipboard(clip)!
+      expect(pieceImages(piece, ['icons/coin.svg', '@Shared/icons/star.svg'])).toEqual([
+        'icons/coin.svg'
+      ])
+      expect(pieceImages(piece, ['@Shared/icons/coin.svg'])).toEqual([])
+    })
   })
 })

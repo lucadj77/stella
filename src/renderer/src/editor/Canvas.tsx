@@ -1,4 +1,5 @@
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { netLines } from '../../../shared/model/boxArt'
+import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useCoarsePointer } from '../shell/useWidthClass'
 import {
   findLayer,
@@ -21,6 +22,7 @@ import {
   normalizeAngle,
   lineCurve,
   resizeWithHandle,
+  rotateAround,
   snap,
   toContent,
   toFrame,
@@ -304,8 +306,15 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
     const areas = [cardArea(tpl, 'card')]
     if (guides.safe) areas.push(cardArea(tpl, 'safe'))
     if (guides.bleed && tpl.bleed > 0) areas.push({ x: -tpl.bleed, y: -tpl.bleed, w: vw, h: vh })
+    // la grafica di una scatola si aggancia ai lati della fustella
+    for (const q of tpl.net?.pieces ?? []) areas.push(...q.panels)
     const lines = linesOf([...boxes, ...areas])
-    return { x: [...lines.x, ...(tpl.guides?.x ?? [])], y: [...lines.y, ...(tpl.guides?.y ?? [])] }
+    // e alle sue pieghe e ai tagli dritti, linguette comprese
+    const net = tpl.net ? netLines(tpl.net) : { x: [], y: [] }
+    return {
+      x: [...lines.x, ...net.x, ...(tpl.guides?.x ?? [])],
+      y: [...lines.y, ...net.y, ...(tpl.guides?.y ?? [])]
+    }
   }
 
   // forma di cui si modificano i punti, già come tracciato: diventa un tracciato davvero solo
@@ -697,10 +706,27 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
     } else if (g.kind === 'resize') {
       let local = toLocal(g.layer, q)
       let resizeStep: number | { x: number; y: number } = { x: stepX, y: stepY }
-      // il lato trascinato si aggancia a oggetti e griglia solo se il livello non è ruotato
-      if ((magnet || onGrid) && !g.layer.rotation) {
+      // il lato trascinato si aggancia a oggetti e griglia se il livello è dritto o girato di
+      // quarti di giro (le scritte sui fianchi di una scatola): altrimenti i lati sono obliqui
+      const turn = ((Math.round(g.layer.rotation) % 360) + 360) % 360
+      if (
+        (magnet || onGrid) &&
+        turn % 90 === 0 &&
+        Math.abs(g.layer.rotation - Math.round(g.layer.rotation)) < 0.01
+      ) {
         const h = g.handle
-        const lines = attract(g.lines)
+        const world = attract(g.lines)
+        const a = anchorPoint(g.layer)
+        // le linee viste dal livello: girato di un quarto, una verticale della tela è per lui
+        // un'orizzontale; `back` riporta la linea presa alla tela, per mostrarla
+        const lines =
+          turn === 0
+            ? world
+            : turn === 180
+              ? { x: world.x.map((c) => 2 * a.x - c), y: world.y.map((c) => 2 * a.y - c) }
+              : turn === 90
+                ? { x: world.y.map((c) => a.x + (c - a.y)), y: world.x.map((c) => a.y - (c - a.x)) }
+                : { x: world.y.map((c) => a.x - (c - a.y)), y: world.x.map((c) => a.y + (c - a.x)) }
         const hx =
           h.includes('e') || h.includes('w') ? nearest([local.x], lines.x, threshold) : null
         const hy =
@@ -710,7 +736,23 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
           y: hy ? hy.line : snap(local.y, stepY)
         }
         resizeStep = 0
-        setSnapped({ x: hx?.line ?? null, y: hy?.line ?? null })
+        const lx = hx?.line ?? null
+        const ly = hy?.line ?? null
+        setSnapped(
+          turn === 0
+            ? { x: lx, y: ly }
+            : turn === 180
+              ? { x: lx === null ? null : 2 * a.x - lx, y: ly === null ? null : 2 * a.y - ly }
+              : turn === 90
+                ? {
+                    x: ly === null ? null : a.x - (ly - a.y),
+                    y: lx === null ? null : a.y + (lx - a.x)
+                  }
+                : {
+                    x: ly === null ? null : a.x + (ly - a.y),
+                    y: lx === null ? null : a.y - (lx - a.x)
+                  }
+        )
       }
       const box = resizeWithHandle(g.layer, g.handle, local, {
         // Maiuscolo inverte il blocco delle proporzioni; Cmd (Ctrl su Windows) dal centro
@@ -718,7 +760,32 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
         step: resizeStep,
         fromCenter: e.metaKey || e.ctrlKey
       })
-      next = replace(g.start, side, g.layer.id, applyBounds(g.layer, box))
+      // un livello girato ruota intorno al suo punto di ancoraggio, che con la misura si sposta:
+      // il lato opposto a quello trascinato resta dov'era, così quello trascinato segue il puntatore
+      let placed = box
+      if (g.layer.rotation) {
+        const h = g.handle
+        const center = e.metaKey || e.ctrlKey
+        const still = (b: { x: number; y: number; w: number; h: number }): Point => ({
+          x:
+            center || !(h.includes('e') || h.includes('w'))
+              ? b.x + b.w / 2
+              : h.includes('e')
+                ? b.x
+                : b.x + b.w,
+          y:
+            center || !(h.includes('n') || h.includes('s'))
+              ? b.y + b.h / 2
+              : h.includes('s')
+                ? b.y
+                : b.y + b.h
+        })
+        const was = rotateAround(still(g.layer), anchorPoint(g.layer), g.layer.rotation)
+        const resized = { ...g.layer, ...box }
+        const now = rotateAround(still(resized), anchorPoint(resized), g.layer.rotation)
+        placed = { ...box, x: box.x + was.x - now.x, y: box.y + was.y - now.y }
+      }
+      next = replace(g.start, side, g.layer.id, applyBounds(g.layer, placed))
     } else {
       const raw = g.layer.rotation + angleFrom(anchorPoint(g.layer), q) - g.a0
       const rotation = normalizeAngle(e.shiftKey ? snap(raw, 15) : Math.round(raw * 10) / 10)
@@ -903,6 +970,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
                 vectorEffect="non-scaling-stroke"
               />
             )}
+            {tpl.net && <NetGuide net={tpl.net} width={tpl.width} height={tpl.height} />}
             {(['x', 'y'] as const).map((axis) =>
               (tpl.guides?.[axis] ?? []).map((v, index) => {
                 const line =
@@ -1604,4 +1672,44 @@ function stepZoom(current: number, dir: 1 | -1): number {
   const levels = ZOOMS.map((z) => z * 3.78 * 0.25)
   if (dir > 0) return levels.find((z) => z > current + 0.01) ?? levels[levels.length - 1]
   return [...levels].reverse().find((z) => z < current - 0.01) ?? levels[0]
+}
+
+/**
+ * La fustella di una scatola sopra i livelli: ciò che sta fuori dal contorno è velato (in stampa
+ * viene tagliato), il taglio è una linea continua e le pieghe sono tratteggiate. Non si tocca.
+ */
+function NetGuide({
+  net,
+  width,
+  height
+}: {
+  net: NonNullable<Template['net']>
+  width: number
+  height: number
+}): React.JSX.Element {
+  const id = useId()
+  return (
+    <g className="net-guide" data-net={net.box}>
+      <mask id={id}>
+        <rect x={-500} y={-500} width={width + 1000} height={height + 1000} fill="#fff" />
+        {net.pieces.map((q) => (
+          <path key={q.piece} d={q.cut} transform={`translate(${q.x} ${q.y})`} fill="#000" />
+        ))}
+      </mask>
+      <rect
+        className="net-outside"
+        x={0}
+        y={0}
+        width={width}
+        height={height}
+        mask={`url(#${id})`}
+      />
+      {net.pieces.map((q) => (
+        <g key={q.piece} transform={`translate(${q.x} ${q.y})`}>
+          <path className="net-fold" d={q.folds} vectorEffect="non-scaling-stroke" />
+          <path className="net-cut" d={q.cut} vectorEffect="non-scaling-stroke" />
+        </g>
+      ))}
+    </g>
+  )
 }

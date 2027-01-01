@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { WRAP_MARGIN } from '../../../shared/model/textWrap'
 import { WriteLayerContext } from '../components/writing'
+import { SendPieceContext } from './libraryPiece'
 import { WriteField } from '../components/WritingPanel'
 import CombineButtons from './CombineButtons'
 import {
@@ -639,6 +640,7 @@ function LayerProperties({
   fxFor?: string | null
   setFxFor?(id: string | null): void
 }): React.JSX.Element {
+  const sendPiece = useContext(SendPieceContext)
   const { t } = useI18n()
   const { template: tpl, side } = state
   const ids = targets && targets.length > 1 ? targets : [l.id]
@@ -820,6 +822,13 @@ function LayerProperties({
         />
       </Inherit>
       {multi && <p className="muted small">{t('editor.multiEdit', { name: l.name })}</p>}
+      {sendPiece && drawn && (
+        <div className="selection-actions">
+          <button data-pieces="to-library" title={t('pieces.toLibraryHint')} onClick={sendPiece}>
+            {t('pieces.toLibrary')}
+          </button>
+        </div>
+      )}
     </>
   )
   const layerPanels = drawn && (

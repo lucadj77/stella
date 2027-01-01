@@ -1,3 +1,5 @@
+import type { GameGlance } from './tableFollow'
+import type { OpenPoint } from './model/openPoints'
 import type {
   NetAsk,
   NetGame,
@@ -458,7 +460,7 @@ export interface Api {
   /** I log dei playtest (playtest/*.jsonl), dal più recente: per confrontare le partite */
   readPlaytestLogs(): Promise<{ name: string; text: string }[]>
   /** Le partite salvate del tavolo (games/*.json), le più recenti prima */
-  listTableGames(): Promise<{ name: string; savedAt: string }[]>
+  listTableGames(): Promise<({ name: string; savedAt: string } & GameGlance)[]>
   /** Il testo di games/<name>.json */
   readTableGame(name: string): Promise<string>
   /** Scrive games/<name>.json */
@@ -708,8 +710,12 @@ export interface Api {
   redownloadImage(path: string): Promise<AssetsUpdate>
   /** Toglie dalla cache le immagini collegate (https://...), che si riscaricano al bisogno */
   forgetRemoteImages(urls: string[]): Promise<void>
+  /** Scrive i punti aperti del progetto (notes/points.json) e li restituisce come sono stati scritti */
+  savePoints(points: OpenPoint[]): Promise<OpenPoint[]>
   /** Scrive l'immagine di presentazione (PNG) in export/, con un nome libero, e dà il percorso */
   savePromoImage(data: Uint8Array): Promise<string>
+  /** Stampa in PDF la pagina con la fustella della scatola, in export/, e dà il percorso */
+  saveTuckBox(html: string, name: string): Promise<string>
   /** Scrive i crediti in export/credits.txt e restituisce il percorso */
   saveCredits(text: string): Promise<string>
   /** Sceglie una cartella qualsiasi, partendo da current */

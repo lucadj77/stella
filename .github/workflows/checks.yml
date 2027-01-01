@@ -57,8 +57,24 @@ jobs:
         run: xvfb-run -a node scripts/e2e/promo.mjs
       - name: Prova dell'immagine promozionale dalla riga di comando
         run: xvfb-run -a node scripts/e2e/promoCli.mjs
+      - name: Prova delle scatole dalla riga di comando
+        run: xvfb-run -a node scripts/e2e/boxCli.mjs
       - name: Prova dell'elenco dei cambi da un backup
         run: xvfb-run -a node scripts/e2e/versions.mjs
+      - name: Prova dei punti aperti
+        run: xvfb-run -a node scripts/e2e/points.mjs
+      - name: Prova del controllo del lessico
+        run: xvfb-run -a node scripts/e2e/lexicon.mjs
+      - name: Prova della scatola per il mazzo
+        run: xvfb-run -a node scripts/e2e/tuckbox.mjs
+      - name: Prova dell'area Materiali
+        run: xvfb-run -a node scripts/e2e/materials.mjs
+      - name: Prova del componente da immagini già pronte
+        run: xvfb-run -a node scripts/e2e/prototype.mjs
+      - name: Prova della partita seguita da un altro computer
+        run: xvfb-run -a node scripts/e2e/tableFollow.mjs
+      - name: Prova dei pezzi della libreria condivisa
+        run: xvfb-run -a node scripts/e2e/pieces.mjs
       - name: Prova del lavoro su una cartella condivisa
         run: xvfb-run -a node scripts/e2e/shared.mjs
       - name: Prova del tavolo di gioco

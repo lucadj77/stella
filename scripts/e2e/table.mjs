@@ -2,14 +2,14 @@
 // carta a mano e annulla, fa giocare una partita intera a due bot e lancia le partite fra bot.
 // È la rete sotto TableView.tsx: va fatta passare prima e dopo ogni riordino di quel file.
 //   npx electron-vite build && xvfb-run -a node scripts/e2e/table.mjs
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { REPO, check, run, step, until } from './lib.mjs'
 
 const FIX = join(REPO, 'scripts/e2e/fixtures')
 
 await run(
-  async ({ win }) => {
+  async ({ win, project }) => {
     const log = win.locator('.table-log li')
     const pieces = win.locator('.table-stage [data-piece]')
 
@@ -60,6 +60,29 @@ await run(
       'the game reaches its end'
     )
     check((await log.count()) >= 12, 'the bots moved in every round')
+
+    step('the goal of the session goes in the summary of the playtest')
+    await win.locator('[data-side-tab=notes]').click()
+    await win.locator('[data-table=goal]').fill('Is the Collector too strong?')
+    await win.locator('details.table-menu > summary').click()
+    await win.getByRole('button', { name: 'End game…' }).click()
+    const summary = () => {
+      const dir = join(project, 'playtest')
+      if (!existsSync(dir)) return ''
+      return readdirSync(dir)
+        .filter((f) => f.endsWith('.md'))
+        .map((f) => readFileSync(join(dir, f), 'utf8'))
+        .join('\n')
+    }
+    check(
+      await until(() => summary().includes('## Goal of the session'), 15000),
+      'the summary has the heading of the goal'
+    )
+    check(summary().includes('Is the Collector too strong?'), 'and the goal as written')
+    await win
+      .locator('[data-side-tab=moves]')
+      .click()
+      .catch(() => undefined)
 
     step('bot-only games')
     await win.locator('details.table-menu > summary').click()

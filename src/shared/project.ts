@@ -1,9 +1,12 @@
 // Formato di progetto Stella: vedi docs/formato.md
 
+import type { OpenPoint } from './model/openPoints'
 import type { Template } from './model/template'
 import type { Message } from './messages'
 import type { ExportProfiles } from './export'
 import type { Sources } from './library'
+import type { LexiconEntry } from './model/lexicon'
+import type { SavedBox, SavedPromo } from './materials'
 import type { Variables } from './model/variables'
 import type { ListOrder } from './model/order'
 import type { NumberStyle } from './model/numberFormat'
@@ -121,6 +124,15 @@ export interface ProjectFile {
    * Serve solo a dire quando la libreria è andata avanti: il progetto tiene la sua copia
    */
   library?: LibraryLinks
+  /**
+   * Il lessico del gioco: le parole da usare e quelle da non usare al loro posto, per il controllo
+   * del lessico fra carte e regolamento (model/lexicon.ts)
+   */
+  lexicon?: LexiconEntry[]
+  /** Le scatole e le fascette tenute nel progetto (area Materiali) */
+  boxes?: SavedBox[]
+  /** Le immagini promozionali tenute nel progetto (area Materiali) */
+  promos?: SavedPromo[]
 }
 
 /** Cartella condivisa → i nomi collegati alla sua libreria, con l'impronta di allora */
@@ -175,6 +187,8 @@ export interface LoadedProject {
   tables?: ProjectNote[]
   /** I profili dei bot del tavolo (tables/bot/*.bot): le regole con cui gioca un posto */
   bots?: ProjectNote[]
+  /** I punti aperti, da notes/points.json (si veda model/openPoints) */
+  points?: OpenPoint[]
   /** Riassunti dei playtest registrati, da playtest/*.md, dal più recente */
   playtests?: ProjectNote[]
   /** Cosa toglie dal file dati il primo salvataggio dei dati (solo .xlsx) */

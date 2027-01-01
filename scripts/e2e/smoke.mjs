@@ -12,7 +12,7 @@ const ExcelJS = require('exceljs')
 await run(async ({ win, project }) => {
   step('open the example project')
   // il progetto si apre sulla Panoramica: la scheda del componente porta alle sue carte
-  check((await win.locator('.area-tabs button').count()) === 4, 'the top bar shows the 4 areas')
+  check((await win.locator('.area-tabs button').count()) === 5, 'the top bar shows the 5 areas')
   await win.locator('.home-chip[title="Specimens"]').click()
   await win.locator('.card-cell svg').first().waitFor({ timeout: 30000 })
   check((await win.locator('.card-cell').count()) === 10, 'the grid shows the 10 specimens')

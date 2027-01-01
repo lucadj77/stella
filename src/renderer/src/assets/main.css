@@ -157,7 +157,6 @@ a.button {
   margin-left: 8px;
 }
 
-.project-path,
 .muted {
   color: var(--muted);
 }
@@ -1217,17 +1216,6 @@ textarea.invalid {
   width: 52px;
 }
 
-.field-control select.narrow-select {
-  flex: 0 1 96px;
-  min-width: 0;
-}
-
-/* tinta unita o sfumatura del contorno, in fondo alla riga */
-.field-control select.stroke-mode {
-  flex: 0 0 auto;
-  width: auto;
-}
-
 /* larghezza, lucchetto, altezza */
 .size-fields.row {
   grid-column: 1 / -1;
@@ -1763,21 +1751,9 @@ html.keyboard-open body {
 
 /* modifica delle carte */
 
-.set-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-}
-
 .data-table .th-key {
   color: var(--muted);
   font-weight: normal;
-}
-
-.set-actions .row-filter {
-  width: 140px;
 }
 
 .set-hint {
@@ -1790,13 +1766,6 @@ html.keyboard-open body {
 
 .sort-mark {
   color: var(--accent);
-}
-
-.set-actions .sep {
-  width: 1px;
-  align-self: stretch;
-  background: var(--border);
-  margin: 0 4px;
 }
 
 .table-wrap:focus {
@@ -3772,23 +3741,7 @@ div.font-row {
 
 /* ——— barra del progetto ——— */
 
-.toolbar-group {
-  display: inline-flex;
-  gap: 4px;
-  padding-right: 8px;
-  border-right: 1px solid var(--border);
-}
-
-.app-settings {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.toolbar > button,
-.toolbar-group,
-.app-settings {
+.toolbar > button {
   flex-shrink: 0;
 }
 
@@ -3810,13 +3763,6 @@ div.font-row {
 
 .content > .empty p {
   max-width: 420px;
-}
-
-.toolbar .project-path {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* ——— schermata di ingresso ——— */
@@ -4455,17 +4401,6 @@ button.big {
   font-size: 12px;
 }
 
-.set-template {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.set-template select {
-  font-size: inherit;
-  padding: 1px 4px;
-}
-
 .slider-row {
   display: flex;
   width: 100%;
@@ -5060,12 +4995,6 @@ select.from-template {
   user-select: text;
 }
 
-.preview-big-btn {
-  font-size: 18px;
-  opacity: 0.8;
-  padding: 2px 6px;
-}
-
 .big-preview-body {
   display: flex;
   gap: 20px;
@@ -5103,21 +5032,6 @@ select.from-template {
   margin-right: 0;
 }
 
-/* duplica, deriva, elimina accanto al nome del set o del template aperto */
-.item-actions {
-  display: inline-flex;
-  gap: 4px;
-  align-self: center;
-}
-
-.item-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  font-size: 12px;
-}
-
 /* la barra dell'editor va a capo invece di schiacciare nome e pulsanti */
 .editor-toolbar {
   flex-wrap: wrap;
@@ -5125,13 +5039,8 @@ select.from-template {
 }
 
 .editor-toolbar h1,
-.derived-from,
-.item-actions button {
+.derived-from {
   white-space: nowrap;
-}
-
-.item-actions button {
-  flex-direction: row;
 }
 
 .set-header {
@@ -5139,7 +5048,6 @@ select.from-template {
   row-gap: 6px;
 }
 
-.set-header .set-template,
 .set-header h1 {
   white-space: nowrap;
 }
@@ -6228,13 +6136,6 @@ details.usages button.link {
   padding: 8px;
 }
 
-.note-preview {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 4px 2px;
-}
-
 /* statistiche del set: pannello accanto alla tabella, staccabile come la nota */
 .stats-panel {
   display: flex;
@@ -7228,14 +7129,6 @@ body[data-vision] .preview-card-inner > svg {
   max-width: min(680px, 94vw);
 }
 
-/* sola lettura del file dati: in fondo alla barra laterale e accanto al conteggio delle carte */
-.data-readonly {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 8px 0;
-}
-
 .readonly-badge {
   margin-left: 8px;
   padding: 1px 6px;
@@ -7250,13 +7143,6 @@ body[data-vision] .preview-card-inner > svg {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-/* Controlla file dati */
-.data-check-btn {
-  display: block;
-  width: 100%;
-  margin-bottom: 8px;
 }
 
 .data-check {
@@ -8163,43 +8049,11 @@ button.more-button {
   letter-spacing: 1px;
 }
 
-.document-head .sep,
-.set-actions .sep {
+.document-head .sep {
   width: 1px;
   align-self: stretch;
   background: var(--border);
   margin: 0 4px;
-}
-
-/* i gruppi della riga azioni vanno a capo interi, separati da una linea */
-.set-actions .action-group {
-  display: inline-flex;
-  gap: 6px;
-  padding-right: 8px;
-  border-right: 1px solid var(--border);
-}
-
-/* Elimina staccato a destra, e rosso solo quando c'è qualcosa da eliminare */
-.set-actions .action-group.delete-group {
-  margin-left: auto;
-  padding-right: 0;
-  border-right: none;
-}
-
-.set-actions .delete-group button.danger:disabled {
-  color: inherit;
-  border-color: var(--border);
-}
-
-.set-actions .action-group:last-child {
-  padding-right: 0;
-  border-right: none;
-}
-
-/* un po' meno margine dentro i pulsanti: a 1440 pixel con l'anteprima aperta la riga sta su una linea */
-.set-actions .action-group button {
-  padding-left: 10px;
-  padding-right: 10px;
 }
 
 /* schema della preparazione del tavolo nei documenti: quasi tutta la finestra, o tutta */
@@ -10229,10 +10083,6 @@ button.wide {
   display: inline-flex;
   align-items: center;
   padding: 4px 8px;
-}
-
-.set-actions .action-group:has(+ .delete-group) {
-  border-right: none;
 }
 
 /* disposizioni di partenza del nuovo template: miniature disegnate dai livelli */
@@ -15328,12 +15178,6 @@ html.table-open .app .workspace {
   background: var(--bg-soft, rgba(127, 127, 127, 0.08));
 }
 
-/* il tipo di riempimento (Colore, Sfumatura…) si legge intero anche nelle lingue con parole lunghe */
-select.fill-mode {
-  flex: none;
-  min-width: 6.5em;
-}
-
 /* icona davanti a una voce di menu (Aggiungi ▾ del tavolo) */
 .menu-icon {
   display: inline-flex;
@@ -17057,13 +16901,6 @@ button.home-next-item {
   display: block;
 }
 
-.drawer-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  background: rgb(0 0 0 / 0.28);
-}
-
 .app[data-width='medium'] .home {
   padding: 18px 18px 32px;
 }
@@ -18236,15 +18073,6 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 
 /* Percorsi guidati: l'elenco nella Panoramica e la nuvoletta, con l'ombra più leggera del giro
    perché si lavora anche fuori dalla parte indicata */
-.home-paths-head {
-  margin: 14px 0 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
 .home-path-icon {
   color: #2e9e5b;
   font-size: 11px;
@@ -19259,7 +19087,120 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 
 /* Elenco dei cambi da un backup */
 .changes-backdrop .dialog {
-  max-width: min(720px, 94vw);
+  max-width: min(980px, 94vw);
+}
+.changes-dialog {
+  min-width: min(700px, 88vw);
+}
+.changes-tabs {
+  display: flex;
+  gap: 6px;
+}
+.changes-tabs button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.pairs-list {
+  max-height: 62vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 14px 10px;
+}
+.pair {
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+.pair:last-of-type {
+  border-bottom: none;
+}
+.pair h4 {
+  margin: 4px 0 8px;
+}
+.pair-tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #e8a33d;
+  color: #fff;
+  vertical-align: 1px;
+}
+.pair-tag-added {
+  background: #3d9a5f;
+}
+.pair-tag-removed {
+  background: #c24a4a;
+}
+.pair-tag-template {
+  background: #5a7fc2;
+}
+.pair-cards {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.pair-cards figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+.pair-cards figcaption {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pair-card {
+  position: relative;
+  display: block;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
+}
+.pair-card svg {
+  display: block;
+}
+.pair-mark {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #ff7a00;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+}
+.pair-none {
+  width: 150px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pair-arrow {
+  font-size: 22px;
+  color: var(--muted);
+}
+.pair-fields {
+  flex: 1 1 200px;
+  margin: 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+.pair-fields li {
+  margin: 4px 0;
+}
+.pair-fields del {
+  color: #c24a4a;
+}
+.pair-fields ins {
+  color: #2e8a50;
+  text-decoration: none;
+  font-weight: 600;
 }
 .changes-list {
   max-height: 56vh;
@@ -19418,6 +19359,10 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   overflow-y: auto;
   padding-right: 4px;
 }
+/* nessuna voce si schiaccia quando la colonna è più alta della finestra: scorre */
+.promo-side > * {
+  flex-shrink: 0;
+}
 .promo-side label {
   display: flex;
   flex-direction: column;
@@ -19510,6 +19455,11 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 }
 .promo-out {
   justify-content: flex-end;
+}
+.promo-said {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .promo-empty {
   padding: 60px 20px;
@@ -19610,4 +19560,807 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 }
 .promo-lit {
   pointer-events: none;
+}
+/* I punti aperti del progetto */
+.points-dialog {
+  width: min(680px, 88vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dialog:has(.points-dialog) {
+  max-width: none;
+}
+.points-new textarea {
+  width: 100%;
+  resize: vertical;
+}
+.points-about,
+.points-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.points-about label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.points-about select {
+  max-width: 220px;
+}
+.points-about button {
+  margin-left: auto;
+}
+.points-filter {
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.points-filter > button:last-child {
+  margin-left: auto;
+}
+.points-dialog label.points-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.points-list {
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.points-list h3 {
+  margin: 10px 0 4px;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+.points-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 5px 0;
+}
+.points-row.done .points-text {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.points-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+}
+.points-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.points-card {
+  font-weight: 600;
+}
+.points-lost {
+  font-style: italic;
+  opacity: 0.7;
+}
+.points-delete {
+  border: none;
+  background: none;
+  cursor: pointer;
+  opacity: 0.5;
+  padding: 2px 6px;
+}
+.points-delete:hover {
+  opacity: 1;
+}
+.points-dot {
+  display: inline-block;
+  min-width: 1.3em;
+  padding: 0 0.3em;
+  margin-right: 4px;
+  border-radius: 1em;
+  background: #e08a1e;
+  color: #fff;
+  font-size: 0.75em;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+.home-points {
+  margin-right: 8px;
+}
+
+/* Controllo del lessico */
+.lexicon-dialog {
+  width: min(1000px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dialog:has(.lexicon-dialog) {
+  max-width: none;
+}
+.lexicon-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lexicon-list {
+  max-height: 52vh;
+  overflow: auto;
+}
+.lexicon-list h3 {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #6b7280);
+}
+.lexicon-row {
+  padding: 8px 0;
+  border-top: 1px solid var(--border, #e5e7eb);
+}
+.lexicon-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lexicon-choice {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lexicon-why {
+  margin: 0 0 8px;
+}
+.lexicon-uses {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 6px 0 2px;
+  align-items: stretch;
+}
+.lexicon-uses > .link-button {
+  align-self: flex-start;
+}
+.lexicon-uses-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.lexicon-use {
+  display: grid;
+  grid-template-columns: 190px 1fr auto;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--panel-2, rgba(127, 127, 127, 0.08));
+}
+.lexicon-place {
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lexicon-text {
+  overflow-wrap: anywhere;
+}
+.lexicon-text mark {
+  background: #ffd75e;
+  color: #1a1a1a;
+  font-weight: 700;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+.lexicon-open {
+  font-size: 12px;
+}
+.lexicon-words summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.lexicon-word {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0;
+}
+.lexicon-word input:first-child {
+  flex: 0 0 200px;
+}
+.lexicon-word input:nth-child(2) {
+  flex: 1;
+}
+
+/* La scatola per il mazzo */
+.dialog:has(.tuck-body) {
+  width: min(1100px, 94vw);
+  max-width: 94vw;
+}
+.tuck-body {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.tuck-side {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 270px;
+  flex: none;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.tuck-side label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+.tuck-side label.tuck-check,
+.tuck-side label.tuck-color {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.tuck-inline {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tuck-inline input[type='number'] {
+  width: 80px;
+}
+.tuck-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tuck-size {
+  margin: 0;
+  font-weight: 600;
+}
+.tuck-sheets-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 12px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.tuck-swatch {
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  flex: none;
+}
+.tuck-outline-mark {
+  font-weight: 700;
+  color: #fff;
+  -webkit-text-stroke: 1px #333;
+}
+.tuck-label {
+  font-size: 13px;
+}
+.tuck-sheets {
+  overflow: auto;
+  height: min(calc(100vh - 350px), 620px);
+  background: #e9e9ec;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  box-sizing: border-box;
+}
+/* un foglio come uscirà dalla stampante, con i pezzi al loro posto */
+.tuck-sheet {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+.tuck-part {
+  position: absolute;
+}
+.tuck-part svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tuck-split {
+  margin: 0;
+  font-size: 13px;
+  color: #8a5a00;
+}
+.tuck-sets,
+.tuck-face {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.tuck-face {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.tuck-sets .muted {
+  margin-left: auto;
+  font-size: 12px;
+}
+.tuck-sets .tuck-mixed {
+  margin-left: 0;
+}
+.tuck-pick select {
+  flex: 1;
+  min-width: 0;
+}
+.tuck-image-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tuck-format {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.tuck-format select {
+  flex: 1;
+  min-width: 0;
+}
+.tuck-format input[type='number'] {
+  width: 58px;
+}
+.tuck-toggle {
+  width: 28px;
+  padding: 2px 0;
+}
+.tuck-toggle.on {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.tuck-how {
+  margin: 0;
+  font-size: 12.5px;
+}
+.tuck-out {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.tuck-status {
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+/* fuori vista ma non nascosto: la conversione in immagine salta i testi con visibility: hidden */
+.tuck-stage {
+  position: fixed;
+  left: -20000px;
+  top: 0;
+  pointer-events: none;
+}
+
+/* Un componente da immagini già pronte */
+.proto-dialog {
+  width: min(1280px, 94vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dialog:has(.proto-dialog) {
+  max-width: none;
+}
+.proto-intro {
+  margin: 0;
+  font-size: 13px;
+}
+.proto-body {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+.proto-side {
+  width: 280px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.proto-side label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+.proto-side label.proto-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.proto-inline {
+  display: flex;
+  gap: 10px;
+}
+.proto-inline label {
+  flex: 1;
+  min-width: 0;
+}
+.proto-inline input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.proto-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+/* l'anteprima scorre dentro il suo riquadro quando è ingrandita */
+.proto-scroll {
+  width: 100%;
+  height: min(calc(100vh - 330px), 640px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  background: #e9e9ec;
+  text-align: center;
+}
+.proto-preview {
+  position: relative;
+  display: block;
+  margin: 0 auto;
+  max-width: none;
+}
+.proto-zoom-bar {
+  display: flex;
+  gap: 4px;
+  align-self: flex-end;
+}
+.proto-zoom-bar button {
+  min-width: 34px;
+}
+.proto-label {
+  font-size: 13px;
+}
+.proto-edges label {
+  flex: 1 1 22%;
+  min-width: 0;
+}
+.proto-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.proto-cell {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid #e8590c;
+  background: rgba(232, 89, 12, 0.06);
+}
+.proto-summary {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* L'obiettivo della sessione, sopra le note del tavolo */
+.table-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.table-goal input {
+  font-weight: 400;
+}
+
+/* I pezzi della libreria condivisa, nell'editor dei template */
+.dialog:has(.pieces-dialog) {
+  max-width: none;
+}
+.pieces-dialog {
+  width: min(560px, 88vw);
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pieces-intro {
+  margin: 0;
+  font-size: 13px;
+}
+.pieces-folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pieces-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.pieces-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.pieces-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pieces-send {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.pieces-send p {
+  margin: 0;
+}
+.pieces-row {
+  display: flex;
+  gap: 8px;
+}
+.pieces-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pieces-dialog p {
+  margin: 0;
+}
+.pieces-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pieces-end {
+  justify-content: flex-end;
+}
+.pieces-done {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.proto-pdf-note {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.tuck-slack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+.tuck-three {
+  display: flex;
+  gap: 6px;
+}
+.tuck-three label {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted, #666);
+}
+.tuck-three input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* un regolamento nella scatola: la spunta, come è piegato e quanto spazio prende */
+.tuck-book {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.tuck-book .tuck-check {
+  flex: 1 1 100%;
+}
+
+.tuck-bg-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Una pagina di lavoro: scatole e immagini promozionali prendono tutto il corpo dell'app sotto la
+   barra, con il disegno a sinistra e le proprietà nel pannello a destra, come l'editor dei template */
+.dialog-backdrop.work-page {
+  inset: 0;
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+  overflow: hidden;
+  background: var(--bg, var(--panel));
+}
+.work-page > .dialog {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.work-page > .dialog > h2 {
+  flex: none;
+  margin-bottom: 8px;
+}
+.work-page .tuck-body {
+  flex: 1;
+  min-height: 0;
+  flex-direction: row-reverse;
+  align-items: stretch;
+  gap: 14px;
+}
+.work-page .tuck-side {
+  width: 350px;
+  max-height: none;
+  border-left: 1px solid var(--border);
+  padding: 0 4px 0 12px;
+  gap: 0;
+}
+.work-page .tuck-main {
+  min-height: 0;
+}
+.work-page .tuck-sheets {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+.tuck-group {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0 10px;
+}
+.tuck-group > summary {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #666);
+  padding: 4px 0 6px;
+}
+.tuck-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.tuck-group .tuck-face {
+  border-top: 0;
+  padding-top: 0;
+}
+.tuck-group .tuck-format {
+  flex-wrap: wrap;
+}
+.work-page .promo-dialog {
+  flex: 1;
+  min-height: 0;
+  width: auto;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  align-items: stretch;
+}
+.work-page .promo-side {
+  order: 2;
+  max-height: none;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  padding: 0 4px 0 12px;
+}
+.work-page .promo-main {
+  min-height: 0;
+}
+/* l'immagine prende l'altezza che resta: i pulsanti sotto stanno sempre in vista */
+.work-page .promo-preview,
+.work-page .promo-shot {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 120px;
+  max-height: none;
+  background: transparent;
+}
+.work-page .promo-tabs,
+.work-page .promo-piece,
+.work-page .promo-out {
+  flex: none;
+}
+
+/* La fustella di una scatola nell'editor dei template: guida fissa sopra i livelli */
+.net-guide {
+  pointer-events: none;
+}
+.net-outside {
+  fill: #f1f1f4;
+  opacity: 0.82;
+}
+.net-cut {
+  fill: none;
+  stroke: #d6336c;
+  stroke-width: 1.5;
+}
+.net-fold {
+  fill: none;
+  stroke: #d6336c;
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+  opacity: 0.8;
+}
+.box-art-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 13px;
+}
+
+.box-art-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* l'editor con sopra la barra della scatola: in colonna; senza barra il contenitore non conta */
+.box-art-none {
+  display: contents;
+}
+
+.box-art-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.box-art-wrap > .editor {
+  flex: 1;
+  min-height: 0;
+}
+
+.box-art-bar {
+  flex-wrap: wrap;
+}
+
+.promo-piece > .muted {
+  flex: 1 1 100%;
 }

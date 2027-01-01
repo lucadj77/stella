@@ -458,7 +458,11 @@ function LayerView({
           {l.type === 'image' && <ImageView layer={l} id={id} />}
           {l.type === 'text' &&
             (l.blocks ? (
-              <DocTextLayer layer={l} wrap={wrap} />
+              // i componenti disegnati dentro il testo (schemi, anatomie, figure) non sono quelli
+              // da controllare: senza la misura del testo che esce costano molto meno
+              <OverflowCheckContext.Provider value={false}>
+                <DocTextLayer layer={l} wrap={wrap} />
+              </OverflowCheckContext.Provider>
             ) : l.curve ? (
               richCurve(l.text) ? (
                 <CurvedMarkupView layer={l} id={id} />
@@ -2158,12 +2162,14 @@ function TextView({
               <p style={{ margin: 0 }}>{l.name}</p>
             ) : (
               <InlineImageReadyContext.Provider value={arrived}>
-                <MarkupText
-                  text={l.text}
-                  unit={s}
-                  ratio={size / l.size}
-                  paragraphSpacing={l.paragraphSpacing}
-                />
+                <OverflowCheckContext.Provider value={false}>
+                  <MarkupText
+                    text={l.text}
+                    unit={s}
+                    ratio={size / l.size}
+                    paragraphSpacing={l.paragraphSpacing}
+                  />
+                </OverflowCheckContext.Provider>
               </InlineImageReadyContext.Provider>
             )}
           </div>

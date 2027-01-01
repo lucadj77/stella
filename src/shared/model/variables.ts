@@ -267,9 +267,22 @@ export function variableFields(
   vars: Variables | undefined,
   language?: string
 ): Record<string, string> {
+  if (!vars) return {}
+  // un documento lungo lo chiede per ogni blocco di ogni pagina: finché le variabili sono le
+  // stesse (lo stesso oggetto) il risultato non cambia
+  let byLanguage = fieldsCache.get(vars)
+  if (!byLanguage) fieldsCache.set(vars, (byLanguage = new Map()))
+  const key = language ?? ''
+  let fields = byLanguage.get(key)
+  if (!fields) byLanguage.set(key, (fields = Object.freeze(computeVariableFields(vars, language))))
+  return fields
+}
+
+const fieldsCache = new WeakMap<Variables, Map<string, Readonly<Record<string, string>>>>()
+
+function computeVariableFields(vars: Variables, language?: string): Record<string, string> {
   const out: Record<string, string> = {}
   const names: Record<string, string> = {}
-  if (!vars) return out
   // nella lingua chiesta, se la variabile ha la traduzione; altrimenti nella principale
   for (const [name, v] of Object.entries(vars)) {
     if (v.type === 'text') {

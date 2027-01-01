@@ -23,6 +23,8 @@ export interface DataChange {
   name: string
   /** La riga (da 1): di adesso per changed e added, di allora per removed */
   row: number
+  /** Per changed: la riga (da 1) che la carta aveva allora */
+  fromRow?: number
   fields?: { column: string; from: string; to: string }[]
 }
 
@@ -70,7 +72,14 @@ export function diffData(before: PlaytestData, after: PlaytestData, since: strin
         .map((column) => ({ column, from: cell(a, ra, column), to: cell(b, rb, column) }))
         .filter((f) => f.from !== f.to)
       if (fields.length)
-        changes.push({ set, kind: 'changed', name: label(b, to - 1), row: to, fields })
+        changes.push({
+          set,
+          kind: 'changed',
+          name: label(b, to - 1),
+          row: to,
+          fromRow: i + 1,
+          fields
+        })
     })
     b.rows.forEach((_, j) => {
       if (!seen.has(j)) changes.push({ set, kind: 'added', name: label(b, j), row: j + 1 })

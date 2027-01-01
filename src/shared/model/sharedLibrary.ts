@@ -15,6 +15,16 @@ export interface SharedLibrary {
   variables: Variables
   /** I template della libreria: ognuno è un pacchetto (8.4) in stella-templates/ */
   templates: Record<string, LibraryTemplate>
+  /** I pezzi: gruppi di livelli pronti da incollare in un template; manca se non ce ne sono */
+  pieces?: Record<string, LibraryPiece>
+}
+
+/**
+ * Un pezzo della libreria: livelli copiati da un template, come stanno negli appunti. Chi lo
+ * prende ne riceve una copia nel suo template, senza legame con la libreria
+ */
+export interface LibraryPiece {
+  layers: unknown[]
 }
 
 /** Un template della libreria: il file del suo pacchetto e l'impronta di quello che contiene */
@@ -54,6 +64,13 @@ export function parseLibrary(json: string): SharedLibrary {
     for (const [k, v] of Object.entries(raw.templates))
       if (isRecord(v) && typeof v.file === 'string' && typeof v.print === 'string')
         out.templates[k] = { file: v.file, print: v.print }
+  if (isRecord(raw.pieces)) {
+    const pieces: Record<string, LibraryPiece> = {}
+    for (const [k, v] of Object.entries(raw.pieces))
+      if (isRecord(v) && Array.isArray(v.layers) && v.layers.length)
+        pieces[k] = { layers: v.layers }
+    if (Object.keys(pieces).length) out.pieces = pieces
+  }
   return out
 }
 
@@ -63,7 +80,8 @@ export const libraryJson = (lib: SharedLibrary): string =>
       version: 1,
       styles: lib.styles,
       variables: lib.variables,
-      ...(Object.keys(lib.templates).length ? { templates: lib.templates } : {})
+      ...(Object.keys(lib.templates).length ? { templates: lib.templates } : {}),
+      ...(lib.pieces && Object.keys(lib.pieces).length ? { pieces: lib.pieces } : {})
     },
     null,
     2
@@ -284,5 +302,75 @@ export function projectImagesOf(
       if (r.ok && !isSharedPath(r.path) && assets.includes(r.path)) out.add(r.path)
     }
   }
+  return [...out].sort()
+}
+
+/** Il pezzo che sta in un testo copiato dall'editor dei template (layersToClipboard), o null */
+export function pieceOfClipboard(text: string | null): LibraryPiece | null {
+  if (!text) return null
+  try {
+    const data: unknown = JSON.parse(text)
+    if (!isRecord(data) || data.stella !== 'layers' || !Array.isArray(data.layers)) return null
+    return data.layers.length ? { layers: data.layers } : null
+  } catch {
+    return null
+  }
+}
+
+/** Il testo da incollare nell'editor dei template per avere una copia del pezzo */
+export const pieceClipboard = (piece: LibraryPiece): string =>
+  JSON.stringify({ stella: 'layers', template: '', layers: piece.layers })
+
+/** La libreria con il pezzo aggiunto, o sostituito se il nome c'è già */
+export const sendPiece = (
+  lib: SharedLibrary,
+  name: string,
+  piece: LibraryPiece
+): SharedLibrary => ({
+  ...lib,
+  pieces: { ...(lib.pieces ?? {}), [name]: piece }
+})
+
+/** La libreria senza quel pezzo */
+export function removePiece(lib: SharedLibrary, name: string): SharedLibrary {
+  const pieces = { ...(lib.pieces ?? {}) }
+  delete pieces[name]
+  const next = { ...lib }
+  if (Object.keys(pieces).length) next.pieces = pieces
+  else delete next.pieces
+  return next
+}
+
+/** Quanti livelli ha un pezzo, contando quelli dentro i gruppi */
+export function pieceSize(piece: LibraryPiece): number {
+  const count = (list: unknown[]): number =>
+    list.reduce<number>(
+      (n, l) => n + 1 + (isRecord(l) && Array.isArray(l.children) ? count(l.children) : 0),
+      0
+    )
+  return count(piece.layers)
+}
+
+/**
+ * Le immagini del progetto (in assets/, non di una cartella condivisa) usate dai livelli di un
+ * pezzo: vanno copiate nella cartella condivisa, o un altro progetto non le troverebbe
+ */
+export function pieceImages(piece: LibraryPiece, assets: string[]): string[] {
+  const out = new Set<string>()
+  // solo l'immagine dei livelli immagine: un nome di livello o un testo non sono percorsi
+  const walk = (list: unknown[]): void => {
+    for (const l of list) {
+      if (!isRecord(l)) continue
+      if (l.type === 'image' && typeof l.src === 'string') {
+        const name = l.src.trim()
+        if (name && name.length <= 200 && !/[{}\n]/.test(name) && !isRemoteImage(name)) {
+          const r = resolveAsset(name, assets)
+          if (r.ok && !isSharedPath(r.path) && assets.includes(r.path)) out.add(r.path)
+        }
+      }
+      if (Array.isArray(l.children)) walk(l.children)
+    }
+  }
+  walk(piece.layers)
   return [...out].sort()
 }

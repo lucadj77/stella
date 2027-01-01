@@ -1,3 +1,4 @@
+import { readPoints } from './points'
 import { mkdir, readFile, readdir } from 'fs/promises'
 import { exists } from '../fs'
 import { basename, extname, join } from 'path'
@@ -100,6 +101,7 @@ export async function loadProject(folder: string): Promise<LoadedProject> {
     tables: await readTables(folder),
     bots: await readBots(folder),
     playtests: await loadPlaytests(folder),
+    points: await readPoints(folder),
     dataFileLosses,
     warnings
   }

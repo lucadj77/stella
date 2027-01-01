@@ -42,7 +42,13 @@ export async function run(body, prepare) {
   if (prepare) prepare(project)
   const app = await _electron.launch({
     executablePath: electron,
-    args: [join(REPO, 'out/main/index.js'), '--user-data-dir=' + join(work, 'ud'), '--no-sandbox'],
+    args: [
+      // E2E_SCALE=2 prova come su uno schermo Retina
+      ...(process.env.E2E_SCALE ? ['--force-device-scale-factor=' + process.env.E2E_SCALE] : []),
+      join(REPO, 'out/main/index.js'),
+      '--user-data-dir=' + join(work, 'ud'),
+      '--no-sandbox'
+    ],
     env: { ...process.env, HOME: work, LANG: 'en_US.UTF-8' }
   })
   let failed = false
@@ -51,7 +57,9 @@ export async function run(body, prepare) {
     win = await app.firstWindow()
     const errors = []
     win.on('pageerror', (e) => errors.push(e.message))
-    await win.setViewportSize({ width: 1440, height: 900 })
+    // E2E_SIZE=2200x1250 prova una finestra grande
+    const [width, height] = (process.env.E2E_SIZE ?? '1440x900').split('x').map(Number)
+    await win.setViewportSize({ width, height })
     await win.evaluate(() => {
       localStorage.setItem('language', 'en')
       localStorage.setItem('tour', 'off')
@@ -61,7 +69,11 @@ export async function run(body, prepare) {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [p] })
     }, project)
     await win.getByText('Open project…').click()
-    await win.locator('.home-chip[title="Specimens"]').waitFor({ timeout: 30000 })
+    // E2E_READY: un altro progetto al posto dell'esempio si riconosce da un suo componente
+    await win
+      .locator(`.home-chip[title="${process.env.E2E_READY ?? 'Specimens'}"]`)
+      .first()
+      .waitFor({ timeout: 30000 })
     await body({ app, win, project, work })
     check(errors.length === 0, 'no errors in the page' + (errors.length ? ': ' + errors[0] : ''))
   } catch (e) {

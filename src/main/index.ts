@@ -1,3 +1,5 @@
+import { writePoints } from './project/points'
+import type { OpenPoint } from '../shared/model/openPoints'
 import {
   app,
   shell,
@@ -1328,6 +1330,17 @@ function registerIpc(): void {
     if (file) shell.showItemInFolder(file)
   })
 
+  ipcMain.handle('points:save', async (_, points: OpenPoint[]) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    let by: string | undefined
+    try {
+      by = userInfo().username
+    } catch {
+      // senza un utente del sistema i punti restano senza autore
+    }
+    return writePoints(folder, points, by)
+  })
   ipcMain.handle('promo:save', async (_, data: Uint8Array) => {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))
@@ -1337,6 +1350,21 @@ function registerIpc(): void {
     let file = join(dir, 'promo.png')
     for (let n = 2; existsSync(file); n++) file = join(dir, `promo-${n}.png`)
     await writeFile(file, data)
+    return file
+  })
+  ipcMain.handle('tuckbox:save', async (_, html: string, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    const dir = join(folder, 'export')
+    await mkdir(dir, { recursive: true })
+    const base = `${
+      String(name)
+        .replace(/[\\/:*?"<>|]/g, ' ')
+        .trim() || 'deck'
+    } box`
+    let file = join(dir, `${base}.pdf`)
+    for (let n = 2; existsSync(file); n++) file = join(dir, `${base} ${n}.pdf`)
+    await writeFile(file, await htmlToPdf(html))
     return file
   })
   ipcMain.handle('library:save-credits', async (_, text: string) => {

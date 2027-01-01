@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { SendPieceContext } from './libraryPiece'
 import { findParent, isNameTaken, moveLayerTo, patchLayer } from '../../../shared/model/edit'
 import { sourceChoice, switchSource, type SourceChoice } from '../../../shared/model/bind'
 import {
@@ -79,6 +80,7 @@ export default function LayersPanel({
   onToggleSide,
   base = null
 }: Props): React.JSX.Element {
+  const sendPiece = useContext(SendPieceContext)
   const { t } = useI18n()
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const [renaming, setRenaming] = useState<string | null>(null)
@@ -181,6 +183,7 @@ export default function LayersPanel({
         ? [{ label: t('layers.ungroupShort'), onClick: () => c().ungroup(), ...base }]
         : []),
       { label: t('layers.duplicateShort'), onClick: () => c().duplicate() },
+      ...(sendPiece ? [{ label: t('pieces.toLibrary'), onClick: sendPiece }] : []),
       { label: t('layers.deleteShort'), onClick: () => c().remove(), ...base }
     ])
   }

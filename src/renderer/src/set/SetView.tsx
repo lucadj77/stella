@@ -12,7 +12,17 @@ import SplitImageDialog from '../components/SplitImageDialog'
 import { type SavedGeneration, type SetGenerator } from '../../../shared/model/generate'
 import { randomSeed, setUsesRandom } from '../../../shared/model/random'
 import LegibilityDialog from '../components/LegibilityDialog'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Activity,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { useWidthClass } from '../shell/useWidthClass'
 import type { LoadedSet, SetDefinition, Sheet } from '../../../shared/project'
 import {
@@ -224,6 +234,61 @@ interface BoundRow {
   card: BoundCard
 }
 
+/** Quanto testo di un documento si disegna in una miniatura alta pochi millimetri */
+const THUMB_TEXT = 700
+
+/**
+ * Il template di una miniatura: un testo lungo con i blocchi del documento (un regolamento
+ * intero, con schemi e anatomie) si ferma ai primi paragrafi. Nella miniatura non si leggerebbe
+ * comunque, e disegnarlo tutto in ogni variante ferma la finestra a ogni clic su una pagina.
+ */
+function thumbTemplate(template: Template): Template {
+  const cut = (text: string): string => {
+    if (text.length <= THUMB_TEXT) return text
+    const end = text.indexOf('\n\n', THUMB_TEXT)
+    let head = end < 0 ? text : text.slice(0, end)
+    // non si taglia dentro un blocco di codice (schema, anatomia) né dentro un riquadro
+    const fences = head.split('\n```')
+    if (fences.length % 2 === 0) head = fences.slice(0, -1).join('\n```')
+    const box = head.lastIndexOf('<!-- box')
+    if (box >= 0 && head.indexOf('<!-- /box', box) < 0) head = head.slice(0, box)
+    return head
+  }
+  const short = (layers: Layer[]): Layer[] =>
+    layers.map((l) =>
+      l.type === 'text' && l.blocks && l.text.length > THUMB_TEXT
+        ? { ...l, text: cut(l.text) }
+        : l.type === 'group'
+          ? { ...l, children: short(l.children) }
+          : l
+    )
+  return { ...template, front: short(template.front), back: short(template.back) }
+}
+
+/**
+ * Nascosta dietro la finestra del testo, la griglia perde il punto a cui era scorsa: questo lo
+ * ricorda mentre si vede e lo rimette quando torna.
+ */
+function KeepScroll({ behind }: { behind: 'hidden' | 'visible' }): null {
+  const scrolled = useRef<{ el: Element; top: number } | null>(null)
+  const was = useRef(behind)
+  useEffect(() => {
+    const onScroll = (e: Event): void => {
+      if (was.current === 'visible' && e.target instanceof Element)
+        scrolled.current = { el: e.target, top: e.target.scrollTop }
+    }
+    document.addEventListener('scroll', onScroll, true)
+    return () => document.removeEventListener('scroll', onScroll, true)
+  }, [])
+  useLayoutEffect(() => {
+    const back = was.current === 'hidden' && behind === 'visible'
+    was.current = behind
+    const at = scrolled.current
+    if (back && at && at.el.isConnected) at.el.scrollTop = at.top
+  }, [behind])
+  return null
+}
+
 export default function SetView({
   set,
   sets,
@@ -238,8 +303,14 @@ export default function SetView({
   compare,
   onCompare,
   onEndCompare,
-  initialRow
+  initialRow,
+  points,
+  onPoints
 }: {
+  /** Quanti punti aperti ha ogni riga (da 1) */
+  points?: Map<number, number>
+  /** Apre i punti aperti su un componente (riga da 1) */
+  onPoints?(row: number): void
   set: LoadedSet
   /** Carta da selezionare all'apertura (dall'editor del template), invece della prima */
   initialRow?: number
@@ -542,7 +613,9 @@ export default function SetView({
       variantRow && set.data
         ? family.map((x) => ({
             name: x.name,
-            template: bindCard(x, rowToCard(set.data!.headers, variantRow), bindCtx).template
+            template: thumbTemplate(
+              bindCard(x, rowToCard(set.data!.headers, variantRow), bindCtx).template
+            )
           }))
         : [],
     [family, variantRow, set.data, bindCtx]
@@ -667,6 +740,12 @@ export default function SetView({
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  /** I punti aperti per riga della griglia (da 0) */
+  const gridPoints = useMemo(
+    () => (points?.size ? new Map([...points].map(([row, n]) => [row - 1, n])) : undefined),
+    [points]
+  )
+
   if (!set.data) {
     return (
       <section className="content">
@@ -773,6 +852,16 @@ export default function SetView({
         disabled: !!readOnly || many || sameSize.length < 2,
         onClick: field(TEMPLATE_COLUMN)
       },
+      ...(onPoints && !many
+        ? [
+            'sep' as const,
+            {
+              label: t('points.cardMenu'),
+              title: t('points.menuHint'),
+              onClick: () => onPoints(rows[0] + 1)
+            }
+          ]
+        : []),
       'sep',
       {
         label: t('cardMenu.delete', { what }),
@@ -1093,11 +1182,18 @@ export default function SetView({
     </aside>
   )
 
+  // La finestra per scrivere il testo di una pagina copre tutto: finché è aperta le pagine e
+  // l'anteprima dietro non si vedono, e non si reimpaginano a ogni cambio del testo. Restano
+  // montate (selezione, stato e dati sono quelli) e tornano aggiornate quando la finestra si chiude.
+  const behind = writingPanel && writingDoc ? 'hidden' : 'visible'
+  const behindPreview = <Activity mode={behind}>{preview}</Activity>
+
   return (
     <CopiesColumnContext.Provider value={copiesCol}>
+      <KeepScroll behind={behind} />
       {previewSide === 'left' && !narrow && (
         <>
-          {preview}
+          {behindPreview}
           <Resizer
             width={previewWidth}
             onChange={setPreviewWidth}
@@ -1489,70 +1585,73 @@ export default function SetView({
             )}
           </div>
         )}
-        {sheet.rows.length === 0 ? null : view === 'table' || !template ? (
-          <DataTable
-            sheet={sheet}
-            columns={columns}
-            booleans={booleans}
-            lists={lists}
-            computed={computed}
-            selected={selection}
-            onSelect={select}
-            onChange={onChange}
-            rows={order}
-            sort={{ column: rowView.sort, desc: rowView.desc }}
-            onSort={sortBy}
-            addLabel={words.add}
-            fallback={fallback}
-            cellColor={set.colors && !wholeRow ? colorOf : undefined}
-            rowColor={wholeRow ? (row) => colorOf(row, set.colors!.columns[0].column) : undefined}
-          />
-        ) : (
-          <CardGrid
-            cards={cards}
-            side={side}
-            selected={current}
-            selection={selection}
-            onSelect={(i, e) => {
-              // come nella tabella: Maiuscolo seleziona un intervallo, ⌘ aggiunge o toglie
-              if (e.shiftKey && selection.length) {
-                const pa = order.indexOf(current)
-                const pb = order.indexOf(i)
-                const [a, b] = pa < pb ? [pa, pb] : [pb, pa]
-                setSelection([
-                  current,
-                  ...order.slice(Math.max(0, a), b + 1).filter((r) => r !== current)
-                ])
-              } else if (e.metaKey || e.ctrlKey) {
-                const next = selection.includes(i)
-                  ? selection.filter((r) => r !== i)
-                  : [...selection, i]
-                setSelection(next.length ? next : [i])
-              } else select([i])
-            }}
-            onSelectArea={setSelection}
-            onMenu={(i, e) => {
-              const rows = selection.includes(i) ? selection : [i]
-              if (!selection.includes(i)) setSelection([i])
-              cardContext.open(e, cardMenu(rows))
-            }}
-            onMove={
-              viewActive
-                ? undefined
-                : (rows, before) => {
-                    const moved = moveRows(sheet, rows, before)
-                    if (moved.sheet === sheet) return
-                    onChange(moved.sheet)
-                    // la carta trascinata resta quella mostrata accanto
-                    const first = moved.rows[rows.indexOf(current)] ?? moved.rows[0]
-                    setSelection([first, ...moved.rows.filter((r) => r !== first)])
-                  }
-            }
-            scale={thumb}
-            order={order}
-            marked={compare ? new Set(compare.rows) : undefined}
-          />
-        )}
+        <Activity mode={behind}>
+          {sheet.rows.length === 0 ? null : view === 'table' || !template ? (
+            <DataTable
+              sheet={sheet}
+              columns={columns}
+              booleans={booleans}
+              lists={lists}
+              computed={computed}
+              selected={selection}
+              onSelect={select}
+              onChange={onChange}
+              rows={order}
+              sort={{ column: rowView.sort, desc: rowView.desc }}
+              onSort={sortBy}
+              addLabel={words.add}
+              fallback={fallback}
+              cellColor={set.colors && !wholeRow ? colorOf : undefined}
+              rowColor={wholeRow ? (row) => colorOf(row, set.colors!.columns[0].column) : undefined}
+            />
+          ) : (
+            <CardGrid
+              cards={cards}
+              side={side}
+              selected={current}
+              selection={selection}
+              onSelect={(i, e) => {
+                // come nella tabella: Maiuscolo seleziona un intervallo, ⌘ aggiunge o toglie
+                if (e.shiftKey && selection.length) {
+                  const pa = order.indexOf(current)
+                  const pb = order.indexOf(i)
+                  const [a, b] = pa < pb ? [pa, pb] : [pb, pa]
+                  setSelection([
+                    current,
+                    ...order.slice(Math.max(0, a), b + 1).filter((r) => r !== current)
+                  ])
+                } else if (e.metaKey || e.ctrlKey) {
+                  const next = selection.includes(i)
+                    ? selection.filter((r) => r !== i)
+                    : [...selection, i]
+                  setSelection(next.length ? next : [i])
+                } else select([i])
+              }}
+              onSelectArea={setSelection}
+              onMenu={(i, e) => {
+                const rows = selection.includes(i) ? selection : [i]
+                if (!selection.includes(i)) setSelection([i])
+                cardContext.open(e, cardMenu(rows))
+              }}
+              onMove={
+                viewActive
+                  ? undefined
+                  : (rows, before) => {
+                      const moved = moveRows(sheet, rows, before)
+                      if (moved.sheet === sheet) return
+                      onChange(moved.sheet)
+                      // la carta trascinata resta quella mostrata accanto
+                      const first = moved.rows[rows.indexOf(current)] ?? moved.rows[0]
+                      setSelection([first, ...moved.rows.filter((r) => r !== first)])
+                    }
+              }
+              scale={thumb}
+              order={order}
+              marked={compare ? new Set(compare.rows) : undefined}
+              points={gridPoints}
+            />
+          )}
+        </Activity>
         {writingPanel && <div className="set-write">{writingPanel}</div>}
         {cardContext.node}
       </section>
@@ -1595,7 +1694,7 @@ export default function SetView({
           >
             ×
           </button>
-          {preview}
+          {behindPreview}
         </div>
       )}
       {previewSide === 'right' && !narrow && (
@@ -1607,7 +1706,7 @@ export default function SetView({
             min={240}
             max={640}
           />
-          {preview}
+          {behindPreview}
         </>
       )}
       {big && card && (

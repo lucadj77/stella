@@ -1,5 +1,6 @@
 import {
   Fragment,
+  memo,
   useContext,
   useId,
   useLayoutEffect,
@@ -83,13 +84,22 @@ export default function MarkupText({
  * Una riga di markup senza paragrafi, in HTML normale: il testo di un titolo, di una voce o di
  * una cella dei documenti. `unit` sono i pixel per millimetro.
  */
-export function MarkupInline({ text, unit }: { text: string; unit: number }): React.JSX.Element {
+export const MarkupInline = memo(function MarkupInline({
+  text,
+  unit
+}: {
+  text: string
+  unit: number
+}): React.JSX.Element {
+  // in un documento lungo ogni paragrafo sta su ogni pagina del testo che continua: quelli
+  // che non cambiano non si analizzano né si ridisegnano a ogni lettera scritta altrove
   const styles = useContext(StylesContext)
   const variables = useContext(VariablesContext)
   const pal = useMemo(() => palette(variables), [variables])
-  const { children } = parseInline(text)
-  return <Inlines list={children} k={{ unit, ratio: 1, pal, vars: variables }} styles={styles} />
-}
+  const children = useMemo(() => parseInline(text).children, [text])
+  const k = useMemo(() => ({ unit, ratio: 1, pal, vars: variables }), [unit, pal, variables])
+  return <Inlines list={children} k={k} styles={styles} />
+})
 
 /**
  * Una lista di elementi del markup già analizzati, in HTML: i pezzi del testo curvo (una lettera

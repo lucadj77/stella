@@ -1,3 +1,5 @@
+import LibraryPiecesDialog from './LibraryPiecesDialog'
+import { SendPieceContext } from './libraryPiece'
 import { copiesColumn, isCopiesName } from '../../../shared/model/copies'
 import WritingPanel from '../components/WritingPanel'
 import { WriteLayerContext } from '../components/writing'
@@ -62,6 +64,8 @@ interface Props {
   sets: LoadedSet[]
   /** Nome, autore e versione del progetto, per {project.name} e simili */
   projectName?: string | ProjectMeta
+  /** Le cartelle condivise del progetto: da lì i pezzi della libreria; senza, il tasto non c'è */
+  sharedFolders?: string[]
   /** Ogni modifica, con i dati per la cronologia del progetto (vedi EditorChange) */
   onChange(template: Template, change?: EditorChange): void
   /** Template base già risolto, se questo è derivato; null se il base manca */
@@ -106,6 +110,7 @@ export default function TemplateEditor({
   template,
   sets,
   projectName = '',
+  sharedFolders,
   onChange,
   base = null,
   onOpen,
@@ -347,6 +352,12 @@ export default function TemplateEditor({
     if (frontOnly && state.side === 'back') dispatch({ type: 'side', side: 'front' })
   }, [frontOnly, state.side, dispatch])
   const [moreTools, setMoreTools] = useOpenArea('editorTools')
+  // la finestra dei pezzi della libreria: per mandarne uno o per inserirne uno
+  const [piecesOpen, setPiecesOpen] = useState<'send' | 'insert' | null>(null)
+  const sendPiece = useMemo(
+    () => (sharedFolders ? () => setPiecesOpen('send') : null),
+    [sharedFolders]
+  )
   const usedKinds = new Set(
     walkLayers([...state.template.front, ...state.template.back]).map((l) => l.type)
   )
@@ -378,6 +389,9 @@ export default function TemplateEditor({
         )}
       {(moreTools || usedKinds.has('snap')) &&
         tool(<SnapIcon />, t('tool.short.snap'), t('tool.snap'), () => cmd.add('snap'))}
+      {sharedFolders &&
+        moreTools &&
+        tool('⧉', t('tool.short.pieces'), t('tool.pieces'), () => setPiecesOpen('insert'))}
       <button
         className="tool area-toggle"
         aria-expanded={moreTools}
@@ -421,15 +435,17 @@ export default function TemplateEditor({
 
   // i pannelli stanno a sinistra o a destra della tela, anche entrambi sullo stesso lato
   const layersPanel = (
-    <LayersPanel
-      state={state}
-      dispatch={dispatch}
-      cmd={cmd}
-      width={layersShown}
-      side={layersSide}
-      onToggleSide={toggleLayersSide}
-      base={base}
-    />
+    <SendPieceContext.Provider value={sendPiece}>
+      <LayersPanel
+        state={state}
+        dispatch={dispatch}
+        cmd={cmd}
+        width={layersShown}
+        side={layersSide}
+        onToggleSide={toggleLayersSide}
+        base={base}
+      />
+    </SendPieceContext.Provider>
   )
   // il pannello di scrittura: il testo del livello formattato, sotto la tela che resta visibile
   const writingSide = writing
@@ -486,23 +502,25 @@ export default function TemplateEditor({
       />
     ) : null
   const propsPanel = (
-    <WriteLayerContext.Provider value={(id, fields) => setWriting({ id, fields })}>
-      <DisplayContext.Provider value={displayInfo}>
-        <PropertiesPanel
-          width={propsShown}
-          state={state}
-          dispatch={dispatch}
-          cmd={cmd}
-          sheets={sets.flatMap((s) =>
-            s.data ? [{ set: s.name, headers: s.data.headers, rows: s.data.rows }] : []
-          )}
-          onResize={(w, h, patch) => setResizing([w, h, patch])}
-          side={propsSide}
-          onToggleSide={togglePropsSide}
-          base={base}
-        />
-      </DisplayContext.Provider>
-    </WriteLayerContext.Provider>
+    <SendPieceContext.Provider value={sendPiece}>
+      <WriteLayerContext.Provider value={(id, fields) => setWriting({ id, fields })}>
+        <DisplayContext.Provider value={displayInfo}>
+          <PropertiesPanel
+            width={propsShown}
+            state={state}
+            dispatch={dispatch}
+            cmd={cmd}
+            sheets={sets.flatMap((s) =>
+              s.data ? [{ set: s.name, headers: s.data.headers, rows: s.data.rows }] : []
+            )}
+            onResize={(w, h, patch) => setResizing([w, h, patch])}
+            side={propsSide}
+            onToggleSide={togglePropsSide}
+            base={base}
+          />
+        </DisplayContext.Provider>
+      </WriteLayerContext.Provider>
+    </SendPieceContext.Provider>
   )
   const panels = [
     {
@@ -692,6 +710,20 @@ export default function TemplateEditor({
             } as Partial<Layer>)
           }}
           onClose={() => setPickingCard(false)}
+        />
+      )}
+      {piecesOpen && sharedFolders && (
+        <LibraryPiecesDialog
+          mode={piecesOpen}
+          folders={sharedFolders}
+          selection={cmd.copy()}
+          suggested={
+            state.selection.length === 1
+              ? (findLayer(state.template[state.side], state.selection[0])?.name ?? '')
+              : ''
+          }
+          onInsert={(text) => cmd.paste(text)}
+          onClose={() => setPiecesOpen(null)}
         />
       )}
       {pickingImage && (
