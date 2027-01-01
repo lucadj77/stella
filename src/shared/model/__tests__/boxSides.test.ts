@@ -52,6 +52,16 @@ describe('the sides of a box', () => {
       picture: { kind: 'none' }
     })
   })
+  it('in a box turned against the card, lid and bottom start a quarter turned', () => {
+    const spec = { ...newBoxSpec(['Cards']), kind: 'hinged' as const }
+    const turned = { ...ctx, quarter: true }
+    expect(resolveSide(spec, 'hinged.center', turned).turn).toBe(90)
+    expect(resolveSide(spec, 'hinged.bottom', turned).turn).toBe(90)
+    expect(resolveSide(spec, 'hinged.wallLeft', turned).turn).toBe(0)
+    expect(
+      resolveSide(withSide(spec, 'hinged.center', { turn: 0 }), 'hinged.center', turned).turn
+    ).toBe(0)
+  })
   it('every kind lists sides that its nets really have', () => {
     const lid = lidBoxNets(63, 88, 20).flatMap((n) => n.panels.map((p) => `${n.name}.${p.key}`))
     expect([...SIDE_IDS.lid].sort()).toEqual(lid.sort())
@@ -159,10 +169,9 @@ describe('the mailer box', () => {
     const net = hingedNet(100, 70, 20)
     // fianco, fianco ribaltato (19) e linguetta (3) per parte
     expect(net.width).toBe(100 + 2 * (20 + 19 + 3))
-    // linguette (3) e aletta davanti (19,5) sopra il coperchio
-    expect(net.height).toBe(3 + 19.5 + 70 + 20 + 70 + 20)
+    expect(net.height).toBe(18.5 + 70 + 20 + 70 + 20)
     expect(net.glue).toHaveLength(0)
-    expect(net.folds).toHaveLength(14)
+    expect(net.folds).toHaveLength(16)
     // un contorno chiuso e sei fessure: quattro per i fianchi, due per il coperchio
     expect(net.cut.match(/M/g)).toHaveLength(7)
     const lid = net.panels.find((p) => p.key === 'center')!

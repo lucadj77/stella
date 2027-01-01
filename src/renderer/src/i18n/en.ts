@@ -8159,7 +8159,7 @@ export const en = {
   'tuck.side.wallRight': 'right edge',
   'tuck.kind.hinged': 'Mailer box (lid joined, no glue)',
   'tuck.howHinged':
-    'Cut along the outline and cut the six short slots in the bottom. Fold on the dashed lines. Raise the front and back walls and fold their four ears along the sides. Roll each side wall over the ears and push its two tabs into the slots: the box holds without glue. To close it, fold the three flaps of the lid down, slide them inside the walls and push the two tabs of the front flap into their slots.'
+    'Cut along the outline and cut the six short slots in the bottom. Fold on the dashed lines. Raise the front and back walls and fold their four ears along the sides. Roll each side wall over the ears and push its two tabs into the slots: the box holds without glue. To close it, fold the three flaps of the lid down and slide them inside the walls; fold back the two tabs at the ends of the front flap and slide them into the slots at the front corners of the side walls.'
 }
 
 export type MessageKey = keyof typeof en

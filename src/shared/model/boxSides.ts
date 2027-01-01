@@ -60,6 +60,11 @@ export interface SideContext {
   /** Il titolo e la scritta breve della scatola */
   title: string
   note: string
+  /**
+   * La scatola è girata rispetto alla carta (il coperchio unito lungo il lato lungo): coperchio
+   * e fondo partono girati di un quarto, così una carta in piedi li riempie
+   */
+  quarter?: boolean
 }
 
 export interface ResolvedSide {
@@ -91,7 +96,7 @@ export function resolveSide(spec: BoxSpec, id: string, ctx: SideContext): Resolv
   return {
     picture: picture as ResolvedSide['picture'],
     fill: own.fill ?? (role ? spec.fill[role] : false),
-    turn: own.turn ?? 0,
+    turn: own.turn ?? (ctx.quarter && role ? 90 : 0),
     title: own.title ?? title,
     subtitle: own.subtitle ?? '',
     place: own.place ?? 'above'

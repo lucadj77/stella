@@ -265,7 +265,7 @@ export default function TuckBoxDialog({
       : kind === 'band'
         ? [bandNet(inner.W, inner.D, band)]
         : kind === 'hinged'
-          ? [hingedNet(inner.W, inner.H, inner.D)]
+          ? [hingedNet(Math.max(inner.W, inner.H), Math.min(inner.W, inner.H), inner.D)]
           : []
 
   // i lati, con la misura letta dritta: i fianchi si leggono lungo l'altezza della scatola
@@ -285,7 +285,9 @@ export default function TuckBoxDialog({
     firstSet: first?.name,
     firstHasBack: hasBack(first?.name),
     title: shownTitle,
-    note: shownNote
+    note: shownNote,
+    // la scatola automontante ha il coperchio unito lungo il lato lungo
+    quarter: kind === 'hinged' && !!inner && inner.H > inner.W
   }
   const sideId = SIDE_IDS[kind].includes(sideChosen) ? sideChosen : SIDE_IDS[kind][0]
   const side = resolveSide(spec, sideId, sideCtx)

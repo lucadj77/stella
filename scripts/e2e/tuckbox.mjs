@@ -290,7 +290,7 @@ await run(async ({ win, project }) => {
     'with no glue tab'
   )
   check(
-    (await preview.locator('[data-tuck-part=hinged] [data-box=fold]').count()) === 14,
+    (await preview.locator('[data-tuck-part=hinged] [data-box=fold]').count()) === 16,
     'and the folds of walls, double sides, lid and flaps'
   )
   const hingedSides = await dialog.locator('[data-tuck=side] option').allInnerTexts()
