@@ -8002,7 +8002,7 @@ export const it: Record<MessageKey, string> = {
     'Le parole del gioco scritte in modi diversi fra i componenti e il regolamento',
   'lexicon.title': 'Lessico del gioco',
   'lexicon.intro':
-    'Stella legge i testi dei componenti e dei documenti ed elenca quello che non è scritto dappertutto allo stesso modo. Per ogni riga scegli quale parola usare: la scelta entra nel lessico del progetto e il controllo se la ricorda.',
+    "Stella non sa che cosa è giusto: non ha un dizionario. Legge i testi dei componenti e dei documenti e li confronta fra loro, cercando la stessa parola scritta in due modi. Ogni gruppo qui sotto dice con quale regola l'ha trovata e mostra le frasi, così giudichi tu. Per ogni riga scegli quale forma usare, oppure di' che vanno bene tutte e due: la scelta entra nel lessico del progetto e Stella non lo chiede più.",
   'lexicon.none': 'Niente da segnalare: le parole sono scritte dappertutto allo stesso modo.',
   'lexicon.kind.avoid': 'Parole che il progetto non usa',
   'lexicon.kind.case': 'Con e senza la maiuscola',
@@ -8013,7 +8013,7 @@ export const it: Record<MessageKey, string> = {
   'lexicon.fine': 'Vanno bene tutte e due',
   'lexicon.document': 'Documento',
   'lexicon.row': '{set} · {card}',
-  'lexicon.go': 'Apri questo componente',
+  'lexicon.go': 'apri',
   'lexicon.words': 'Il lessico del progetto',
   'lexicon.wordsHint':
     'La parola da usare e, dopo, le parole da non usare al suo posto, separate da virgole. Una parola da sola è una parola su cui Stella non chiede più.',
@@ -8024,7 +8024,6 @@ export const it: Record<MessageKey, string> = {
   'lexicon.copy': 'Copia come testo',
   'lexicon.copied': 'Copiato',
   'lexicon.count': '{n} {n:cosa|cose} da guardare',
-  'lexicon.more': 'e {n} in più',
   'tuck.menu': 'Scatola per il mazzo…',
   'tuck.menuHint':
     'Una scatola a misura delle carte di un set, da stampare, tagliare, piegare e incollare',
@@ -8128,5 +8127,14 @@ export const it: Record<MessageKey, string> = {
   'pieces.name': 'Nome del pezzo',
   'pieces.sendButton': 'Manda {n} {n:livello|livelli}',
   'pieces.replace': 'Sostituisci il pezzo',
-  'pieces.sent': '«{name}» è nella libreria di {folder}'
+  'pieces.sent': '«{name}» è nella libreria di {folder}',
+  'lexicon.why.avoid':
+    "Regola: una parola che il lessico del progetto, qui sotto, dice di non usare, oppure una parola del lessico scritta con un'altra maiuscola in mezzo a una frase.",
+  'lexicon.why.case':
+    'Regola: la stessa parola compare sia con la maiuscola sia senza in mezzo a una frase. La prima parola di una frase, di una riga, di una voce di elenco o di una cella di tabella non si conta, e nemmeno le parole tutte in maiuscolo. Spesso è un termine di gioco che dovrebbe avere sempre la maiuscola.',
+  'lexicon.why.near':
+    "Regola: una parola di almeno {min} lettere che compare al massimo {rare} volte e differisce per una lettera (cambiata, mancante, in più, o due scambiate) da una parola che compare almeno {common} volte. È un'ipotesi: due parole vere possono somigliarsi (porta e posta). Articoli, preposizioni e altre parole di servizio restano fuori. Se sono due parole vere, premi Vanno bene tutte e due.",
+  'lexicon.where': 'Dove è scritto «{word}» ({n})',
+  'lexicon.compare': 'Per confronto, «{word}» ({n} in tutto)',
+  'lexicon.showAll': 'Mostra tutti e {n}'
 }

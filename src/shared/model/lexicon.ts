@@ -29,6 +29,9 @@ export interface WordUse {
   /** La parola com'è scritta lì */
   word: string
   snippet: string
+  /** Le parole prima e dopo, per mostrare la parola in evidenza in mezzo alla sua frase */
+  before: string
+  after: string
 }
 
 export interface LexiconFinding {
@@ -40,6 +43,8 @@ export interface LexiconFinding {
   /** Quante volte compare la forma consigliata */
   termCount: number
   uses: WordUse[]
+  /** Qualche punto in cui compare la forma consigliata, da confrontare con l'altra */
+  termUses: WordUse[]
 }
 
 /** Le colonne che non sono testo da leggere: quantità, template, colori, file */
@@ -48,14 +53,18 @@ const FILE_VALUE = /\.(png|jpe?g|webp|svg|gif|avif|pdf|ttf|otf|woff2?)\s*$/i
 
 /** Il testo senza il codice: variabili {…}, blocchi ``` , commenti, attributi e segni del markup */
 export function plainText(text: string): string {
-  return text
-    .replace(/```[\s\S]*?(```|$)/g, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\]\([^)]*\)/g, ' ')
-    .replace(/\]\{[^}]*\}/g, ' ')
-    .replace(/\{[^{}\n]*\}/g, ' ')
-    .replace(/[*_#>`[\]|]/g, ' ')
+  return (
+    text
+      .replace(/```[\s\S]*?(```|$)/g, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/\]\([^)]*\)/g, ' ')
+      .replace(/\]\{[^}]*\}/g, ' ')
+      .replace(/\{[^{}\n]*\}/g, ' ')
+      // una cella di tabella comincia un testo: la maiuscola lì non dice niente
+      .replace(/\|/g, '\n')
+      .replace(/[*_#>`[\]]/g, ' ')
+  )
 }
 
 /** I testi del progetto in cui cercare: le celle di testo dei componenti e i documenti */
@@ -106,14 +115,33 @@ function tokens(text: string): Token[] {
   return out
 }
 
-const snippetAt = (text: string, at: number, len: number): string => {
-  const from = Math.max(0, at - 28)
-  const to = Math.min(text.length, at + len + 28)
-  return (
-    (from > 0 ? '…' : '') +
-    text.slice(from, to).replace(/\s+/g, ' ').trim() +
-    (to < text.length ? '…' : '')
+/** Quanti caratteri attorno alla parola si mostrano */
+const AROUND = 48
+
+/** Un punto in cui una parola compare, con la frase attorno tagliata sugli spazi */
+function wordUse(place: TextPlace, text: string, at: number, word: string): WordUse {
+  let from = Math.max(0, at - AROUND)
+  let to = Math.min(text.length, at + word.length + AROUND)
+  // non oltre la riga: un'altra cella o un altro paragrafo non c'entrano
+  const nl = text.lastIndexOf('\n', at - 1)
+  if (nl >= from) from = nl + 1
+  const next = text.indexOf('\n', at + word.length)
+  if (next >= 0 && next < to) to = next
+  while (from > 0 && from < at && /\S/.test(text[from - 1]) && /\S/.test(text[from])) from++
+  while (
+    to < text.length &&
+    to > at + word.length &&
+    /\S/.test(text[to]) &&
+    /\S/.test(text[to - 1])
   )
+    to--
+  const tidy = (x: string): string => x.replace(/\s+/g, ' ')
+  const before =
+    (from > 0 && text[from - 1] !== '\n' ? '…' : '') + tidy(text.slice(from, at)).trimStart()
+  const after =
+    tidy(text.slice(at + word.length, to)).trimEnd() +
+    (to < text.length && text[to] !== '\n' ? '…' : '')
+  return { place, word, snippet: before + word + after, before, after }
 }
 
 const fold = (w: string): string => w.toLocaleLowerCase()
@@ -142,7 +170,35 @@ function sameStem(a: string, b: string): boolean {
   return i >= Math.min(a.length, b.length) - 2
 }
 
-const MAX_USES = 12
+const MAX_USES = 200
+/** Quanti punti della forma consigliata si tengono per il confronto */
+const SAMPLE = 3
+
+/**
+ * I criteri del terzo controllo, detti anche nella finestra: una parola di almeno NEAR_MIN lettere
+ * che compare al massimo NEAR_RARE volte, a una lettera di distanza da un'altra che compare almeno
+ * NEAR_COMMON volte e almeno NEAR_RATIO volte più spesso.
+ */
+export const NEAR_MIN = 5
+export const NEAR_RARE = 2
+export const NEAR_COMMON = 3
+export const NEAR_RATIO = 3
+
+/** Parole di servizio che si somigliano e sono tutte corrette, nelle cinque lingue dell'app */
+const FUNCTION_WORDS = new Set(
+  (
+    'della dalla dello dallo delle dalle degli dagli nella nello nelle negli sulla sullo sulle sugli alla allo alle agli ' +
+    'colla collo quella quello quelle quelli questa questo queste questi bella bello belle belli ' +
+    'altra altro altre altri tutta tutto tutte tutti nostra nostro nostre nostri vostra vostro vostre vostri ' +
+    'ogni dove dopo come cosa così quando quanto quanta quanti quante anche ancora sopra sotto senza entro dentro ' +
+    'their there these those where which while whose other others every after under until about above below ' +
+    'cette cet ces leur leurs notre votre nos vos dans sans sous vers chez entre avant après aussi autre autres ' +
+    'toute toutes tous dieser diese dieses diesem diesen einer eine eines einem einen keine keiner jeder jede jedes ' +
+    'seine seiner ihren ihrem unter über nach oder aber wenn dann ' +
+    'esta este estas estos esa ese esas esos aquel aquella nuestra nuestro vuestra vuestro ' +
+    'otra otro otras otros toda todo todas todos sobre entre desde hasta donde cuando como'
+  ).split(' ')
+)
 
 /** Che cosa non torna nel lessico dei testi */
 export function lexiconFindings(
@@ -160,6 +216,17 @@ export function lexiconFindings(
     if (!term) continue
     const termRe = new RegExp(`(?<![\\p{L}])${escape(term)}(?![\\p{L}])`, 'giu')
     const termCount = plain.reduce((n, x) => n + (x.text.match(termRe)?.length ?? 0), 0)
+    const sample = (re: RegExp): WordUse[] => {
+      const found: WordUse[] = []
+      for (const x of plain) {
+        re.lastIndex = 0
+        for (let m = re.exec(x.text); m && found.length < SAMPLE; m = re.exec(x.text))
+          found.push(wordUse(x.place, x.text, m.index, m[0]))
+        if (found.length >= SAMPLE) break
+      }
+      re.lastIndex = 0
+      return found
+    }
     for (const raw of entry.avoid) {
       const avoid = raw.trim()
       if (!avoid || fold(avoid) === fold(term)) continue
@@ -167,12 +234,9 @@ export function lexiconFindings(
       const uses: WordUse[] = []
       for (const x of plain)
         for (let m = re.exec(x.text); m; m = re.exec(x.text))
-          uses.push({
-            place: x.place,
-            word: m[0],
-            snippet: snippetAt(x.text, m.index, m[0].length)
-          })
-      if (uses.length) out.push({ kind: 'avoid', term, other: avoid, termCount, uses })
+          uses.push(wordUse(x.place, x.text, m.index, m[0]))
+      if (uses.length)
+        out.push({ kind: 'avoid', term, other: avoid, termCount, uses, termUses: sample(termRe) })
     }
   }
   // la parola del lessico scritta con un'altra maiuscola, in mezzo a una frase
@@ -180,23 +244,22 @@ export function lexiconFindings(
     const term = entry.term.trim()
     if (!term || entry.anyCase || /\s/.test(term)) continue
     const byForm = new Map<string, WordUse[]>()
+    const termUses: WordUse[] = []
     let termCount = 0
     for (const x of all)
       for (const tk of x.tokens) {
         if (fold(tk.word) !== fold(term)) continue
-        if (tk.word === term) termCount++
-        else if (!tk.first && tk.word !== tk.word.toLocaleUpperCase()) {
+        if (tk.word === term) {
+          termCount++
+          if (termUses.length < SAMPLE) termUses.push(wordUse(x.place, x.text, tk.at, tk.word))
+        } else if (!tk.first && tk.word !== tk.word.toLocaleUpperCase()) {
           const list = byForm.get(tk.word) ?? []
           byForm.set(tk.word, list)
-          list.push({
-            place: x.place,
-            word: tk.word,
-            snippet: snippetAt(x.text, tk.at, tk.word.length)
-          })
+          list.push(wordUse(x.place, x.text, tk.at, tk.word))
         }
       }
     for (const [other, uses] of byForm)
-      out.push({ kind: 'avoid', term, other, termCount, uses: uses.slice(0, MAX_USES) })
+      out.push({ kind: 'avoid', term, other, termCount, uses: uses.slice(0, MAX_USES), termUses })
   }
   const settled = new Set(lexicon.flatMap((e) => [fold(e.term), ...e.avoid.map(fold)]))
 
@@ -215,11 +278,7 @@ export function lexiconFindings(
       forms.set(key, byForm)
       const list = byForm.get(form) ?? []
       byForm.set(form, list)
-      list.push({
-        place: x.place,
-        word: tk.word,
-        snippet: snippetAt(x.text, tk.at, tk.word.length)
-      })
+      list.push(wordUse(x.place, x.text, tk.at, tk.word))
     }
   for (const [key, byForm] of forms) {
     const upper = byForm.get('upper') ?? []
@@ -231,30 +290,41 @@ export function lexiconFindings(
       term: most[0].word,
       other: few[0].word,
       termCount: most.length,
-      uses: few.slice(0, MAX_USES)
+      uses: few.slice(0, MAX_USES),
+      termUses: most.slice(0, SAMPLE)
     })
   }
 
   // 3. due parole quasi uguali, una usata spesso e una quasi mai
-  const words = [...counts.entries()].filter(([w]) => w.length >= 5)
-  const common = words.filter(([, n]) => n >= 3)
-  const rare = words.filter(([, n]) => n <= 2)
+  // le parole di servizio (della e dalla, their e there) si somigliano e sono tutte giuste: fuori
+  const words = [...counts.entries()].filter(
+    ([w]) => w.length >= NEAR_MIN && !FUNCTION_WORDS.has(w)
+  )
+  const common = words.filter(([, n]) => n >= NEAR_COMMON)
+  const rare = words.filter(([, n]) => n <= NEAR_RARE)
   for (const [r, rn] of rare) {
     if (settled.has(r)) continue
     const like = common.find(
-      ([c, cn]) => cn >= rn * 3 && oneTypoApart(r, c) && !sameStem(r, c) && !settled.has(c)
+      ([c, cn]) => cn >= rn * NEAR_RATIO && oneTypoApart(r, c) && !sameStem(r, c) && !settled.has(c)
     )
     if (!like) continue
     const uses: WordUse[] = []
+    const termUses: WordUse[] = []
     for (const x of all)
-      for (const tk of x.tokens)
-        if (fold(tk.word) === r && uses.length < MAX_USES)
-          uses.push({
-            place: x.place,
-            word: tk.word,
-            snippet: snippetAt(x.text, tk.at, tk.word.length)
-          })
-    out.push({ kind: 'near', term: like[0], other: uses[0]?.word ?? r, termCount: like[1], uses })
+      for (const tk of x.tokens) {
+        const key = fold(tk.word)
+        if (key === r && uses.length < MAX_USES) uses.push(wordUse(x.place, x.text, tk.at, tk.word))
+        else if (key === like[0] && termUses.length < SAMPLE)
+          termUses.push(wordUse(x.place, x.text, tk.at, tk.word))
+      }
+    out.push({
+      kind: 'near',
+      term: termUses[0]?.word ?? like[0],
+      other: uses[0]?.word ?? r,
+      termCount: like[1],
+      uses,
+      termUses
+    })
   }
   return out
 }

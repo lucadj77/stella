@@ -8108,7 +8108,7 @@ export const fr: Record<MessageKey, string> = {
     'Les mots du jeu écrits de façons différentes entre les composants et les règles',
   'lexicon.title': 'Vocabulaire du jeu',
   'lexicon.intro':
-    'Stella lit les textes des composants et des documents et liste ce qui n’est pas écrit partout de la même façon. Pour chaque ligne, choisissez le mot à utiliser : le choix entre dans le vocabulaire du projet et la vérification s’en souvient.',
+    "Stella ne sait pas ce qui est juste : elle n'a pas de dictionnaire. Elle lit les textes des composants et des documents et les compare entre eux, en cherchant le même mot écrit de deux façons. Chaque groupe ci-dessous dit quelle règle l'a trouvé et montre les phrases, pour que vous jugiez. Pour chaque ligne, choisissez la forme à utiliser, ou dites que les deux vont bien : le choix entre dans le lexique du projet et Stella ne le demande plus.",
   'lexicon.none': 'Rien à signaler : les mots sont écrits partout de la même façon.',
   'lexicon.kind.avoid': 'Mots que le projet n’utilise pas',
   'lexicon.kind.case': 'Avec et sans majuscule',
@@ -8119,7 +8119,7 @@ export const fr: Record<MessageKey, string> = {
   'lexicon.fine': 'Les deux conviennent',
   'lexicon.document': 'Document',
   'lexicon.row': '{set} · {card}',
-  'lexicon.go': 'Ouvrir ce composant',
+  'lexicon.go': 'ouvrir',
   'lexicon.words': 'Le vocabulaire du projet',
   'lexicon.wordsHint':
     'Le mot à utiliser, puis les mots à ne pas utiliser à sa place, séparés par des virgules. Un mot seul est un mot sur lequel Stella ne demande plus rien.',
@@ -8130,7 +8130,6 @@ export const fr: Record<MessageKey, string> = {
   'lexicon.copy': 'Copier comme texte',
   'lexicon.copied': 'Copié',
   'lexicon.count': '{n} {n:chose|choses} à regarder',
-  'lexicon.more': 'et {n} de plus',
   'tuck.menu': 'Boîte pour le paquet…',
   'tuck.menuHint': 'Un étui à la mesure des cartes d’un set, à imprimer, découper, plier et coller',
   'tuck.title': 'Boîte pour le paquet',
@@ -8234,5 +8233,14 @@ export const fr: Record<MessageKey, string> = {
   'pieces.name': 'Nom de la pièce',
   'pieces.sendButton': 'Envoyer {n} {n:calque|calques}',
   'pieces.replace': 'Remplacer la pièce',
-  'pieces.sent': '«{name}» est dans la bibliothèque de {folder}'
+  'pieces.sent': '«{name}» est dans la bibliothèque de {folder}',
+  'lexicon.why.avoid':
+    "Règle : un mot que le lexique du projet, ci-dessous, dit de ne pas utiliser, ou un mot du lexique écrit avec une autre majuscule au milieu d'une phrase.",
+  'lexicon.why.case':
+    "Règle : le même mot apparaît avec et sans majuscule au milieu d'une phrase. Le premier mot d'une phrase, d'une ligne, d'un élément de liste ou d'une cellule de tableau ne compte pas, ni les mots tout en majuscules. Souvent c'est un terme de jeu qui devrait toujours avoir sa majuscule.",
+  'lexicon.why.near':
+    "Règle : un mot d'au moins {min} lettres qui apparaît au plus {rare} fois et diffère d'une lettre (changée, manquante, en trop, ou deux inversées) d'un mot qui apparaît au moins {common} fois. C'est une hypothèse : deux vrais mots peuvent se ressembler (porte et poste). Articles, prépositions et autres mots outils sont écartés. Si ce sont deux vrais mots, appuyez sur Les deux vont bien.",
+  'lexicon.where': 'Où «{word}» est écrit ({n})',
+  'lexicon.compare': 'Pour comparer, «{word}» ({n} en tout)',
+  'lexicon.showAll': 'Afficher les {n}'
 }

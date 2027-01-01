@@ -8107,7 +8107,7 @@ export const de: Record<MessageKey, string> = {
     'Spielbegriffe, die in Komponenten und Regeln unterschiedlich geschrieben sind',
   'lexicon.title': 'Wortwahl des Spiels',
   'lexicon.intro':
-    'Stella liest die Texte der Komponenten und der Dokumente und listet auf, was nicht überall gleich geschrieben ist. Wähle für jede Zeile das Wort, das gelten soll: Die Wahl kommt in die Wortliste des Projekts, und die Prüfung merkt sie sich.',
+    'Stella weiß nicht, was richtig ist: Es hat kein Wörterbuch. Es liest die Texte der Komponenten und Dokumente und vergleicht sie miteinander, auf der Suche nach demselben Wort in zwei Schreibweisen. Jede Gruppe unten nennt die Regel, die es gefunden hat, und zeigt die Sätze, damit du urteilen kannst. Wähle für jede Zeile die Form, oder sag, dass beide passen: Die Wahl kommt in das Lexikon des Projekts und Stella fragt nicht mehr.',
   'lexicon.none': 'Nichts zu melden: Die Wörter sind überall gleich geschrieben.',
   'lexicon.kind.avoid': 'Wörter, die das Projekt nicht verwendet',
   'lexicon.kind.case': 'Groß und klein geschrieben',
@@ -8118,7 +8118,7 @@ export const de: Record<MessageKey, string> = {
   'lexicon.fine': 'Beides ist in Ordnung',
   'lexicon.document': 'Dokument',
   'lexicon.row': '{set} · {card}',
-  'lexicon.go': 'Diese Komponente öffnen',
+  'lexicon.go': 'öffnen',
   'lexicon.words': 'Die Wortliste des Projekts',
   'lexicon.wordsHint':
     'Das Wort, das gelten soll, und danach die Wörter, die nicht an seiner Stelle stehen sollen, durch Kommas getrennt. Ein Wort allein ist ein Wort, nach dem Stella nicht mehr fragt.',
@@ -8129,7 +8129,6 @@ export const de: Record<MessageKey, string> = {
   'lexicon.copy': 'Als Text kopieren',
   'lexicon.copied': 'Kopiert',
   'lexicon.count': '{n} {n:Stelle|Stellen} zum Ansehen',
-  'lexicon.more': 'und {n} weitere',
   'tuck.menu': 'Schachtel für den Stapel…',
   'tuck.menuHint':
     'Eine Faltschachtel nach Maß der Karten eines Sets: drucken, schneiden, falten, kleben',
@@ -8232,5 +8231,14 @@ export const de: Record<MessageKey, string> = {
   'pieces.name': 'Name des Teils',
   'pieces.sendButton': '{n} {n:Ebene|Ebenen} senden',
   'pieces.replace': 'Teil ersetzen',
-  'pieces.sent': '«{name}» ist in der Bibliothek von {folder}'
+  'pieces.sent': '«{name}» ist in der Bibliothek von {folder}',
+  'lexicon.why.avoid':
+    'Regel: ein Wort, das laut Lexikon des Projekts (unten) nicht verwendet werden soll, oder ein Wort des Lexikons mit anderer Großschreibung mitten im Satz.',
+  'lexicon.why.case':
+    'Regel: Dasselbe Wort steht mitten im Satz mal groß, mal klein. Das erste Wort eines Satzes, einer Zeile, eines Listenpunkts oder einer Tabellenzelle zählt nicht, ebenso wenig Wörter ganz in Großbuchstaben. Oft ist es ein Spielbegriff, der immer großgeschrieben sein sollte.',
+  'lexicon.why.near':
+    'Regel: ein Wort mit mindestens {min} Buchstaben, das höchstens {rare}-mal vorkommt und sich um einen Buchstaben (geändert, fehlend, zu viel oder zwei vertauscht) von einem Wort unterscheidet, das mindestens {common}-mal vorkommt. Es ist eine Vermutung: Zwei echte Wörter können sich ähneln (Karte und Kante). Artikel, Präpositionen und andere Funktionswörter bleiben außen vor. Sind beides echte Wörter, drücke Beide passen.',
+  'lexicon.where': 'Wo «{word}» steht ({n})',
+  'lexicon.compare': 'Zum Vergleich, «{word}» (insgesamt {n})',
+  'lexicon.showAll': 'Alle {n} zeigen'
 }

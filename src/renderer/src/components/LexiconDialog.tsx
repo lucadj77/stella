@@ -7,16 +7,20 @@ import {
   lexiconFindings,
   projectTexts,
   type LexiconEntry,
+  NEAR_COMMON,
+  NEAR_MIN,
+  NEAR_RARE,
   type LexiconFinding,
-  type TextPlace
+  type TextPlace,
+  type WordUse
 } from '../../../shared/model/lexicon'
 import { rowNames } from '../../../shared/model/openPoints'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 
 const KINDS = ['avoid', 'case', 'near'] as const
-/** Quanti punti si mostrano per riga prima di «e N in più» */
-const SHOWN = 4
+/** Quanti punti si mostrano per riga prima di «Mostra tutti» */
+const SHOWN = 5
 
 export default function LexiconDialog({
   project,
@@ -35,6 +39,8 @@ export default function LexiconDialog({
   const { sets, templates, documents } = project
   const lexicon = useMemo(() => project.file.lexicon ?? [], [project.file.lexicon])
   const [copied, setCopied] = useState(false)
+  // le segnalazioni di cui si vedono tutti i punti, non solo i primi
+  const [open, setOpen] = useState<Set<string>>(new Set())
   // le righe del lessico mentre si scrivono: le parole da non usare come testo con le virgole
   const [draft, setDraft] = useState<{ term: string; avoid: string }[] | null>(null)
 
@@ -50,6 +56,22 @@ export default function LexiconDialog({
     p.kind === 'document'
       ? `${t('lexicon.document')} · ${p.name}`
       : t('lexicon.row', { set: p.set, card: names.get(p.set)?.[p.row - 1] ?? String(p.row) })
+
+  const rowKey = (f: LexiconFinding): string => `${f.kind}|${f.term}|${f.other}`
+  /** Un punto in cui la parola compare: dove, e la frase con la parola in evidenza */
+  const useLine = (u: WordUse, i: number): React.JSX.Element => (
+    <div key={i} className="lexicon-use">
+      <span className="lexicon-place">{placeText(u.place)}</span>
+      <span className="lexicon-text">
+        {u.before}
+        <mark>{u.word}</mark>
+        {u.after}
+      </span>
+      <button className="link-button lexicon-open" onClick={() => onGo(u.place)}>
+        {t('lexicon.go')}
+      </button>
+    </div>
+  )
 
   const save = (next: LexiconEntry[]): void => {
     setCopied(false)
@@ -132,12 +154,15 @@ export default function LexiconDialog({
             return (
               <section key={kind} data-lexicon-kind={kind}>
                 <h3>{t(`lexicon.kind.${kind}`)}</h3>
+                <p className="muted small lexicon-why">
+                  {t(`lexicon.why.${kind}`, {
+                    min: NEAR_MIN,
+                    rare: NEAR_RARE,
+                    common: NEAR_COMMON
+                  })}
+                </p>
                 {of.map((f) => (
-                  <div
-                    key={`${f.term}|${f.other}`}
-                    className="lexicon-row"
-                    data-lexicon-row={f.other}
-                  >
+                  <div key={rowKey(f)} className="lexicon-row" data-lexicon-row={f.other}>
                     <div className="lexicon-line">
                       <span>
                         {t('lexicon.line', {
@@ -163,23 +188,29 @@ export default function LexiconDialog({
                         )}
                       </span>
                     </div>
-                    <ul>
-                      {f.uses.slice(0, SHOWN).map((u, i) => (
-                        <li key={i}>
-                          <button
-                            className="link-button"
-                            title={t('lexicon.go')}
-                            onClick={() => onGo(u.place)}
-                          >
-                            {placeText(u.place)}
-                          </button>
-                          <span className="muted"> {u.snippet}</span>
-                        </li>
-                      ))}
-                      {f.uses.length > SHOWN && (
-                        <li className="muted">{t('lexicon.more', { n: f.uses.length - SHOWN })}</li>
+                    <div className="lexicon-uses" data-lexicon="uses">
+                      <div className="lexicon-uses-title">
+                        {t('lexicon.where', { word: f.other, n: f.uses.length })}
+                      </div>
+                      {(open.has(rowKey(f)) ? f.uses : f.uses.slice(0, SHOWN)).map(useLine)}
+                      {f.uses.length > SHOWN && !open.has(rowKey(f)) && (
+                        <button
+                          className="link-button"
+                          data-lexicon="all"
+                          onClick={() => setOpen(new Set(open).add(rowKey(f)))}
+                        >
+                          {t('lexicon.showAll', { n: f.uses.length })}
+                        </button>
                       )}
-                    </ul>
+                      {f.termUses.length > 0 && (
+                        <>
+                          <div className="lexicon-uses-title">
+                            {t('lexicon.compare', { word: f.term, n: f.termCount })}
+                          </div>
+                          {f.termUses.map(useLine)}
+                        </>
+                      )}
+                    </div>
                   </div>
                 ))}
               </section>

@@ -93,6 +93,36 @@ describe('lexiconFindings', () => {
     expect(near[0].term).toBe('mercante')
     expect(near[0].other).toBe('mercnate')
   })
+  it('leaves alone function words that look alike', () => {
+    const out = lexiconFindings([
+      card(1, 'Il costo della carta. Il bordo della plancia. Il retro della tessera.'),
+      card(2, 'Pesca dalla riserva.')
+    ])
+    expect(out.filter((x) => x.kind === 'near')).toHaveLength(0)
+  })
+  it('does not read a capital at the start of a sentence, a line or a table cell', () => {
+    const out = lexiconFindings([
+      card(1, 'Prendi una gemma. Gemma rossa vale due.'),
+      card(2, 'Scarta una gemma.\nGemma blu: pesca.'),
+      card(3, '| Gemma | valore |\n| --- | --- |\n| una gemma | 2 |')
+    ])
+    expect(out.filter((x) => x.kind === 'case')).toHaveLength(0)
+  })
+  it('gives the words around each use and a few uses of the other form', () => {
+    const out = lexiconFindings([
+      card(1, 'Prendi una gemma dalla riserva.'),
+      card(2, 'Scarta una gemma e poi una Gemma rossa.'),
+      card(3, 'Ogni gemma vale un punto.')
+    ])
+    const f = out.find((x) => x.kind === 'case')!
+    expect(f.other).toBe('Gemma')
+    expect(f.uses[0]).toMatchObject({
+      before: 'Scarta una gemma e poi una ',
+      word: 'Gemma',
+      after: ' rossa.'
+    })
+    expect(f.termUses.map((u) => u.word)).toEqual(['gemma', 'gemma', 'gemma'])
+  })
   it('keeps asking for the capital the lexicon chose', () => {
     const out = lexiconFindings(
       [card(1, 'Hai 2 Mana e poi 1 mana.'), card(2, 'Spendi Mana.')],

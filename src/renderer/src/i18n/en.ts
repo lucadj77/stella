@@ -7907,7 +7907,7 @@ export const en = {
   'lexicon.menuHint': 'Game words written in different ways across the components and the rules',
   'lexicon.title': 'Wording of the game',
   'lexicon.intro':
-    'Stella reads the texts of the components and the documents and lists what is not written the same way everywhere. For each line, choose which word to use: the choice goes into the wording of the project and the check remembers it.',
+    'Stella does not know what is right: it has no dictionary. It reads the texts of the components and of the documents and compares them with each other, looking for the same word written in two ways. Each group below says which rule found it, and shows the sentences, so you can judge. For each line choose which form to use, or say that both are fine: the choice goes into the lexicon of the project and Stella stops asking.',
   'lexicon.none': 'Nothing to report: the words are written the same way everywhere.',
   'lexicon.kind.avoid': 'Words the project does not use',
   'lexicon.kind.case': 'With and without a capital letter',
@@ -7918,7 +7918,7 @@ export const en = {
   'lexicon.fine': 'Both are fine',
   'lexicon.document': 'Document',
   'lexicon.row': '{set} · {card}',
-  'lexicon.go': 'Open this component',
+  'lexicon.go': 'open',
   'lexicon.words': 'The wording of the project',
   'lexicon.wordsHint':
     'The word to use, and after it the words not to use in its place, separated by commas. A word alone is a word Stella no longer asks about.',
@@ -7929,7 +7929,6 @@ export const en = {
   'lexicon.copy': 'Copy as text',
   'lexicon.copied': 'Copied',
   'lexicon.count': '{n} {n:thing|things} to look at',
-  'lexicon.more': 'and {n} more',
   'tuck.menu': 'Deck box…',
   'tuck.menuHint': 'A tuck box sized on the cards of a set, to print, cut, fold and glue',
   'tuck.title': 'Deck box',
@@ -8030,7 +8029,16 @@ export const en = {
   'pieces.name': 'Name of the piece',
   'pieces.sendButton': 'Send {n} {n:layer|layers}',
   'pieces.replace': 'Replace the piece',
-  'pieces.sent': '«{name}» is in the library of {folder}'
+  'pieces.sent': '«{name}» is in the library of {folder}',
+  'lexicon.why.avoid':
+    'Rule: a word that the lexicon of the project, below, says not to use, or a word of the lexicon written with another capital in the middle of a sentence.',
+  'lexicon.why.case':
+    'Rule: the same word appears both with and without a capital in the middle of a sentence. The first word of a sentence, of a line, of a list item or of a table cell is not counted, and neither are words all in capitals. Often it is a game term that should always have its capital.',
+  'lexicon.why.near':
+    'Rule: a word of at least {min} letters that appears at most {rare} times, and differs by one letter (changed, missing, extra, or two swapped) from a word that appears at least {common} times. It is a guess: two real words can look alike (port and post). Articles, prepositions and other service words are left out. If both are real words, press Both are fine.',
+  'lexicon.where': 'Where «{word}» is written ({n})',
+  'lexicon.compare': 'For comparison, «{word}» ({n} in all)',
+  'lexicon.showAll': 'Show all {n}'
 }
 
 export type MessageKey = keyof typeof en

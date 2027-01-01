@@ -19673,7 +19673,7 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 
 /* Controllo del lessico */
 .lexicon-dialog {
-  width: min(760px, 90vw);
+  width: min(1000px, 92vw);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -19688,7 +19688,7 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   gap: 12px;
 }
 .lexicon-list {
-  max-height: 46vh;
+  max-height: 52vh;
   overflow: auto;
 }
 .lexicon-list h3 {
@@ -19714,10 +19714,54 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   gap: 6px;
   flex-wrap: wrap;
 }
-.lexicon-row ul {
-  margin: 6px 0 0;
-  padding-left: 18px;
+.lexicon-why {
+  margin: 0 0 8px;
+}
+.lexicon-uses {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 6px 0 2px;
+  align-items: stretch;
+}
+.lexicon-uses > .link-button {
+  align-self: flex-start;
+}
+.lexicon-uses-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.lexicon-use {
+  display: grid;
+  grid-template-columns: 190px 1fr auto;
+  gap: 10px;
+  align-items: baseline;
   font-size: 13px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--panel-2, rgba(127, 127, 127, 0.08));
+}
+.lexicon-place {
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lexicon-text {
+  overflow-wrap: anywhere;
+}
+.lexicon-text mark {
+  background: #ffd75e;
+  color: #1a1a1a;
+  font-weight: 700;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+.lexicon-open {
+  font-size: 12px;
 }
 .lexicon-words summary {
   cursor: pointer;
