@@ -38,7 +38,7 @@ await run(async ({ win, project }) => {
   )
   await shot('contents-add-grid')
   for (const kind of ['cube', 'meeple', 'pencil', 'marker', 'screen', 'other']) await add(kind)
-  const items = dialog.locator('.contents-line:has([data-contents=item-remove])')
+  const items = dialog.locator('.contents-entry:has([data-contents=item-remove])')
   check((await items.count()) === 6, 'one line for each material')
   await items.nth(0).locator('[data-contents=item-count]').fill('20')
   await items.nth(0).locator('[data-contents=item-color]').fill('#d64541')
@@ -95,10 +95,61 @@ await run(async ({ win, project }) => {
     'the materials are in the file'
   )
 
+  step('faces, figures in colours and zoom')
+  await win.getByRole('button', { name: 'Edit…' }).click()
+  await dialog.waitFor()
+  const entry = (set) => dialog.locator(`.contents-entry[data-entry="${set}"]`)
+  await entry('Specimens').locator('[data-contents=faces]').selectOption('overlap')
+  await entry('Specimens').locator('[data-contents=top]').selectOption('back')
+  check(
+    (await entry('Board').locator('[data-contents=faces]').count()) === 0,
+    'a component without a back offers no faces'
+  )
+  await entry('Board').locator('[data-contents=zoom]').fill('50')
+  await add('pawn')
+  const pawn = items.last()
+  await pawn.locator('[data-contents=item-count]').fill('4')
+  await pawn.locator('[data-contents=item-figures]').fill('4')
+  await pawn.locator('.contents-label').click()
+  check((await pawn.locator('[data-contents=item-color]').count()) === 4, 'one colour per figure')
+  const colors = await pawn
+    .locator('[data-contents=item-color]')
+    .evaluateAll((l) => l.map((x) => x.value))
+  check(new Set(colors).size === 4, 'four different colours')
+  await shot('contents-dialog-faces')
+  const boardBefore = (await tiles.nth(2).locator('svg').first().boundingBox()).width
+  await dialog.locator('[data-contents=save]').click()
+  check(
+    await until(
+      async () => (await tiles.first().locator('.doc-contents-overlap svg').count()) >= 2
+    ),
+    'front and back overlap'
+  )
+  check(
+    await until(async () => (await tiles.last().locator('svg').count()) === 4),
+    'four pawns drawn'
+  )
+  const boardAfter = (await tiles.nth(2).locator('svg').first().boundingBox()).width
+  check(boardAfter < boardBefore * 0.75, 'the board is smaller')
+  await tiles.first().scrollIntoViewIfNeeded()
+  await shot('contents-page-faces')
+  await win.keyboard.press(`${MOD}+S`)
+  check(
+    await until(() => {
+      const now = readFileSync(file, 'utf8')
+      return (
+        now.includes('faces: Specimens = both overlap back') &&
+        now.includes('zoom: Board = 50%') &&
+        /item: 4 pawn #\w+,#\w+,#\w+,#\w+ = \{pawn\|pawns\}/.test(now)
+      )
+    }),
+    'faces, zoom and colours are in the file'
+  )
+
   step('edit again: the materials come back as written')
   await win.getByRole('button', { name: 'Edit…' }).click()
   await dialog.waitFor()
-  check((await items.count()) === 5, 'the materials are in the dialog again')
+  check((await items.count()) === 6, 'the materials are in the dialog again')
   check(
     (await items.nth(0).locator('[data-contents=item-count]').inputValue()) === '20',
     'with their count'

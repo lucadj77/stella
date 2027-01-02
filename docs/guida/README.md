@@ -1395,6 +1395,8 @@ item: 1 other image=clessidra = clessidra
 
 I materiali vengono dopo i set, se non li sposti; nell'ordine si chiamano con il loro numero, `order: #2` per il secondo. Con le figure rispettano anche loro le misure vere: un cubetto è più piccolo di un segnalino, un paravento più grande di una carta.
 
+**Facce, figure e zoom.** Con **Con figure**, sotto ogni riga della finestra ci sono altre scelte. Per un set che ha un retro, **Facce** mostra il fronte, il retro, o entrambi affiancati o un po' sovrapposti; con entrambi scegli quale faccia sta **Davanti** (se sovrapposte) o viene **Per prima** (se affiancate). Per un materiale, **Figure** dice quante figure disegnare, ognuna con il suo colore: 4 pedine rossa, gialla, verde e blu. **Zoom (%)** rende una voce più grande o più piccola delle proporzioni vere senza toccare le altre: 50 dimezza un tabellone che occupa troppo, 200 raddoppia i segnalini piccoli. Nel codice sono le righe `faces: Set = both overlap back` (oppure `back`, `both side front`…), `zoom: Set = 50%` e, nelle righe dei materiali, i colori separati da virgole e `zoom=150%`: `item: 4 pawn #d64541,#f2c230,#2e9e5b,#2f6fde = {pedina|pedine}`.
+
 ### 12.3 Tabelle e riquadri
 
 **Tabella** apre una griglia da compilare: la prima riga è l'intestazione, ogni colonna ha il suo allineamento, **+ Riga** e **+ Colonna** la allargano e × toglie una riga o una colonna. Si possono incollare celle copiate da Excel o da un altro foglio di calcolo. Con il cursore dentro una tabella già scritta, lo stesso tasto la apre per modificarla. Nel testo la tabella diventa Markdown con le colonne allineate.

@@ -152,17 +152,20 @@ export default function ItemArt({
   item,
   width,
   unit,
-  image
+  image,
+  color: chosen
 }: {
   item: ContentsItem
   width: number
   unit: number
   image?: string | null
+  /** Il colore di questa figura; se no il primo del materiale */
+  color?: string
 }): React.JSX.Element {
   const [bw, bh] = ITEM_SIZE[item.kind]
   const w = width
   const h = (width * bh) / bw
-  const color = item.color || ITEM_COLOR[item.kind]
+  const color = chosen || item.colors[0] || ITEM_COLOR[item.kind]
   const die = /^d(\d+)$/.exec(item.kind)
   let art: React.JSX.Element
   if (item.kind === 'pencil') art = <Pencil w={w} h={h} color={color} />

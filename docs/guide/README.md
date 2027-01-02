@@ -1395,6 +1395,8 @@ item: 1 other image=hourglass = hourglass
 
 Materials come after the sets unless you move them; in the order they are named by their number, `order: #2` for the second one. With pictures they keep their real sizes too: a cube is smaller than a token, a screen bigger than a card.
 
+**Faces, pictures and zoom.** With **With pictures**, each line of the window has more choices below it. For a set with a back, **Faces** shows the front, the back, or both side by side or slightly overlapping; with both you choose which face is **In front** (overlapping) or comes **First** (side by side). For a material, **Pictures** says how many pictures to draw, each with its own colour: 4 pawns red, yellow, green and blue. **Zoom (%)** makes one line bigger or smaller than the real proportions without changing the others: 50 halves a board that takes too much room, 200 doubles small tokens. In the code these are the lines `faces: Set = both overlap back` (or `back`, `both side front`…), `zoom: Set = 50%` and, in material lines, colours separated by commas and `zoom=150%`: `item: 4 pawn #d64541,#f2c230,#2e9e5b,#2f6fde = {pawn|pawns}`.
+
 ### 12.3 Tables and boxes
 
 **Table** opens a grid to fill in: the first row is the heading, each column has its own alignment, **+ Row** and **+ Column** make it bigger and × removes a row or a column. You can paste cells copied from Excel or another spreadsheet. With the cursor inside a table already written, the same button opens it for editing. In the text the table becomes Markdown with aligned columns.

@@ -8,6 +8,7 @@ import {
   PICTURES_AUTO,
   PICTURE_HEIGHT,
   PICTURE_SIZE,
+  FACES_DEFAULT,
   ITEM_COLOR,
   ITEM_KINDS,
   ITEM_SIZE,
@@ -16,11 +17,13 @@ import {
   parseContents,
   type ContentsItem,
   type ContentsOptions,
+  type FacesSpec,
   type ItemKind
 } from '../../../shared/model/boxContents'
 import { resolveAsset } from '../../../shared/model/assets'
 import { AssetsContext, assetUrl } from '../render/assets'
 import ItemArt from '../render/ItemArt'
+import { PIECE_COLORS } from '../../../shared/table'
 import type { Template } from '../../../shared/model/template'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
@@ -36,7 +39,18 @@ interface Line {
   shown: boolean
   label: string
   picture: number
+  /** Le facce da mostrare (solo set) */
+  faces: FacesSpec
+  /** Il template del set ha un retro */
+  hasBack: boolean
+  /** Lo zoom della figura, in percentuale */
+  zoom: number
 }
+
+/** Le scelte delle facce nella finestra, nell'ordine del menu */
+const FACE_CHOICES = ['front', 'back', 'side', 'overlap'] as const
+const faceChoice = (f: FacesSpec): (typeof FACE_CHOICES)[number] =>
+  f.show === 'both' ? (f.overlap ? 'overlap' : 'side') : f.show
 
 /** Le figure dei materiali nella finestra: alte 30 px, o larghe 30 px se sono più larghe che alte */
 const itemThumb = (kind: ItemKind): number => {
@@ -70,6 +84,11 @@ export default function ContentsDialog({
       }),
     [sets, templates, initial.order, initial.items]
   )
+  /** Il set ha un template con il retro */
+  const hasBack = (name: string): boolean => {
+    const tpl = templates.find((x) => x.name === sets.find((s) => s.name === name)?.template)
+    return !!tpl?.back?.length
+  }
   /** Le chiavi nuove dei materiali aggiunti, che non si ripetono */
   const [next, setNext] = useState(initial.items.length + 1)
   const [adding, setAdding] = useState(false)
@@ -86,7 +105,10 @@ export default function ContentsDialog({
         rows: sets.find((s) => s.name === e.set)?.data?.rows.length ?? 1,
         shown: !initial.hide.includes(e.set),
         label: item ? item.label : (initial.labels[e.set] ?? ''),
-        picture: initial.picture[e.set] ?? 1
+        picture: initial.picture[e.set] ?? 1,
+        faces: initial.faces[e.set] ?? FACES_DEFAULT,
+        hasBack: hasBack(e.set),
+        zoom: Math.round(((item ? item.zoom : initial.zoom[e.set]) ?? 1) * 100)
       }
     })
   )
@@ -104,18 +126,53 @@ export default function ContentsDialog({
       ...l,
       {
         set: key,
-        item: { count: 1, kind, label: kind === 'other' ? '' : itemName(kind) },
+        item: { count: 1, kind, label: kind === 'other' ? '' : itemName(kind), colors: [] },
         count: 1,
         kind: 'token',
         rows: 1,
         shown: true,
         label: kind === 'other' ? '' : itemName(kind),
-        picture: 1
+        picture: 1,
+        faces: FACES_DEFAULT,
+        hasBack: false,
+        zoom: 100
       }
     ])
   }
   const editItem = (i: number, c: Partial<ContentsItem>): void =>
     setLines((l) => l.map((x, k) => (k === i && x.item ? { ...x, item: { ...x.item, ...c } } : x)))
+  /** Quante figure mostra un materiale: i colori si allungano con la tavolozza dei pezzi */
+  const setFigures = (i: number, n: number): void =>
+    setLines((l) =>
+      l.map((x, k) => {
+        if (k !== i || !x.item) return x
+        // senza colori scelti le figure prendono la tavolozza dei pezzi: rosso, blu, verde…
+        const base = x.item.colors
+        const colors = n <= 1 ? base.slice(0, 1) : base.slice(0, n)
+        // le figure nuove prendono i colori della tavolozza non ancora usati
+        while (colors.length < n && n > 1)
+          colors.push(
+            PIECE_COLORS.find((c) => !colors.includes(c)) ??
+              PIECE_COLORS[colors.length % PIECE_COLORS.length]
+          )
+        return {
+          ...x,
+          item: {
+            ...x.item,
+            colors: n <= 1 && colors[0] === ITEM_COLOR[x.item.kind] ? [] : colors
+          }
+        }
+      })
+    )
+  const setColor = (i: number, j: number, c: string): void =>
+    setLines((l) =>
+      l.map((x, k) => {
+        if (k !== i || !x.item) return x
+        const colors = x.item.colors.length ? [...x.item.colors] : [ITEM_COLOR[x.item.kind]]
+        colors[j] = c
+        return { ...x, item: { ...x.item, colors } }
+      })
+    )
   const remove = (i: number): void => setLines((l) => l.filter((_, k) => k !== i))
   const imageUrl = (src?: string): string | null => {
     if (!src) return null
@@ -168,12 +225,13 @@ export default function ContentsDialog({
       .map((l) => {
         const it = l.item!
         const label = l.label.trim() || itemName(it.kind)
-        const color = it.color && it.color !== ITEM_COLOR[it.kind] ? it.color : undefined
+        const plain = it.colors.length === 1 && it.colors[0] === ITEM_COLOR[it.kind]
         return {
           count: Math.max(0, Math.round(l.count)),
           kind: it.kind,
           label,
-          ...(color ? { color } : {}),
+          colors: it.kind === 'other' || plain ? [] : it.colors,
+          ...(l.zoom !== 100 ? { zoom: l.zoom / 100 } : {}),
           ...(it.kind === 'other' && it.image ? { image: it.image } : {})
         }
       })
@@ -207,7 +265,19 @@ export default function ContentsDialog({
       order: isNatural ? [] : names,
       width: w >= 10 && w < 100 ? w / 100 : null,
       wrap: wrap === 'left' || wrap === 'right' ? wrap : null,
-      items
+      items,
+      faces: pictures
+        ? Object.fromEntries(
+            setLinesOnly
+              .filter((l) => l.hasBack && l.faces.show !== 'front')
+              .map((l) => [l.set, l.faces])
+          )
+        : initial.faces,
+      zoom: pictures
+        ? Object.fromEntries(
+            setLinesOnly.filter((l) => l.zoom !== 100).map((l) => [l.set, l.zoom / 100])
+          )
+        : initial.zoom
     })
   }
 
@@ -220,118 +290,203 @@ export default function ContentsDialog({
             <p className="muted small">{t('docContents.linesHint')}</p>
             <div className="contents-lines">
               {lines.map((l, i) => (
-                <div
-                  key={l.set}
-                  className={l.shown ? 'contents-line' : 'contents-line off'}
-                  data-set={l.set}
-                >
-                  <button
-                    title={t('docContents.up')}
-                    disabled={i === 0}
-                    onClick={() => move(i, -1)}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    title={t('docContents.down')}
-                    disabled={i === lines.length - 1}
-                    onClick={() => move(i, 1)}
-                  >
-                    ↓
-                  </button>
-                  {l.item ? (
-                    <>
-                      <span
-                        className="contents-item-art"
-                        title={t(`docContents.kind.${l.item.kind}` as 'docContents.kind.cube')}
-                      >
-                        <ItemArt
-                          item={l.item}
-                          width={itemThumb(l.item.kind)}
-                          unit={1}
-                          image={imageUrl(l.item.image)}
+                <div key={l.set} className="contents-entry" data-entry={l.set}>
+                  <div className={l.shown ? 'contents-line' : 'contents-line off'} data-set={l.set}>
+                    <button
+                      title={t('docContents.up')}
+                      disabled={i === 0}
+                      onClick={() => move(i, -1)}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      title={t('docContents.down')}
+                      disabled={i === lines.length - 1}
+                      onClick={() => move(i, 1)}
+                    >
+                      ↓
+                    </button>
+                    {l.item ? (
+                      <>
+                        <span
+                          className="contents-item-art"
+                          title={t(`docContents.kind.${l.item.kind}` as 'docContents.kind.cube')}
+                        >
+                          <ItemArt
+                            item={l.item}
+                            width={itemThumb(l.item.kind)}
+                            unit={1}
+                            image={imageUrl(l.item.image)}
+                          />
+                        </span>
+                        <NumInput
+                          className="contents-item-count"
+                          data-contents="item-count"
+                          min={0}
+                          value={l.count}
+                          title={t('docContents.itemCount')}
+                          onChange={(e) =>
+                            edit(i, { count: Math.max(0, Math.round(Number(e.target.value)) || 0) })
+                          }
                         />
-                      </span>
-                      <NumInput
-                        className="contents-item-count"
-                        data-contents="item-count"
-                        min={0}
-                        value={l.count}
-                        title={t('docContents.itemCount')}
-                        onChange={(e) =>
-                          edit(i, { count: Math.max(0, Math.round(Number(e.target.value)) || 0) })
-                        }
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <input
-                        type="checkbox"
-                        title={t('docContents.show')}
-                        checked={l.shown}
-                        onChange={(e) => edit(i, { shown: e.target.checked })}
-                      />
-                      <span className="contents-count">{l.count}</span>
-                    </>
-                  )}
-                  <input
-                    className="contents-label"
-                    value={l.label}
-                    placeholder={
-                      l.item
-                        ? l.item.kind === 'other'
-                          ? t('docContents.otherName')
-                          : itemName(l.item.kind)
-                        : l.set
-                    }
-                    title={t(l.item ? 'docContents.itemLabelHint' : 'docContents.labelHint')}
-                    onChange={(e) => edit(i, { label: e.target.value })}
-                  />
-                  {l.item && l.item.kind !== 'other' && (
+                      </>
+                    ) : (
+                      <>
+                        <input
+                          type="checkbox"
+                          title={t('docContents.show')}
+                          checked={l.shown}
+                          onChange={(e) => edit(i, { shown: e.target.checked })}
+                        />
+                        <span className="contents-count">{l.count}</span>
+                      </>
+                    )}
                     <input
-                      type="color"
-                      data-contents="item-color"
-                      title={t('docContents.itemColor')}
-                      value={l.item.color || ITEM_COLOR[l.item.kind]}
-                      onChange={(e) => editItem(i, { color: e.target.value })}
+                      className="contents-label"
+                      value={l.label}
+                      placeholder={
+                        l.item
+                          ? l.item.kind === 'other'
+                            ? t('docContents.otherName')
+                            : itemName(l.item.kind)
+                          : l.set
+                      }
+                      title={t(l.item ? 'docContents.itemLabelHint' : 'docContents.labelHint')}
+                      onChange={(e) => edit(i, { label: e.target.value })}
                     />
-                  )}
-                  {l.item?.kind === 'other' && (
-                    <button
-                      data-contents="item-image"
-                      title={t('docContents.itemImageHint')}
-                      onClick={() => setPicking(i)}
-                    >
-                      {t(l.item.image ? 'docContents.itemImageChange' : 'docContents.itemImage')}
-                    </button>
-                  )}
-                  {l.item && (
-                    <button
-                      className="contents-remove"
-                      data-contents="item-remove"
-                      title={t('docContents.itemRemove')}
-                      onClick={() => remove(i)}
-                    >
-                      ✕
-                    </button>
-                  )}
-                  {pictures && !l.item && l.rows > 1 && (
-                    <label className="contents-row" title={t('docContents.rowHint')}>
-                      {t('docContents.row')}
-                      <NumInput
-                        min={1}
-                        max={l.rows}
-                        value={l.picture}
-                        onChange={(e) =>
-                          edit(i, {
-                            picture: Math.max(
-                              1,
-                              Math.min(l.rows, Math.round(Number(e.target.value)) || 1)
-                            )
-                          })
-                        }
-                      />
-                    </label>
+                    {l.item?.kind === 'other' && (
+                      <button
+                        data-contents="item-image"
+                        title={t('docContents.itemImageHint')}
+                        onClick={() => setPicking(i)}
+                      >
+                        {t(l.item.image ? 'docContents.itemImageChange' : 'docContents.itemImage')}
+                      </button>
+                    )}
+                    {l.item && (
+                      <button
+                        className="contents-remove"
+                        data-contents="item-remove"
+                        title={t('docContents.itemRemove')}
+                        onClick={() => remove(i)}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                  {pictures && l.shown && (
+                    <div className="contents-sub">
+                      {!l.item && l.rows > 1 && (
+                        <label className="contents-row" title={t('docContents.rowHint')}>
+                          {t('docContents.row')}
+                          <NumInput
+                            min={1}
+                            max={l.rows}
+                            value={l.picture}
+                            onChange={(e) =>
+                              edit(i, {
+                                picture: Math.max(
+                                  1,
+                                  Math.min(l.rows, Math.round(Number(e.target.value)) || 1)
+                                )
+                              })
+                            }
+                          />
+                        </label>
+                      )}
+                      {!l.item && l.hasBack && (
+                        <label title={t('docContents.facesHint')}>
+                          {t('docContents.faces')}
+                          <select
+                            data-contents="faces"
+                            value={faceChoice(l.faces)}
+                            onChange={(e) => {
+                              const v = e.target.value as (typeof FACE_CHOICES)[number]
+                              edit(i, {
+                                faces: {
+                                  show: v === 'side' || v === 'overlap' ? 'both' : v,
+                                  overlap: v === 'overlap',
+                                  top: l.faces.top
+                                }
+                              })
+                            }}
+                          >
+                            {FACE_CHOICES.map((c) => (
+                              <option key={c} value={c}>
+                                {t(`docContents.faces.${c}` as 'docContents.faces.front')}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                      {!l.item && l.faces.show === 'both' && (
+                        <label>
+                          {t(l.faces.overlap ? 'docContents.top' : 'docContents.first')}
+                          <select
+                            data-contents="top"
+                            value={l.faces.top}
+                            onChange={(e) =>
+                              edit(i, {
+                                faces: { ...l.faces, top: e.target.value as 'front' | 'back' }
+                              })
+                            }
+                          >
+                            <option value="front">{t('docContents.faces.front')}</option>
+                            <option value="back">{t('docContents.faces.back')}</option>
+                          </select>
+                        </label>
+                      )}
+                      {l.item && l.item.kind !== 'other' && (
+                        <>
+                          <label title={t('docContents.figuresHint')}>
+                            {t('docContents.figures')}
+                            <NumInput
+                              data-contents="item-figures"
+                              min={1}
+                              max={12}
+                              value={Math.max(1, l.item.colors.length)}
+                              onChange={(e) =>
+                                setFigures(
+                                  i,
+                                  Math.max(1, Math.min(12, Math.round(Number(e.target.value)) || 1))
+                                )
+                              }
+                            />
+                          </label>
+                          <span className="contents-colors">
+                            {(l.item.colors.length ? l.item.colors : [ITEM_COLOR[l.item.kind]]).map(
+                              (c, j) => (
+                                <input
+                                  key={j}
+                                  type="color"
+                                  data-contents="item-color"
+                                  title={t('docContents.itemColor')}
+                                  value={c}
+                                  onChange={(e) => setColor(i, j, e.target.value)}
+                                />
+                              )
+                            )}
+                          </span>
+                        </>
+                      )}
+                      <label title={t('docContents.zoomHint')}>
+                        {t('docContents.zoom')}
+                        <NumInput
+                          data-contents="zoom"
+                          min={10}
+                          max={400}
+                          value={l.zoom}
+                          onChange={(e) =>
+                            edit(i, {
+                              zoom: Math.max(
+                                10,
+                                Math.min(400, Math.round(Number(e.target.value)) || 100)
+                              )
+                            })
+                          }
+                        />
+                      </label>
+                    </div>
                   )}
                 </div>
               ))}
@@ -358,7 +513,11 @@ export default function ContentsDialog({
             {ITEM_KINDS.map((kind) => (
               <button key={kind} data-item={kind} onClick={() => addItem(kind)}>
                 <span className="contents-item-art">
-                  <ItemArt item={{ count: 1, kind, label: '' }} width={itemThumb(kind)} unit={1} />
+                  <ItemArt
+                    item={{ count: 1, kind, label: '', colors: [] }}
+                    width={itemThumb(kind)}
+                    unit={1}
+                  />
                 </span>
                 <span>{t(`docContents.kind.${kind}` as 'docContents.kind.cube')}</span>
               </button>

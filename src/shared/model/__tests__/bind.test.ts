@@ -309,6 +309,14 @@ describe('markup nelle carte', () => {
       { key: 'bind.unknownRef', params: { layer: 'testo', name: 'scudo' } }
     ])
   })
+  it('non legge come campi i plurali del contenuto della scatola', () => {
+    const text = '{scudo}\n\n```components\nitem: 4 marker = {pennarello|pennarelli}\n```'
+    const card = rowToCard(['testo'], [text])
+    const { problems } = bindCard(template, card, { assets: [], styles: {} })
+    expect(problems).toEqual([
+      { key: 'bind.unknownRef', params: { layer: 'testo', name: 'scudo' } }
+    ])
+  })
 })
 
 describe('campi immagine nel testo', () => {

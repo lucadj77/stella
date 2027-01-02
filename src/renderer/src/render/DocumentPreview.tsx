@@ -1,4 +1,13 @@
-import { boxContents, contentsText } from '../../../shared/model/boxContents'
+import {
+  FACES_GAP,
+  FIGURES_GAP,
+  OVERLAP_X,
+  OVERLAP_Y,
+  boxContents,
+  contentsText,
+  tileWidth,
+  type ContentsEntry
+} from '../../../shared/model/boxContents'
 import ItemArt from './ItemArt'
 import { projectMeta, type ProjectMeta } from '../../../shared/model/system'
 import {
@@ -675,31 +684,13 @@ function Block({
       if (entries.some((e) => e.picture)) {
         // nessuna figura più larga del blocco: se serve rimpiccioliscono tutte insieme
         const room = width * blockWidth(b.options)
-        const fit = Math.min(1, room / Math.max(1, ...entries.map((e) => e.picture?.width ?? 0)))
+        const fit = Math.min(1, room / Math.max(1, ...entries.map((e) => tileWidth(e))))
         return (
           <div className="doc-contents-pictures" style={narrow}>
             {entries.map((e) => (
               <figure key={e.set} className="doc-contents-tile">
-                {e.picture && e.item && (
-                  <ItemArt
-                    item={e.item}
-                    width={Math.round(e.picture.width * fit * 10) / 10}
-                    unit={DOC_UNIT}
-                    image={itemImage(e.item.image, ctx)}
-                  />
-                )}
-                {e.picture && !e.item && (
-                  <CardImage
-                    src={cardRefSource({
-                      set: e.set,
-                      side: 'front',
-                      row: e.picture.row,
-                      width: Math.round(e.picture.width * fit * 10) / 10
-                    })}
-                    sets={ctx.sets ?? []}
-                    templates={templates}
-                    project={cardProject(ctx)}
-                  />
+                {e.picture && (
+                  <ContentsPicture entry={e} fit={fit} ctx={ctx} templates={templates} />
                 )}
                 <figcaption>{inline(contentsText(e))}</figcaption>
               </figure>
@@ -1018,6 +1009,80 @@ function CardImage({
         <CardSvg template={tpl} side={card.ref.side} scale={w / tpl.width} />
       </Edged>
     </svg>
+  )
+}
+
+/**
+ * La figura di una voce del contenuto della scatola: le figure di un materiale, una per colore, o
+ * le facce di un componente (una, affiancate o sovrapposte)
+ */
+function ContentsPicture({
+  entry: e,
+  fit,
+  ctx,
+  templates
+}: {
+  entry: ContentsEntry
+  fit: number
+  ctx: DocumentContext
+  templates: Template[]
+}): React.JSX.Element | null {
+  const p = e.picture
+  if (!p) return null
+  const w = Math.round(p.width * fit * 10) / 10
+  const h = Math.round((p.height ?? p.width) * fit * 10) / 10
+  if (e.item) {
+    const colors = e.item.colors.length ? e.item.colors : [undefined]
+    return (
+      <div className="doc-contents-figures" style={{ gap: w * FIGURES_GAP * DOC_UNIT }}>
+        {colors.map((c, i) => (
+          <ItemArt
+            key={i}
+            item={e.item!}
+            color={c}
+            width={w}
+            unit={DOC_UNIT}
+            image={itemImage(e.item!.image, ctx)}
+          />
+        ))}
+      </div>
+    )
+  }
+  const face = (side: 'front' | 'back'): React.JSX.Element => (
+    <CardImage
+      src={cardRefSource({ set: e.set, side, row: p.row, width: w })}
+      sets={ctx.sets ?? []}
+      templates={templates}
+      project={cardProject(ctx)}
+    />
+  )
+  const f = p.faces
+  if (!f || f.show !== 'both') return face(f?.show === 'back' ? 'back' : 'front')
+  const other = f.top === 'back' ? 'front' : 'back'
+  if (!f.overlap)
+    return (
+      <div className="doc-contents-figures" style={{ gap: w * FACES_GAP * DOC_UNIT }}>
+        {face(f.top)}
+        {face(other)}
+      </div>
+    )
+  // la faccia dietro in alto a sinistra, quella davanti spostata in basso a destra
+  return (
+    <div
+      className="doc-contents-overlap"
+      style={{ width: w * (1 + OVERLAP_X) * DOC_UNIT, height: h * (1 + OVERLAP_Y) * DOC_UNIT }}
+    >
+      <div style={{ position: 'absolute', left: 0, top: 0 }}>{face(other)}</div>
+      <div
+        style={{
+          position: 'absolute',
+          left: w * OVERLAP_X * DOC_UNIT,
+          top: h * OVERLAP_Y * DOC_UNIT
+        }}
+      >
+        {face(f.top)}
+      </div>
+    </div>
   )
 }
 
