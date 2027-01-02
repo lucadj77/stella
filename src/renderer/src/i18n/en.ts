@@ -7829,6 +7829,15 @@ export const en = {
   'docContents.itemImageChange': 'Change image…',
   'docContents.itemImageHint': 'The picture of this material, from the images of the project',
   'docContents.itemRemove': 'Remove this material',
+  'docContents.offset': 'Sticks out (%)',
+  'docContents.offsetHint':
+    'How much of the face behind shows, in percent of the width of the component',
+  'docContents.textSize': 'Text size (%)',
+  'docContents.textSizeHint':
+    'The size of the text of the lines, in percent of the text of the document',
+  'docContents.captionsWrap': 'Text within the picture',
+  'docContents.captionsWrapHint':
+    'The text under each picture wraps onto more lines when it is wider than the picture',
   'docContents.faces': 'Faces',
   'docContents.facesHint': 'Which faces of the component the picture shows',
   'docContents.faces.front': 'Front',

@@ -8028,6 +8028,15 @@ export const de: Record<MessageKey, string> = {
   'docContents.itemImageChange': 'Bild ändern…',
   'docContents.itemImageHint': 'Die Abbildung dieses Materials, aus den Bildern des Projekts',
   'docContents.itemRemove': 'Dieses Material entfernen',
+  'docContents.offset': 'Ragt hervor (%)',
+  'docContents.offsetHint':
+    'Wie viel von der hinteren Seite zu sehen ist, in Prozent der Breite der Komponente',
+  'docContents.textSize': 'Textgröße (%)',
+  'docContents.textSizeHint':
+    'Die Größe des Textes der Zeilen, in Prozent des Textes des Dokuments',
+  'docContents.captionsWrap': 'Text innerhalb der Abbildung',
+  'docContents.captionsWrapHint':
+    'Der Text unter jeder Abbildung wird umbrochen, wenn er breiter als die Abbildung ist',
   'docContents.faces': 'Seiten',
   'docContents.facesHint': 'Welche Seiten der Komponente die Abbildung zeigt',
   'docContents.faces.front': 'Vorderseite',

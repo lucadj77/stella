@@ -8029,6 +8029,14 @@ export const fr: Record<MessageKey, string> = {
   'docContents.itemImageChange': 'Changer l’image…',
   'docContents.itemImageHint': 'La figure de ce matériel, parmi les images du projet',
   'docContents.itemRemove': 'Retirer ce matériel',
+  'docContents.offset': 'Dépasse (%)',
+  'docContents.offsetHint':
+    'Combien de la face derrière se voit, en pourcentage de la largeur du composant',
+  'docContents.textSize': 'Taille du texte (%)',
+  'docContents.textSizeHint': 'La taille du texte des lignes, en pourcentage du texte du document',
+  'docContents.captionsWrap': 'Texte dans la figure',
+  'docContents.captionsWrapHint':
+    'Le texte sous chaque figure passe à la ligne quand il est plus large que la figure',
   'docContents.faces': 'Faces',
   'docContents.facesHint': 'Quelles faces du composant la figure montre',
   'docContents.faces.front': 'Recto',

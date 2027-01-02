@@ -7923,6 +7923,15 @@ export const it: Record<MessageKey, string> = {
   'docContents.itemImageChange': 'Cambia immagine…',
   'docContents.itemImageHint': 'La figura di questo materiale, fra le immagini del progetto',
   'docContents.itemRemove': 'Togli questo materiale',
+  'docContents.offset': 'Quanto sporge (%)',
+  'docContents.offsetHint':
+    'Quanto si vede della faccia dietro, in percentuale della larghezza del componente',
+  'docContents.textSize': 'Dimensione del testo (%)',
+  'docContents.textSizeHint':
+    'La dimensione del testo delle voci, in percentuale del testo del documento',
+  'docContents.captionsWrap': 'Testo entro la figura',
+  'docContents.captionsWrapHint':
+    'Il testo sotto ogni figura va a capo su più righe quando è più largo della figura',
   'docContents.faces': 'Facce',
   'docContents.facesHint': 'Quali facce del componente mostra la figura',
   'docContents.faces.front': 'Fronte',

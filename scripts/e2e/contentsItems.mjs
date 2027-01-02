@@ -106,6 +106,9 @@ await run(async ({ win, project }) => {
     'a component without a back offers no faces'
   )
   await entry('Board').locator('[data-contents=zoom]').fill('50')
+  await entry('Specimens').locator('[data-contents=offset]').fill('60')
+  await dialog.locator('[data-contents=text-size]').fill('80')
+  await dialog.locator('[data-contents=captions-wrap]').check()
   await add('pawn')
   const pawn = items.last()
   await pawn.locator('[data-contents=item-count]').fill('4')
@@ -129,6 +132,12 @@ await run(async ({ win, project }) => {
     await until(async () => (await tiles.last().locator('svg').count()) === 4),
     'four pawns drawn'
   )
+  const overlap = await tiles.first().locator('.doc-contents-overlap').boundingBox()
+  const face = await tiles.first().locator('.doc-contents-overlap svg').first().boundingBox()
+  check(Math.abs(overlap.width / face.width - 1.6) < 0.05, 'the back sticks out by 60%')
+  const caption = await tiles.last().locator('figcaption').boundingBox()
+  const figures = await tiles.last().locator('.doc-contents-figures').boundingBox()
+  check(caption.width <= Math.max(figures.width, 60) + 1, 'the text stays within the picture')
   const boardAfter = (await tiles.nth(2).locator('svg').first().boundingBox()).width
   check(boardAfter < boardBefore * 0.75, 'the board is smaller')
   await tiles.first().scrollIntoViewIfNeeded()
@@ -138,7 +147,9 @@ await run(async ({ win, project }) => {
     await until(() => {
       const now = readFileSync(file, 'utf8')
       return (
-        now.includes('faces: Specimens = both overlap back') &&
+        now.includes('faces: Specimens = both overlap back 60%') &&
+        now.includes('captions: wrap') &&
+        now.includes('text: 80%') &&
         now.includes('zoom: Board = 50%') &&
         /item: 4 pawn #\w+,#\w+,#\w+,#\w+ = \{pawn\|pawns\}/.test(now)
       )

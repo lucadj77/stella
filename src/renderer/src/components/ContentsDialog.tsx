@@ -14,6 +14,7 @@ import {
   ITEM_SIZE,
   boxContents,
   itemKey,
+  overlapOf,
   parseContents,
   type ContentsItem,
   type ContentsOptions,
@@ -182,6 +183,8 @@ export default function ContentsDialog({
   const [pictures, setPictures] = useState(initial.pictures !== 0)
   const [size, setSize] = useState(initial.pictures > 0 ? String(initial.pictures) : '')
   const [same, setSame] = useState(initial.same)
+  const [captionsWrap, setCaptionsWrap] = useState(initial.captionsWrap)
+  const [textSize, setTextSize] = useState(String(Math.round(initial.textSize * 100)))
   const [sizes, setSizes] = useState(initial.sizes)
   const [width, setWidth] = useState(initial.width ? String(Math.round(initial.width * 100)) : '')
   const [wrap, setWrap] = useState(initial.wrap ?? '')
@@ -265,6 +268,8 @@ export default function ContentsDialog({
       order: isNatural ? [] : names,
       width: w >= 10 && w < 100 ? w / 100 : null,
       wrap: wrap === 'left' || wrap === 'right' ? wrap : null,
+      captionsWrap: pictures && captionsWrap,
+      textSize: Math.min(3, Math.max(0.3, Number(textSize.replace(',', '.')) / 100 || 1)),
       items,
       faces: pictures
         ? Object.fromEntries(
@@ -436,6 +441,29 @@ export default function ContentsDialog({
                           </select>
                         </label>
                       )}
+                      {!l.item && l.faces.show === 'both' && l.faces.overlap && (
+                        <label title={t('docContents.offsetHint')}>
+                          {t('docContents.offset')}
+                          <NumInput
+                            data-contents="offset"
+                            min={3}
+                            max={95}
+                            value={Math.round(overlapOf(l.faces).x * 100)}
+                            onChange={(e) =>
+                              edit(i, {
+                                faces: {
+                                  ...l.faces,
+                                  offset:
+                                    Math.max(
+                                      3,
+                                      Math.min(95, Math.round(Number(e.target.value)) || 32)
+                                    ) / 100
+                                }
+                              })
+                            }
+                          />
+                        </label>
+                      )}
                       {l.item && l.item.kind !== 'other' && (
                         <>
                           <label title={t('docContents.figuresHint')}>
@@ -557,6 +585,29 @@ export default function ContentsDialog({
             <input type="checkbox" checked={sizes} onChange={(e) => setSizes(e.target.checked)} />
             {t('docContents.sizes')}
           </label>
+        </div>
+        <div className="contents-options">
+          <label title={t('docContents.textSizeHint')}>
+            {t('docContents.textSize')}
+            <NumInput
+              data-contents="text-size"
+              min={30}
+              max={300}
+              value={textSize}
+              onChange={(e) => setTextSize(e.target.value)}
+            />
+          </label>
+          {pictures && (
+            <label className="contents-check" title={t('docContents.captionsWrapHint')}>
+              <input
+                type="checkbox"
+                data-contents="captions-wrap"
+                checked={captionsWrap}
+                onChange={(e) => setCaptionsWrap(e.target.checked)}
+              />
+              {t('docContents.captionsWrap')}
+            </label>
+          )}
         </div>
         <div className="contents-options">
           <label title={t('docContents.widthHint')}>
