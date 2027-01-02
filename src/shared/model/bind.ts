@@ -978,9 +978,11 @@ export function computedValues(
   template: Template,
   card: CardData,
   variables?: Variables,
-  numbers?: NumberFormatting
+  numbers?: NumberFormatting,
+  /** Il set e il numero della carta: senza, {card.number} è vuoto e RAND dà lo stesso numero */
+  system?: SystemInfo
 ): Record<string, string> {
-  const fields = cardFields(template, card, variables, undefined, 'front', numbers)
+  const fields = cardFields(template, card, variables, system, 'front', numbers)
   const parse = formulaNumbers(numbers)
   const out: Record<string, string> = {}
   for (const l of walkLayers([...template.front, ...template.back])) {

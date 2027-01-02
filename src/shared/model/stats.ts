@@ -9,6 +9,7 @@ import { walkLayers } from './normalize'
 import { readNumber } from './number'
 import type { Layer, Template } from './template'
 import type { Variables } from './variables'
+import type { SystemInfo } from './system'
 
 /** Un valore della colonna: quante righe e quante carte (con le copie di amount) lo hanno */
 export interface StatsGroup {
@@ -86,7 +87,12 @@ export function fieldValues(
   template: Template | null,
   templates: Template[],
   variables?: Variables,
-  numbers?: NumberFormatting
+  numbers?: NumberFormatting,
+  /**
+   * Il set (systemOfSet): con lui ogni riga ha il suo {card.number} e {set.seed}, così i numeri a
+   * caso (RAND, RANDBETWEEN) sono quelli del disegno della carta
+   */
+  system?: SystemInfo
 ): FieldValues {
   const i = sheet.headers.indexOf(column)
   const values: string[] = []
@@ -108,7 +114,15 @@ export function fieldValues(
       continue
     }
     values.push(
-      (computedValues(t, rowToCard(sheet.headers, row), variables, numbers)[column] ?? '').trim()
+      (
+        computedValues(
+          t,
+          rowToCard(sheet.headers, row),
+          variables,
+          numbers,
+          system ? { ...system, number: r + 1 } : undefined
+        )[column] ?? ''
+      ).trim()
     )
     fromTemplate.push(false)
   }
@@ -123,9 +137,10 @@ export function columnValues(
   template: Template | null,
   templates: Template[],
   variables?: Variables,
-  numbers?: NumberFormatting
+  numbers?: NumberFormatting,
+  system?: SystemInfo
 ): string[] {
-  return fieldValues(sheet, column, rows, template, templates, variables, numbers).values
+  return fieldValues(sheet, column, rows, template, templates, variables, numbers, system).values
 }
 
 /** I campi di testo del template: le colonne dei livelli di testo e i testi con formula */
