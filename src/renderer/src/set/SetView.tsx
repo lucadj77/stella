@@ -661,12 +661,13 @@ export default function SetView({
         template,
         templates,
         bindCtx.variables,
-        bindCtx.numbers
+        bindCtx.numbers,
+        sheetSystem
       ).values
       out.set(c.column, { keys: colorKeys(values, comma), values })
     }
     return out
-  }, [set.data, set.colors, template, templates, bindCtx, comma])
+  }, [set.data, set.colors, template, templates, bindCtx, comma, sheetSystem])
   const colorOf = useCallback(
     (row: number, column: string): string | undefined => {
       const c = set.colors?.columns.find((x) => x.column === column)
@@ -686,12 +687,20 @@ export default function SetView({
       if (!set.data) return []
       const rows = set.data.rows.map((_, i) => i)
       return colorKeys(
-        fieldValues(set.data, column, rows, template, templates, bindCtx.variables, bindCtx.numbers)
-          .values,
+        fieldValues(
+          set.data,
+          column,
+          rows,
+          template,
+          templates,
+          bindCtx.variables,
+          bindCtx.numbers,
+          sheetSystem
+        ).values,
         comma
       )
     },
-    [colorData, set.data, template, templates, bindCtx, comma]
+    [colorData, set.data, template, templates, bindCtx, comma, sheetSystem]
   )
   // le parole per i componenti del set: carte, segnalini, facce...
   const words = kindWords(t, template)
@@ -1659,6 +1668,7 @@ export default function SetView({
         <Suspense fallback={null}>
           <StatsPanel
             set={set}
+            project={projectName}
             sheet={sheet}
             sets={sets}
             rows={searchedRows}

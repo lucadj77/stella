@@ -2,6 +2,7 @@ import { copiesColumn } from '../../../shared/model/copies'
 import { DIE_ROWS, dieOf } from '../../../shared/model/dice'
 import { useEffect, useMemo, useState } from 'react'
 import type { LoadedSet, Sheet } from '../../../shared/project'
+import type { SystemInfo } from '../../../shared/model/system'
 import { cardFields, rowToCard, type BoundCard } from '../../../shared/model/bind'
 import { cardTemplate } from '../../../shared/model/inherit'
 import type { NumberFormatting } from '../../../shared/model/numberFormat'
@@ -55,6 +56,8 @@ export interface StatsContext {
   templates: Template[]
   variables?: Variables
   numbers?: NumberFormatting
+  /** Il set e il progetto di un set, per i numeri a caso delle formule (systemOfSet) */
+  systemOf(set: LoadedSet): SystemInfo
   /** Un numero come si scrive nella lingua dell'app, con al massimo due decimali */
   num(n: number): string
   pct(p: number): string
@@ -768,7 +771,8 @@ export function DrawTab({
         tpl,
         ctx.templates,
         ctx.variables,
-        ctx.numbers
+        ctx.numbers,
+        ctx.systemOf(s)
       ).values
       addSet(s, rows, values, rowAmounts(sheet, rows, copiesColumn(s)))
     }

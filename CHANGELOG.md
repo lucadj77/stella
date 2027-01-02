@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.23.0-beta.5
+
+### English
+
+- **Contents of the box: materials that are not sets.** In **Edit…**, **+ Add a material** offers cube, meeple, pawn and disc (the pieces of the game table), dice from d4 to d20, bag, pencil, marker and player screen, plus **Other** with a name of your choice and an image of the project. Each material has its count, name, colour and a picture in the page, at its real size; the arrows place it among the sets. In the code: `item: 20 cube #d64541 = {cube|cubes}`.
+- **Contents of the box: faces, colours and zoom.** With pictures, a set with a back can show the front, the back or both, side by side or overlapping, choosing the face in front. A material can show several pictures, one per colour: 4 pawns red, yellow, green and blue. **Zoom (%)** makes one line bigger or smaller than the others, for a board that takes too much room or tokens too small to see.
+- **Fixed:** in advanced documents, plurals such as `{marker|markers}` in the contents of the box were reported as unknown fields.
+- **Fixed:** the Statistics window, the colours of the set table and `stella stats` gave one value for every card to formulas with `RAND` or `RANDBETWEEN`; now they get the same values as the drawn cards.
+
+### Italiano
+
+- **Contenuto della scatola: materiali che non sono set.** In **Modifica…**, **+ Aggiungi un materiale** propone cubetto, meeple, pedina e dischetto (i pezzi del tavolo di gioco), i dadi dal d4 al d20, sacchetto, matita, pennarello e paravento, più **Altro** con il nome che vuoi e un'immagine del progetto. Ogni materiale ha numero, nome, colore e una figura nella pagina, nelle sue misure vere; le frecce lo mettono fra i set. Nel codice: `item: 20 cube #d64541 = {cubetto|cubetti}`.
+- **Contenuto della scatola: facce, colori e zoom.** Con le figure, un set con il retro può mostrare il fronte, il retro o entrambi, affiancati o sovrapposti, scegliendo quale sta davanti. Un materiale può mostrare più figure, una per colore: 4 pedine rossa, gialla, verde e blu. **Zoom (%)** rende una voce più grande o più piccola delle altre, per un tabellone che occupa troppo o segnalini troppo piccoli.
+- **Corretto:** nei documenti avanzati i plurali come `{pennarello|pennarelli}` nel contenuto della scatola erano segnalati come campi sconosciuti.
+- **Corretto:** la finestra Statistiche, i colori della tabella del set e `stella stats` davano un solo valore per tutte le carte alle formule con `RAND` o `RANDBETWEEN`; ora hanno gli stessi valori delle carte disegnate.
+
 ## 1.23.0-beta.4
 
 ### English

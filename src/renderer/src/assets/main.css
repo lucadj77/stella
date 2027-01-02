@@ -19289,6 +19289,16 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   gap: 0.35em;
   break-inside: avoid;
 }
+.doc-contents-figures {
+  display: flex;
+  align-items: flex-end;
+}
+.doc-contents-overlap {
+  position: relative;
+}
+.doc-contents-overlap > div > svg {
+  filter: drop-shadow(0 0.4mm 0.6mm rgb(0 0 0 / 0.25));
+}
 .doc-contents-tile figcaption {
   font-size: 0.9em;
   text-align: center;
@@ -19480,7 +19490,7 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-height: 40vh;
+  max-height: 52vh;
   overflow-y: auto;
 }
 .contents-line {
@@ -19528,6 +19538,75 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   flex-direction: row;
   align-items: center;
   gap: 6px;
+}
+/* Sotto ogni riga, con le figure: riga del componente, facce, figure e colori, zoom */
+.contents-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.contents-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 0 0 6px 64px;
+  font-size: 0.92em;
+}
+.contents-dialog .contents-sub label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+.contents-sub input.num-input {
+  width: 4em;
+}
+.contents-colors {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.contents-colors input[type='color'] {
+  width: 26px;
+  height: 24px;
+  padding: 1px;
+}
+/* I materiali che non sono set: figura, quanti, nome, colore o immagine */
+.contents-item-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.contents-line input.contents-item-count {
+  width: 3.2em;
+  text-align: right;
+}
+.contents-line input[type='color'] {
+  width: 30px;
+  height: 26px;
+  padding: 1px;
+  flex: none;
+}
+.contents-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.contents-add-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+}
+.contents-add-grid > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
 }
 
 .promo-tabs {

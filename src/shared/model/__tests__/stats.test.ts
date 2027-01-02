@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Sheet } from '../../project'
 import { normalizeTemplate } from '../normalize'
+import { computedValues, rowToCard } from '../bind'
 import {
   atLeast,
   columnStats,
@@ -41,6 +42,27 @@ const sheet: Sheet = {
 
 describe('statistiche del set', () => {
   const rows = [0, 1, 2, 3]
+
+  it('i numeri a caso cambiano da carta a carta, come nel disegno', () => {
+    const r = normalizeTemplate({
+      name: 'r',
+      front: [
+        { type: 'value', name: 'caso', source: { kind: 'formula', expr: '=RANDBETWEEN(1; 999)' } }
+      ]
+    })
+    const system = { set: 'S', rows: 4, cards: 7 }
+    const v = fieldValues(sheet, 'caso', rows, r, [r], undefined, undefined, system).values
+    expect(new Set(v).size).toBeGreaterThan(1)
+    // gli stessi valori che dà il disegno della carta (bindRow con il suo numero)
+    rows.forEach((row) =>
+      expect(v[row]).toBe(
+        computedValues(r, rowToCard(sheet.headers, sheet.rows[row]), undefined, undefined, {
+          ...system,
+          number: row + 1
+        }).caso
+      )
+    )
+  })
 
   it('una cella vuota vale il valore del template, e si sa da dove viene', () => {
     const f = fieldValues(sheet, 'costo', rows, t, [t])

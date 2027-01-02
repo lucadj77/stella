@@ -771,13 +771,17 @@ function d4Wedges(template: Template, ctx: BindContext): Pick<Template, 'wedges'
   return { wedges: [wedge(rows[0]), wedge(rows[1])] }
 }
 
+/** Il blocco del contenuto della scatola in un testo con le funzioni avanzate */
+const CONTENTS_BLOCK = /^[ \t]*```components[^\n]*\n[\s\S]*?^[ \t]*```/gm
+
 /** Errori del markup di un testo, e {nome} che non è né un campo né un'immagine */
 function textProblems(layer: string, text: string, ctx: BindContext): Message[] {
   const out = markupProblems(text, ctx.styles).map((p) =>
     msg('bind.markup', { layer, problem: p.message })
   )
   if (ctx.assets)
-    for (const name of new Set(markupRefs(text))) {
+    // nel contenuto della scatola (```components) {cubetto|cubetti} è il plurale, non un campo
+    for (const name of new Set(markupRefs(text.replace(CONTENTS_BLOCK, '')))) {
       if (!name) continue
       // {page:Titolo} nei testi con le funzioni avanzate lo risolve il disegno (pageIndex.ts)
       if (name.startsWith('page:')) continue
@@ -974,9 +978,11 @@ export function computedValues(
   template: Template,
   card: CardData,
   variables?: Variables,
-  numbers?: NumberFormatting
+  numbers?: NumberFormatting,
+  /** Il set e il numero della carta: senza, {card.number} è vuoto e RAND dà lo stesso numero */
+  system?: SystemInfo
 ): Record<string, string> {
-  const fields = cardFields(template, card, variables, undefined, 'front', numbers)
+  const fields = cardFields(template, card, variables, system, 'front', numbers)
   const parse = formulaNumbers(numbers)
   const out: Record<string, string> = {}
   for (const l of walkLayers([...template.front, ...template.back])) {

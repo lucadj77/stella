@@ -6,6 +6,7 @@ import type { BoundCard } from '../../../shared/model/bind'
 import type { NumberFormatting } from '../../../shared/model/numberFormat'
 import type { Template } from '../../../shared/model/template'
 import type { Variables } from '../../../shared/model/variables'
+import { systemOfSet, type ProjectMeta } from '../../../shared/model/system'
 import { fieldValues, isNumeric, rowAmounts, toMarkdown, toTsv } from '../../../shared/model/stats'
 import { useI18n } from '../i18n/context'
 import { DetachIcon, DockIcon } from './icons'
@@ -51,6 +52,8 @@ interface Props {
   templates: Template[]
   variables?: Variables
   numbers?: NumberFormatting
+  /** Il progetto: con lui ogni carta ha il suo {card.number} e RAND dà i numeri del disegno */
+  project: ProjectMeta
   /** Le carte del set, per le miniature */
   cards: BoundCard[]
   /** Una carta di un altro set, per la mano di prova */
@@ -106,12 +109,23 @@ export default function StatsPanel(props: Props): React.JSX.Element {
     return out
   }, [columns, copiesCol])
 
+  const project = props.project
   const ctx = useMemo<StatsContext>(() => {
+    const systemOf = (s: LoadedSet): ReturnType<typeof systemOfSet> => systemOfSet(project, s)
     const cache = new Map<string, ReturnType<typeof fieldValues>>()
     const values = (name: string): ReturnType<typeof fieldValues> => {
       let v = cache.get(name)
       if (!v) {
-        v = fieldValues(sheet, name, rows, template, templates, variables, numbers)
+        v = fieldValues(
+          sheet,
+          name,
+          rows,
+          template,
+          templates,
+          variables,
+          numbers,
+          systemOf(props.set)
+        )
         cache.set(name, v)
       }
       return v
@@ -150,11 +164,14 @@ export default function StatsPanel(props: Props): React.JSX.Element {
       templates,
       variables,
       numbers,
+      systemOf,
       num,
       pct,
       comma
     }
   }, [
+    project,
+    props.set,
     sheet,
     rows,
     template,

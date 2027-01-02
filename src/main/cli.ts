@@ -1583,7 +1583,16 @@ async function stats(p: Parsed): Promise<number> {
   const rows = sheet.rows.map((_, i) => i)
   const amounts = rowAmounts(sheet, rows, copiesColumn(set))
   const values = (name: string): ReturnType<typeof fieldValues> =>
-    fieldValues(sheet, name, rows, tpl, project.templates, project.file.variables)
+    fieldValues(
+      sheet,
+      name,
+      rows,
+      tpl,
+      project.templates,
+      project.file.variables,
+      undefined,
+      systemOfSet(project.file, set)
+    )
   const int = (flag: string, def: number): number => {
     const v = p.flags[flag]
     if (v === undefined) return def
@@ -1660,7 +1669,16 @@ async function stats(p: Parsed): Promise<number> {
       const t = project.templates.find((x) => x.name === other.template) ?? null
       const rs = other.data.rows.map((_, i) => i)
       add(
-        fieldValues(other.data, f, rs, t, project.templates, project.file.variables).values,
+        fieldValues(
+          other.data,
+          f,
+          rs,
+          t,
+          project.templates,
+          project.file.variables,
+          undefined,
+          systemOfSet(project.file, other)
+        ).values,
         rowAmounts(other.data, rs, copiesColumn(other))
       )
     }
