@@ -1382,6 +1382,19 @@ Every line is optional: `Set = text` changes the words after the number (by defa
 
 **Edit…**, with the block selected, opens its window, so you do not have to write the code. Each set has a line: the arrows change the order (otherwise the sets follow the order of the project), the tick hides a set, and the text replaces the name of the set after the number. **Add the type to the names** writes the type before the name in the lines still empty, as in “25 cards Characters, 4 boards Player board, 2 tokens Coins”, and you can then change the words; written as `{card|cards}`, a word follows the count. Below you choose list or pictures, the size of the pictures, the **Width** of the block in percent of the line and **Text beside**, which puts the block on the left or on the right with the following text flowing next to it. Pictures never come out wider than the block: if needed they all shrink together. In the code these are the lines `order: Set` (one per set, in the order wanted), `width: 60%` and `wrap: left`.
 
+**Materials that are not sets.** Cubes, meeples, dice, pencils, screens and the like are not printed, but the rulebook lists them all the same. In **Edit…** the **+ Add a material** button opens the ready ones: cube, meeple, pawn and disc (the same shapes as the pieces of the game table), the dice from d4 to d20, bag, pencil, marker and screen, plus **Other**. Each material has its own line with the picture, the number of pieces, the name (already written as `{pencil|pencils}`, so that it follows the count) and the colour of the picture; with **Other** you write any name and **Image…** picks an image of the project. ✕ removes the material, and the arrows move it among the sets like the other lines. In the code each material is an `item:` line with the count, the type (`cube`, `meeple`, `pawn`, `disc`, `d4`…`d20`, `bag`, `pencil`, `marker`, `screen`, `other`), the optional colour and image, and the text:
+
+````
+```components
+pictures: yes
+item: 20 cube #d64541 = {red cube|red cubes}
+item: 4 screen = {player screen|player screens}
+item: 1 other image=hourglass = hourglass
+```
+````
+
+Materials come after the sets unless you move them; in the order they are named by their number, `order: #2` for the second one. With pictures they keep their real sizes too: a cube is smaller than a token, a screen bigger than a card.
+
 ### 12.3 Tables and boxes
 
 **Table** opens a grid to fill in: the first row is the heading, each column has its own alignment, **+ Row** and **+ Column** make it bigger and × removes a row or a column. You can paste cells copied from Excel or another spreadsheet. With the cursor inside a table already written, the same button opens it for editing. In the text the table becomes Markdown with aligned columns.

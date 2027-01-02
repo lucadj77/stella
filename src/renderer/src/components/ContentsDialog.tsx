@@ -1,28 +1,47 @@
 // Le scelte del blocco «Contenuto della scatola»: quali set, in che ordine e con che parole,
 // elenco o figure, quanto è largo e se il testo gli scorre accanto.
 import NumInput from './NumInput'
-import { useMemo, useState } from 'react'
+import AssetPicker from './AssetPicker'
+import { useContext, useMemo, useState } from 'react'
 import type { LoadedSet } from '../../../shared/project'
 import {
   PICTURES_AUTO,
   PICTURE_HEIGHT,
   PICTURE_SIZE,
+  ITEM_COLOR,
+  ITEM_KINDS,
+  ITEM_SIZE,
   boxContents,
+  itemKey,
   parseContents,
-  type ContentsOptions
+  type ContentsItem,
+  type ContentsOptions,
+  type ItemKind
 } from '../../../shared/model/boxContents'
+import { resolveAsset } from '../../../shared/model/assets'
+import { AssetsContext, assetUrl } from '../render/assets'
+import ItemArt from '../render/ItemArt'
 import type { Template } from '../../../shared/model/template'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 
+/** Una riga della finestra: un set del progetto, o un materiale del blocco (`item`) */
 interface Line {
+  /** Il nome del set; per i materiali una chiave della finestra */
   set: string
+  item?: ContentsItem
   count: number
   kind: string
   rows: number
   shown: boolean
   label: string
   picture: number
+}
+
+/** Le figure dei materiali nella finestra: alte 30 px, o larghe 30 px se sono più larghe che alte */
+const itemThumb = (kind: ItemKind): number => {
+  const [w, h] = ITEM_SIZE[kind]
+  return w >= h ? 30 : (30 * w) / h
 }
 
 export default function ContentsDialog({
@@ -39,22 +58,70 @@ export default function ContentsDialog({
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
+  const assets = useContext(AssetsContext)
   /** Le voci come sarebbero senza nascondere nulla, nell'ordine scelto */
   const all = useMemo(
-    () => boxContents(sets, templates, { ...parseContents([]).options, order: initial.order }),
-    [sets, templates, initial.order]
+    () =>
+      boxContents(sets, templates, {
+        ...parseContents([]).options,
+        order: initial.order,
+        // anche i materiali a zero restano nella finestra, per poterli rimettere
+        items: initial.items.map((it) => ({ ...it, count: Math.max(1, it.count) }))
+      }),
+    [sets, templates, initial.order, initial.items]
   )
+  /** Le chiavi nuove dei materiali aggiunti, che non si ripetono */
+  const [next, setNext] = useState(initial.items.length + 1)
+  const [adding, setAdding] = useState(false)
+  const [picking, setPicking] = useState<number | null>(null)
   const [lines, setLines] = useState<Line[]>(() =>
-    all.map((e) => ({
-      set: e.set,
-      count: e.count,
-      kind: e.kind,
-      rows: sets.find((s) => s.name === e.set)?.data?.rows.length ?? 1,
-      shown: !initial.hide.includes(e.set),
-      label: initial.labels[e.set] ?? '',
-      picture: initial.picture[e.set] ?? 1
-    }))
+    all.map((e) => {
+      // un materiale torna com'è scritto, anche con zero pezzi
+      const item = e.item ? initial.items[Number(e.set.slice(1)) - 1] : undefined
+      return {
+        set: e.set,
+        ...(item ? { item } : {}),
+        count: item ? item.count : e.count,
+        kind: e.kind,
+        rows: sets.find((s) => s.name === e.set)?.data?.rows.length ?? 1,
+        shown: !initial.hide.includes(e.set),
+        label: item ? item.label : (initial.labels[e.set] ?? ''),
+        picture: initial.picture[e.set] ?? 1
+      }
+    })
   )
+  /** Il nome di base di un materiale, con la forma per uno e per tanti */
+  const itemName = (kind: ItemKind): string => {
+    // nel dizionario «uno|tanti»: nel blocco diventa {uno|tanti}, che segue il numero
+    const v = t(`docContents.item.${kind}` as 'docContents.item.cube')
+    return v.includes('|') ? `{${v}}` : v
+  }
+  const addItem = (kind: ItemKind): void => {
+    const key = `@new${next}`
+    setNext((n) => n + 1)
+    setAdding(false)
+    setLines((l) => [
+      ...l,
+      {
+        set: key,
+        item: { count: 1, kind, label: kind === 'other' ? '' : itemName(kind) },
+        count: 1,
+        kind: 'token',
+        rows: 1,
+        shown: true,
+        label: kind === 'other' ? '' : itemName(kind),
+        picture: 1
+      }
+    ])
+  }
+  const editItem = (i: number, c: Partial<ContentsItem>): void =>
+    setLines((l) => l.map((x, k) => (k === i && x.item ? { ...x, item: { ...x.item, ...c } } : x)))
+  const remove = (i: number): void => setLines((l) => l.filter((_, k) => k !== i))
+  const imageUrl = (src?: string): string | null => {
+    if (!src) return null
+    const r = resolveAsset(src, assets ?? [])
+    return r.ok ? assetUrl(r.path) : null
+  }
   const [pictures, setPictures] = useState(initial.pictures !== 0)
   const [size, setSize] = useState(initial.pictures > 0 ? String(initial.pictures) : '')
   const [same, setSame] = useState(initial.same)
@@ -76,7 +143,7 @@ export default function ContentsDialog({
   const addKinds = (): void =>
     setLines((l) =>
       l.map((x) =>
-        x.label.trim()
+        x.label.trim() || x.item
           ? x
           : {
               ...x,
@@ -93,33 +160,61 @@ export default function ContentsDialog({
     )
 
   const save = (): void => {
-    const names = lines.map((l) => l.set)
-    const natural =
-      all.length === names.length && sets.filter((s) => names.includes(s.name)).map((s) => s.name)
+    // i materiali prendono il numero nell'ordine della finestra: #1, #2…
+    let k = 0
+    const keyed = lines.map((l) => (l.item ? { ...l, key: itemKey(k++) } : { ...l, key: l.set }))
+    const items: ContentsItem[] = keyed
+      .filter((l) => l.item)
+      .map((l) => {
+        const it = l.item!
+        const label = l.label.trim() || itemName(it.kind)
+        const color = it.color && it.color !== ITEM_COLOR[it.kind] ? it.color : undefined
+        return {
+          count: Math.max(0, Math.round(l.count)),
+          kind: it.kind,
+          label,
+          ...(color ? { color } : {}),
+          ...(it.kind === 'other' && it.image ? { image: it.image } : {})
+        }
+      })
+    const names = keyed.map((l) => l.key)
+    const setLinesOnly = keyed.filter((l) => !l.item)
+    // l'ordine di base: i set come nel progetto, poi i materiali come sono scritti
+    const natural = [
+      ...sets.filter((s) => setLinesOnly.some((l) => l.set === s.name)).map((s) => s.name),
+      ...items.map((_, i) => itemKey(i))
+    ]
+    const isNatural =
+      all.filter((e) => !e.item).length === setLinesOnly.length &&
+      natural.length === names.length &&
+      natural.every((s, i) => s === names[i])
     const n = Number(size.replace(',', '.'))
     const w = Number(width.replace(',', '.'))
     onSave({
-      hide: lines.filter((l) => !l.shown).map((l) => l.set),
+      hide: setLinesOnly.filter((l) => !l.shown).map((l) => l.set),
       labels: Object.fromEntries(
-        lines.filter((l) => l.label.trim()).map((l) => [l.set, l.label.trim()])
+        setLinesOnly.filter((l) => l.label.trim()).map((l) => [l.set, l.label.trim()])
       ),
       sizes,
       pictures: !pictures ? 0 : n >= 8 ? Math.min(180, n) : PICTURES_AUTO,
       same: pictures && same,
       picture: pictures
-        ? Object.fromEntries(lines.filter((l) => l.picture > 1).map((l) => [l.set, l.picture]))
+        ? Object.fromEntries(
+            setLinesOnly.filter((l) => l.picture > 1).map((l) => [l.set, l.picture])
+          )
         : initial.picture,
-      // l'ordine si scrive solo se non è quello del progetto
-      order: natural && natural.every((s, i) => s === names[i]) ? [] : names,
+      // l'ordine si scrive solo se non è quello di base
+      order: isNatural ? [] : names,
       width: w >= 10 && w < 100 ? w / 100 : null,
-      wrap: wrap === 'left' || wrap === 'right' ? wrap : null
+      wrap: wrap === 'left' || wrap === 'right' ? wrap : null,
+      items
     })
   }
 
   return (
     <Dialog title={t('docContents.title')} onClose={onClose}>
       <div className="dialog-form contents-dialog">
-        {!lines.length && <p className="muted">{t('docContents.empty')}</p>}
+        {!lines.length && <p className="muted">{t('docContents.emptyDialog')}</p>}
         {lines.length > 0 && (
           <>
             <p className="muted small">{t('docContents.linesHint')}</p>
@@ -144,21 +239,83 @@ export default function ContentsDialog({
                   >
                     ↓
                   </button>
-                  <input
-                    type="checkbox"
-                    title={t('docContents.show')}
-                    checked={l.shown}
-                    onChange={(e) => edit(i, { shown: e.target.checked })}
-                  />
-                  <span className="contents-count">{l.count}</span>
+                  {l.item ? (
+                    <>
+                      <span
+                        className="contents-item-art"
+                        title={t(`docContents.kind.${l.item.kind}` as 'docContents.kind.cube')}
+                      >
+                        <ItemArt
+                          item={l.item}
+                          width={itemThumb(l.item.kind)}
+                          unit={1}
+                          image={imageUrl(l.item.image)}
+                        />
+                      </span>
+                      <NumInput
+                        className="contents-item-count"
+                        data-contents="item-count"
+                        min={0}
+                        value={l.count}
+                        title={t('docContents.itemCount')}
+                        onChange={(e) =>
+                          edit(i, { count: Math.max(0, Math.round(Number(e.target.value)) || 0) })
+                        }
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <input
+                        type="checkbox"
+                        title={t('docContents.show')}
+                        checked={l.shown}
+                        onChange={(e) => edit(i, { shown: e.target.checked })}
+                      />
+                      <span className="contents-count">{l.count}</span>
+                    </>
+                  )}
                   <input
                     className="contents-label"
                     value={l.label}
-                    placeholder={l.set}
-                    title={t('docContents.labelHint')}
+                    placeholder={
+                      l.item
+                        ? l.item.kind === 'other'
+                          ? t('docContents.otherName')
+                          : itemName(l.item.kind)
+                        : l.set
+                    }
+                    title={t(l.item ? 'docContents.itemLabelHint' : 'docContents.labelHint')}
                     onChange={(e) => edit(i, { label: e.target.value })}
                   />
-                  {pictures && l.rows > 1 && (
+                  {l.item && l.item.kind !== 'other' && (
+                    <input
+                      type="color"
+                      data-contents="item-color"
+                      title={t('docContents.itemColor')}
+                      value={l.item.color || ITEM_COLOR[l.item.kind]}
+                      onChange={(e) => editItem(i, { color: e.target.value })}
+                    />
+                  )}
+                  {l.item?.kind === 'other' && (
+                    <button
+                      data-contents="item-image"
+                      title={t('docContents.itemImageHint')}
+                      onClick={() => setPicking(i)}
+                    >
+                      {t(l.item.image ? 'docContents.itemImageChange' : 'docContents.itemImage')}
+                    </button>
+                  )}
+                  {l.item && (
+                    <button
+                      className="contents-remove"
+                      data-contents="item-remove"
+                      title={t('docContents.itemRemove')}
+                      onClick={() => remove(i)}
+                    >
+                      ✕
+                    </button>
+                  )}
+                  {pictures && !l.item && l.rows > 1 && (
                     <label className="contents-row" title={t('docContents.rowHint')}>
                       {t('docContents.row')}
                       <NumInput
@@ -179,10 +336,34 @@ export default function ContentsDialog({
                 </div>
               ))}
             </div>
+          </>
+        )}
+        <div className="contents-add-row">
+          <button
+            className="primary"
+            data-contents="add"
+            title={t('docContents.addHint')}
+            onClick={() => setAdding((a) => !a)}
+          >
+            {t('docContents.add')}
+          </button>
+          {lines.some((l) => !l.item) && (
             <button data-contents="kinds" title={t('docContents.kindsHint')} onClick={addKinds}>
               {t('docContents.kinds')}
             </button>
-          </>
+          )}
+        </div>
+        {adding && (
+          <div className="contents-add-grid" data-contents="add-grid">
+            {ITEM_KINDS.map((kind) => (
+              <button key={kind} data-item={kind} onClick={() => addItem(kind)}>
+                <span className="contents-item-art">
+                  <ItemArt item={{ count: 1, kind, label: '' }} width={itemThumb(kind)} unit={1} />
+                </span>
+                <span>{t(`docContents.kind.${kind}` as 'docContents.kind.cube')}</span>
+              </button>
+            ))}
+          </div>
         )}
         <div className="contents-options">
           <label className="contents-check">
@@ -240,6 +421,16 @@ export default function ContentsDialog({
             </select>
           </label>
         </div>
+        {picking !== null && (
+          <AssetPicker
+            value={lines[picking]?.item?.image ?? ''}
+            onPick={(name) => {
+              editItem(picking, { image: name })
+              setPicking(null)
+            }}
+            onClose={() => setPicking(null)}
+          />
+        )}
         <div className="dialog-buttons">
           <span className="spacer" />
           <button onClick={onClose}>{t('dialog.cancel')}</button>

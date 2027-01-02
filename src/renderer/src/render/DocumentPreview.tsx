@@ -1,4 +1,5 @@
 import { boxContents, contentsText } from '../../../shared/model/boxContents'
+import ItemArt from './ItemArt'
 import { projectMeta, type ProjectMeta } from '../../../shared/model/system'
 import {
   Fragment,
@@ -679,7 +680,15 @@ function Block({
           <div className="doc-contents-pictures" style={narrow}>
             {entries.map((e) => (
               <figure key={e.set} className="doc-contents-tile">
-                {e.picture && (
+                {e.picture && e.item && (
+                  <ItemArt
+                    item={e.item}
+                    width={Math.round(e.picture.width * fit * 10) / 10}
+                    unit={DOC_UNIT}
+                    image={itemImage(e.item.image, ctx)}
+                  />
+                )}
+                {e.picture && !e.item && (
                   <CardImage
                     src={cardRefSource({
                       set: e.set,
@@ -1010,6 +1019,16 @@ function CardImage({
       </Edged>
     </svg>
   )
+}
+
+/** L'indirizzo dell'immagine scelta per un materiale «Altro» del contenuto della scatola */
+function itemImage(src: string | undefined, ctx: DocumentContext): string | null {
+  if (!src) return null
+  if (/^https?:\/\//i.test(src)) return src
+  const name = splitImageSource(src).path.replace(/^\{(.*)\}$/, '$1')
+  const v = imageVariable(name, ctx.variables)
+  const r = resolveAsset(v ? v.src : name, ctx.assets ?? [])
+  return r.ok ? assetUrl(r.path) : null
 }
 
 function AssetImage({ src, ctx }: { src: string; ctx: DocumentContext }): React.JSX.Element {

@@ -143,4 +143,36 @@ describe('contents of the box', () => {
     expect(parseContents(['wrap: up', 'width: 300%']).bad).toEqual(['wrap: up', 'width: 300%'])
     expect(contentsUnknown(sets, parseContents(['order: Nope']).options)).toEqual(['Nope'])
   })
+  it('lists materials that are not sets: standard ones and other', () => {
+    const { options, bad } = parseContents([
+      'item: 20 cube #d64541 = {red cube|red cubes}',
+      'item: 4 pencil = {pencil|pencils}',
+      'item: 1 other image=icons/hourglass one.png = hourglass',
+      'item: 2 rocket = nope',
+      'order: #2',
+      'order: Florins',
+      'pictures: yes'
+    ])
+    expect(bad).toEqual(['item: 2 rocket = nope'])
+    expect(options.items).toEqual([
+      { count: 20, kind: 'cube', label: '{red cube|red cubes}', color: '#d64541' },
+      { count: 4, kind: 'pencil', label: '{pencil|pencils}' },
+      { count: 1, kind: 'other', label: 'hourglass', image: 'icons/hourglass one.png' }
+    ])
+    const e = boxContents(sets, templates, options)
+    // i materiali nominati nell'ordine vanno al loro posto, gli altri dopo i set
+    expect(e.map((x) => x.set)).toEqual(['#2', 'Florins', 'Specimens', 'Die', '#1', '#3'])
+    expect(contentsText(e[0])).toBe('4 pencils')
+    expect(contentsText(e[4])).toBe('20 red cubes')
+    expect(contentsText(e[5])).toBe('1 hourglass')
+    // anche i materiali hanno la figura, alla stessa scala dei set
+    expect(e[0].item?.kind).toBe('pencil')
+    expect(e[0].picture!.width).toBeGreaterThan(0)
+    expect(contentsUnknown(sets, options)).toEqual([])
+    expect(contentsUnknown(sets, parseContents(['order: #4']).options)).toEqual(['#4'])
+    // quello che si scrive si rilegge uguale
+    expect(parseContents(contentsBlock(options).split('\n').slice(1, -1)).options).toEqual(options)
+    // zero pezzi: la voce non compare
+    expect(boxContents([], [], parseContents(['item: 0 meeple = meeple']).options)).toEqual([])
+  })
 })

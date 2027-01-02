@@ -46,7 +46,105 @@ export interface ContentsOptions {
   width: number | null
   /** Il blocco va su un lato e il testo che segue gli scorre accanto (`wrap: left`) */
   wrap: BlockWrap | null
+  /**
+   * I materiali che non sono set del progetto: cubetti, meeple, matite, paraventi… (`item: 20 cube
+   * #d64541 = cubetti rossi`). Nell'ordine si nominano con il loro numero, da 1 (`order: #2`)
+   */
+  items: ContentsItem[]
 }
+
+/**
+ * I materiali pronti: le forme dei pezzi generici del tavolo, i dadi, il sacchetto, matite,
+ * pennarelli, paraventi; `other` è un materiale qualsiasi, con il nome scritto e un'immagine a
+ * scelta
+ */
+export const ITEM_KINDS = [
+  'cube',
+  'meeple',
+  'pawn',
+  'disc',
+  'd6',
+  'd4',
+  'd8',
+  'd10',
+  'd12',
+  'd20',
+  'bag',
+  'pencil',
+  'marker',
+  'screen',
+  'other'
+] as const
+export type ItemKind = (typeof ITEM_KINDS)[number]
+
+/** Un materiale che non viene da un set */
+export interface ContentsItem {
+  count: number
+  kind: ItemKind
+  /** Il testo dopo il numero; `{pezzo|pezzi}` segue il numero come per i set */
+  label: string
+  /** Il colore della figura (#rrggbb); se no quello di base del tipo */
+  color?: string
+  /** Con `other`: l'immagine di assets/ da mostrare */
+  image?: string
+}
+
+/** Le misure vere di ogni materiale, larghezza × altezza in mm, per tenere le proporzioni */
+export const ITEM_SIZE: Record<ItemKind, [number, number]> = {
+  cube: [8, 8],
+  meeple: [16, 16],
+  pawn: [14, 22],
+  disc: [15, 15],
+  d4: [16, 16],
+  d6: [16, 16],
+  d8: [16, 16],
+  d10: [16, 16],
+  d12: [16, 16],
+  d20: [16, 16],
+  bag: [45, 50],
+  pencil: [8, 88],
+  marker: [14, 120],
+  screen: [150, 100],
+  other: [40, 40]
+}
+
+/** Il colore di base di ogni materiale */
+export const ITEM_COLOR: Record<ItemKind, string> = {
+  cube: '#d9a15b',
+  meeple: '#d9a15b',
+  pawn: '#d9a15b',
+  disc: '#d9a15b',
+  d4: '#f4f4f4',
+  d6: '#f4f4f4',
+  d8: '#f4f4f4',
+  d10: '#f4f4f4',
+  d12: '#f4f4f4',
+  d20: '#f4f4f4',
+  bag: '#8d6e4f',
+  pencil: '#f2c230',
+  marker: '#2f6fde',
+  screen: '#6b7380',
+  other: '#d9d9d9'
+}
+
+const isItemKind = (k: string): k is ItemKind => (ITEM_KINDS as readonly string[]).includes(k)
+
+/** `item: 20 cube #d64541 = cubetti rossi`, `item: 1 other image=clessidra.png = clessidra` */
+const ITEM_LINE =
+  /^item\s*:\s*(\d+)\s+([a-z0-9]+)(?:\s+(#[0-9a-f]{3,8}))?(?:\s+image=(.+?))?\s*(?:=\s*(.*))?$/i
+
+/** La riga del blocco di un materiale */
+export function itemLine(it: ContentsItem): string {
+  return (
+    `item: ${Math.max(0, Math.round(it.count))} ${it.kind}` +
+    (it.color ? ` ${it.color}` : '') +
+    (it.image ? ` image=${it.image}` : '') +
+    (it.label.trim() ? ` = ${it.label.trim()}` : '')
+  )
+}
+
+/** Il nome con cui un materiale compare in `order:` e nelle chiavi delle voci: #1, #2… */
+export const itemKey = (i: number): string => `#${i + 1}`
 
 /** `pictures: yes`: la misura la sceglie Stella */
 export const PICTURES_AUTO = -1
@@ -56,6 +154,8 @@ export const PICTURE_SIZE = 70
 export const PICTURE_HEIGHT = 28
 /** Sotto questa misura del lato corto, in mm, una figura non scende: non si capirebbe che cos'è */
 export const PICTURE_MIN = 5
+/** Per i materiali sottili (matite, pennarelli) basta che il lato lungo arrivi qui, in mm */
+export const ITEM_MIN = 14
 
 /** Le opzioni scritte nel blocco; le righe non capite in bad */
 export function parseContents(body: string[]): { options: ContentsOptions; bad: string[] } {
@@ -68,12 +168,27 @@ export function parseContents(body: string[]): { options: ContentsOptions; bad: 
     picture: {},
     order: [],
     width: null,
-    wrap: null
+    wrap: null,
+    items: []
   }
   const bad: string[] = []
   for (const raw of body) {
     const line = raw.trim()
     if (!line) continue
+    if (/^item\s*:/i.test(line)) {
+      const m = ITEM_LINE.exec(line)
+      const kind = m?.[2].toLowerCase() ?? ''
+      if (!m || !isItemKind(kind)) bad.push(line)
+      else
+        options.items.push({
+          count: Number(m[1]),
+          kind,
+          label: (m[5] ?? '').trim(),
+          ...(m[3] ? { color: m[3].toLowerCase() } : {}),
+          ...(m[4] ? { image: m[4].trim() } : {})
+        })
+      continue
+    }
     const sizes = /^sizes\s*:\s*(yes|no|true|false|sì|si)\s*$/i.exec(line)
     const hide = /^hide\s*:\s*(.+)$/i.exec(line)
     const pictures =
@@ -120,6 +235,7 @@ export function contentsBlock(o?: Partial<ContentsOptions>): string {
   for (const name of o?.order ?? []) lines.push(`order: ${name}`)
   for (const h of o?.hide ?? []) lines.push(`hide: ${h}`)
   for (const [set, text] of Object.entries(o?.labels ?? {})) lines.push(`${set} = ${text}`)
+  for (const it of o?.items ?? []) lines.push(itemLine(it))
   lines.push(...blockSizeLines({ width: o?.width }), ...blockWrapLines({ wrap: o?.wrap }))
   lines.push('```')
   return lines.join('\n')
@@ -137,6 +253,8 @@ export interface ContentsEntry {
   kind: ComponentKind
   /** Il componente da mostrare con la voce: la riga (da 1) e la larghezza della figura in mm */
   picture?: { row: number; width: number }
+  /** La voce è un materiale del blocco, non un set: `set` è allora #1, #2… */
+  item?: ContentsItem
 }
 
 const mm = (n: number): string => String(Math.round(n * 10) / 10)
@@ -154,16 +272,34 @@ export function boxContents(
   const out: ContentsEntry[] = []
   /** Le misure dei componenti con la figura, voce per voce */
   const shapes: { width: number; height: number }[] = []
-  // l'ordine scelto, poi gli altri com'è nel progetto
-  const place = (s: LoadedSet): number => {
-    const k = o.order.indexOf(s.name)
+  // l'ordine scelto, poi gli altri com'è nel progetto, e per ultimi i materiali del blocco
+  const items = o.items ?? []
+  const place = (name: string): number => {
+    const k = o.order.indexOf(name)
     return k < 0 ? o.order.length : k
   }
-  const sorted = sets
-    .map((s, i) => ({ s, i }))
-    .sort((a, b) => place(a.s) - place(b.s) || a.i - b.i)
-    .map((x) => x.s)
-  for (const s of sorted) {
+  const sorted = [
+    ...sets.map((s) => ({ name: s.name, s, item: undefined })),
+    ...items.map((item, i) => ({ name: itemKey(i), s: undefined, item }))
+  ]
+    .map((x, i) => ({ ...x, i }))
+    .sort((a, b) => place(a.name) - place(b.name) || a.i - b.i)
+  for (const { name, s, item } of sorted) {
+    if (item) {
+      if (item.count <= 0) continue
+      const [w, h] = ITEM_SIZE[item.kind]
+      out.push({
+        set: name,
+        count: item.count,
+        label: item.label || item.kind,
+        kind: 'token',
+        item,
+        ...(o.pictures ? { picture: { row: 0, width: 0 } } : {})
+      })
+      shapes.push({ width: w, height: h })
+      continue
+    }
+    if (!s) continue
     const tpl = templates.find((t) => t.name === s.template)
     if (!s.data || !tpl || isPageSet(s, templates) || o.hide.includes(s.name)) continue
     const copies = copiesColumn(s)
@@ -201,9 +337,14 @@ export function boxContents(
     out.forEach((e, i) => {
       const x = shapes[i]
       if (!e.picture || x.height <= 0) return
-      const k = o.same
-        ? size / x.height
-        : Math.max(size / biggest, PICTURE_MIN / Math.max(0.1, Math.min(x.width, x.height)))
+      const short = Math.max(0.1, Math.min(x.width, x.height))
+      // una matita o un pennarello sono sottili: se il lato corto dovesse arrivare a PICTURE_MIN
+      // diventerebbero più grandi delle carte; per i materiali basta che il lato lungo arrivi a
+      // ITEM_MIN
+      const least = e.item
+        ? Math.min(PICTURE_MIN / short, ITEM_MIN / Math.max(x.width, x.height))
+        : PICTURE_MIN / short
+      const k = o.same ? size / x.height : Math.max(size / biggest, least)
       e.picture.width = Math.round(x.width * k * 10) / 10
     })
   }
@@ -223,7 +364,7 @@ export const contentsText = (e: ContentsEntry): string => {
 
 /** I nomi scritti nel blocco che non sono set del progetto */
 export function contentsUnknown(sets: LoadedSet[], o: ContentsOptions): string[] {
-  const names = new Set(sets.map((s) => s.name))
+  const names = new Set([...sets.map((s) => s.name), ...(o.items ?? []).map((_, i) => itemKey(i))])
   return [
     ...new Set([...o.hide, ...o.order, ...Object.keys(o.labels), ...Object.keys(o.picture)])
   ].filter((n) => !names.has(n))

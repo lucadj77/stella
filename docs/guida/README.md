@@ -1382,6 +1382,19 @@ Ogni riga è facoltativa: `Set = testo` cambia le parole dopo il numero (di base
 
 **Modifica…**, con il blocco selezionato, apre la sua finestra, così non serve scrivere il codice. Ogni set ha una riga: le frecce cambiano l'ordine (altrimenti i set seguono l'ordine del progetto), la spunta nasconde un set e il testo sostituisce il nome del set dopo il numero. **Aggiungi il tipo ai nomi** scrive il tipo davanti al nome nelle righe ancora vuote, come in «25 carte Personaggi, 4 tabelloni Plancia, 2 segnalini Monete», e poi puoi cambiare le parole; scritta come `{carta|carte}`, una parola segue il conteggio. Sotto scegli elenco o figure, la misura delle figure, la **Larghezza** del blocco in percentuale della riga e **Testo accanto**, che mette il blocco a sinistra o a destra con il testo che segue a scorrergli di fianco. Le figure non escono mai dal blocco: se serve rimpiccioliscono tutte insieme. Nel codice sono le righe `order: Set` (una per set, nell'ordine voluto), `width: 60%` e `wrap: left`.
 
+**Materiali che non sono set.** Cubetti, meeple, dadi, matite, paraventi e simili non si stampano, ma il regolamento li elenca lo stesso. In **Modifica…** il pulsante **+ Aggiungi un materiale** apre le voci pronte: cubetto, meeple, pedina e dischetto (le stesse forme dei pezzi del tavolo di gioco), i dadi dal d4 al d20, sacchetto, matita, pennarello e paravento, più **Altro**. Ogni materiale ha la sua riga con la figura, il numero dei pezzi, il nome (già scritto come `{matita|matite}`, così segue il numero) e il colore della figura; con **Altro** scrivi il nome che vuoi e con **Immagine…** scegli un'immagine del progetto. ✕ toglie il materiale, e le frecce lo spostano fra i set come le altre righe. Nel codice ogni materiale è una riga `item:` con il numero, il tipo (`cube`, `meeple`, `pawn`, `disc`, `d4`…`d20`, `bag`, `pencil`, `marker`, `screen`, `other`), il colore e l'immagine facoltativi e il testo:
+
+````
+```components
+pictures: yes
+item: 20 cube #d64541 = {cubetto rosso|cubetti rossi}
+item: 4 screen = {paravento|paraventi}
+item: 1 other image=clessidra = clessidra
+```
+````
+
+I materiali vengono dopo i set, se non li sposti; nell'ordine si chiamano con il loro numero, `order: #2` per il secondo. Con le figure rispettano anche loro le misure vere: un cubetto è più piccolo di un segnalino, un paravento più grande di una carta.
+
 ### 12.3 Tabelle e riquadri
 
 **Tabella** apre una griglia da compilare: la prima riga è l'intestazione, ogni colonna ha il suo allineamento, **+ Riga** e **+ Colonna** la allargano e × toglie una riga o una colonna. Si possono incollare celle copiate da Excel o da un altro foglio di calcolo. Con il cursore dentro una tabella già scritta, lo stesso tasto la apre per modificarla. Nel testo la tabella diventa Markdown con le colonne allineate.

@@ -19529,6 +19529,42 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   align-items: center;
   gap: 6px;
 }
+/* I materiali che non sono set: figura, quanti, nome, colore o immagine */
+.contents-item-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.contents-line input.contents-item-count {
+  width: 3.2em;
+  text-align: right;
+}
+.contents-line input[type='color'] {
+  width: 30px;
+  height: 26px;
+  padding: 1px;
+  flex: none;
+}
+.contents-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.contents-add-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+}
+.contents-add-grid > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+}
 
 .promo-tabs {
   display: flex;
