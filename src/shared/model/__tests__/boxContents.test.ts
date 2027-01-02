@@ -211,4 +211,24 @@ describe('contents of the box', () => {
     )
     expect(parseContents(contentsBlock(options).split('\n').slice(1, -1)).options).toEqual(options)
   })
+  it('reads how much the faces overlap, captions that wrap and the text size', () => {
+    const { options, bad } = parseContents([
+      'pictures: yes',
+      'faces: Specimens = both overlap front 50%',
+      'captions: wrap',
+      'text: 80%'
+    ])
+    expect(bad).toEqual([])
+    expect(options.faces.Specimens).toEqual({
+      show: 'both',
+      overlap: true,
+      top: 'front',
+      offset: 0.5
+    })
+    expect(options).toMatchObject({ captionsWrap: true, textSize: 0.8 })
+    const faced = [tpl('card', { back: [{}] as Template['back'] }), ...templates.slice(1)]
+    const card = boxContents(sets, faced, options).find((x) => x.set === 'Specimens')!
+    expect(tileWidth(card)).toBeCloseTo(card.picture!.width * 1.5)
+    expect(parseContents(contentsBlock(options).split('\n').slice(1, -1)).options).toEqual(options)
+  })
 })

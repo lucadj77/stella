@@ -54,6 +54,13 @@ export interface ContentsOptions {
   /** Il blocco va su un lato e il testo che segue gli scorre accanto (`wrap: left`) */
   wrap: BlockWrap | null
   /**
+   * Con le figure, il testo sotto ognuna va a capo entro la larghezza della figura
+   * (`captions: wrap`); se no può allargarsi fino a 14 caratteri circa
+   */
+  captionsWrap: boolean
+  /** La dimensione del testo delle voci rispetto al testo del documento (`text: 80%`); 1 = uguale */
+  textSize: number
+  /**
    * I materiali che non sono set del progetto: cubetti, meeple, matite, paraventi… (`item: 20 cube
    * #d64541 = cubetti rossi`). Nell'ordine si nominano con il loro numero, da 1 (`order: #2`)
    */
@@ -167,6 +174,14 @@ export interface FacesSpec {
   show: 'front' | 'back' | 'both'
   overlap: boolean
   top: 'front' | 'back'
+  /** Sovrapposte: quanto sporge la faccia dietro, in frazione della larghezza (OVERLAP_X di base) */
+  offset?: number
+}
+
+/** Quanto sporge la faccia dietro, di lato (x) e in basso (y), in frazione del componente */
+export function overlapOf(f: FacesSpec): { x: number; y: number } {
+  const x = f.offset ?? OVERLAP_X
+  return { x, y: (x * OVERLAP_Y) / OVERLAP_X }
 }
 export const FACES_DEFAULT: FacesSpec = { show: 'front', overlap: false, top: 'front' }
 
@@ -174,7 +189,11 @@ export const FACES_DEFAULT: FacesSpec = { show: 'front', overlap: false, top: 'f
 export function facesText(f: FacesSpec): string | null {
   if (f.show === 'front') return null
   if (f.show === 'back') return 'back'
-  return ['both', f.overlap ? 'overlap' : 'side', f.top].join(' ')
+  const offset =
+    f.overlap && f.offset !== undefined && f.offset !== OVERLAP_X
+      ? ` ${Math.round(f.offset * 100)}%`
+      : ''
+  return ['both', f.overlap ? 'overlap' : 'side', f.top].join(' ') + offset
 }
 
 /** Quanto sporge la faccia dietro, in frazione del componente, quando sono sovrapposte */
@@ -211,6 +230,8 @@ export function parseContents(body: string[]): { options: ContentsOptions; bad: 
     order: [],
     width: null,
     wrap: null,
+    captionsWrap: false,
+    textSize: 1,
     items: [],
     faces: {},
     zoom: {}
@@ -239,13 +260,26 @@ export function parseContents(body: string[]): { options: ContentsOptions; bad: 
     const pictures =
       /^pictures\s*:\s*(yes|no|true|false|sì|si|\d+(?:[.,]\d+)?)\s*(?:mm)?\s*$/i.exec(line)
     const scale = /^scale\s*:\s*(same|real)\s*$/i.exec(line)
+    const captions = /^captions\s*:\s*(wrap|free)\s*$/i.exec(line)
+    if (captions) {
+      options.captionsWrap = captions[1].toLowerCase() === 'wrap'
+      continue
+    }
+    const textSize = /^text\s*:\s*(\d+(?:[.,]\d+)?)\s*%\s*$/i.exec(line)
+    if (textSize) {
+      options.textSize = Math.min(
+        3,
+        Math.max(0.3, Number(textSize[1].replace(',', '.')) / 100 || 1)
+      )
+      continue
+    }
     const zoom = /^zoom\s*:\s*(.+?)\s*=\s*(\d+(?:[.,]\d+)?)\s*%\s*$/i.exec(line)
     if (zoom) {
       if (zoomOf(zoom[2]) !== 1) options.zoom[zoom[1].trim()] = zoomOf(zoom[2])
       continue
     }
     const faces =
-      /^faces\s*:\s*(.+?)\s*=\s*(front|back|both)(?:\s+(side|overlap))?(?:\s+(front|back))?\s*$/i.exec(
+      /^faces\s*:\s*(.+?)\s*=\s*(front|back|both)(?:\s+(side|overlap))?(?:\s+(front|back))?(?:\s+(\d+(?:[.,]\d+)?)\s*%)?\s*$/i.exec(
         line
       )
     if (faces) {
@@ -253,7 +287,15 @@ export function parseContents(body: string[]): { options: ContentsOptions; bad: 
       options.faces[faces[1].trim()] = {
         show,
         overlap: show === 'both' && faces[3]?.toLowerCase() === 'overlap',
-        top: show === 'both' && faces[4]?.toLowerCase() === 'back' ? 'back' : 'front'
+        top: show === 'both' && faces[4]?.toLowerCase() === 'back' ? 'back' : 'front',
+        ...(show === 'both' && faces[3]?.toLowerCase() === 'overlap' && faces[5]
+          ? {
+              offset: Math.min(
+                0.95,
+                Math.max(0.03, Number(faces[5].replace(',', '.')) / 100 || OVERLAP_X)
+              )
+            }
+          : {})
       }
       continue
     }
@@ -294,6 +336,8 @@ export function contentsBlock(o?: Partial<ContentsOptions>): string {
   if (o?.sizes) lines.push('sizes: yes')
   if (o?.pictures) lines.push(`pictures: ${o.pictures === PICTURES_AUTO ? 'yes' : o.pictures}`)
   if (o?.pictures && o.same) lines.push('scale: same')
+  if (o?.pictures && o.captionsWrap) lines.push('captions: wrap')
+  if (o?.textSize && o.textSize !== 1) lines.push(`text: ${Math.round(o.textSize * 100)}%`)
   for (const [set, row] of Object.entries(o?.picture ?? {})) lines.push(`picture: ${set} = ${row}`)
   for (const [set, f] of Object.entries(o?.faces ?? {})) {
     const text = facesText(f)
@@ -463,5 +507,5 @@ export function tileWidth(e: ContentsEntry): number {
     return p.width * (n + (n - 1) * FIGURES_GAP)
   }
   if (p.faces?.show !== 'both') return p.width
-  return p.width * (p.faces.overlap ? 1 + OVERLAP_X : 2 + FACES_GAP)
+  return p.width * (p.faces.overlap ? 1 + overlapOf(p.faces).x : 2 + FACES_GAP)
 }

@@ -1,8 +1,7 @@
 import {
   FACES_GAP,
   FIGURES_GAP,
-  OVERLAP_X,
-  OVERLAP_Y,
+  overlapOf,
   boxContents,
   contentsText,
   tileWidth,
@@ -692,14 +691,30 @@ function Block({
                 {e.picture && (
                   <ContentsPicture entry={e} fit={fit} ctx={ctx} templates={templates} />
                 )}
-                <figcaption>{inline(contentsText(e))}</figcaption>
+                <figcaption
+                  style={{
+                    fontSize: `${0.9 * b.options.textSize}em`,
+                    // a capo entro la figura, ma mai più stretto di qualche lettera
+                    ...(b.options.captionsWrap
+                      ? { maxWidth: `max(4em, ${tileWidth(e) * fit * DOC_UNIT}px)` }
+                      : {})
+                  }}
+                >
+                  {inline(contentsText(e))}
+                </figcaption>
               </figure>
             ))}
           </div>
         )
       }
       return (
-        <div className="doc-list doc-contents" style={narrow}>
+        <div
+          className="doc-list doc-contents"
+          style={{
+            ...narrow,
+            ...(b.options.textSize !== 1 ? { fontSize: `${b.options.textSize}em` } : {})
+          }}
+        >
           {entries.map((e) => (
             <div key={e.set} className="doc-item">
               <span className="doc-marker">•</span>
@@ -1067,17 +1082,18 @@ function ContentsPicture({
       </div>
     )
   // la faccia dietro in alto a sinistra, quella davanti spostata in basso a destra
+  const off = overlapOf(f)
   return (
     <div
       className="doc-contents-overlap"
-      style={{ width: w * (1 + OVERLAP_X) * DOC_UNIT, height: h * (1 + OVERLAP_Y) * DOC_UNIT }}
+      style={{ width: w * (1 + off.x) * DOC_UNIT, height: h * (1 + off.y) * DOC_UNIT }}
     >
       <div style={{ position: 'absolute', left: 0, top: 0 }}>{face(other)}</div>
       <div
         style={{
           position: 'absolute',
-          left: w * OVERLAP_X * DOC_UNIT,
-          top: h * OVERLAP_Y * DOC_UNIT
+          left: w * off.x * DOC_UNIT,
+          top: h * off.y * DOC_UNIT
         }}
       >
         {face(f.top)}
